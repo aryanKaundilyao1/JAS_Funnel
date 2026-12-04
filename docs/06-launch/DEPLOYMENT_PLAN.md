@@ -4,24 +4,26 @@
 
 Document the proposed deployment, database migration, DNS, HTTPS verification, and rollback procedures for `tools.jasconnect.co.in` (`JF-DEP-001`).
 
-Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md)
+Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | [PRODUCTION_DEPLOYMENT_RUNBOOK.md](PRODUCTION_DEPLOYMENT_RUNBOOK.md) | [PRODUCTION_ENVIRONMENT_CHECKLIST.md](PRODUCTION_ENVIRONMENT_CHECKLIST.md) | [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)
 
-> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. Exact GCP project IDs, Cloud Run service names, Cloud SQL instance details, and DNS records are `UNVERIFIED`.
+> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. `Dockerfile` (`PORT=8080`, `output: "standalone"` in `next.config.ts`) and `.dockerignore` are implemented, and `pnpm build` standalone output is verified. Exact GCP project IDs, Cloud Run service names, Cloud SQL instance details, and DNS records remain `UNVERIFIED`.
 
 ## 2. Deployment Architecture
 
-- **Host:** Approved Google Cloud infrastructure (e.g., Cloud Run container running `next start`).
-- **Database:** Managed PostgreSQL (e.g., Cloud SQL for PostgreSQL) with migration-based schema deployment.
-- **Secrets:** Stored in GCP Secret Manager (`DATABASE_URL`, `RATE_LIMIT_SALT`, etc.) and injected at runtime.
+- **Host:** Google Cloud Run container built from `Dockerfile` (`node:24-alpine`, `PORT=8080`, `CMD ["node", "server.js"]` from Next.js `output: "standalone"`).
+- **Database:** Cloud SQL for PostgreSQL with SQL migration scripts (`pnpm db:check:strict`, `pnpm db:migrate`, `pnpm db:status`).
+- **Secrets:** Stored in GCP Secret Manager (`DATABASE_URL`, optional `TURNSTILE_SECRET_KEY`, future `JAS_API_SECRET`) and injected at runtime.
+- **Edge Protection:** GCP Cloud Armor / external HTTPS Load Balancer rate limiting (required for multi-instance Cloud Run because `src/lib/security/rate-limit.ts` uses `IN_MEMORY_SINGLE_INSTANCE`).
 
 ## 3. Deployment & Migration Sequence
 
-1. Run pre-deploy checks locally/CI: `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`.
+1. Run pre-deploy checks locally/CI: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
 2. Back up target PostgreSQL database before applying new migrations.
-3. Run schema migrations (`prisma migrate deploy` or `drizzle-kit migrate`).
-4. Deploy new container revision to GCP (zero-downtime traffic split).
-5. Verify `GET https://tools.jasconnect.co.in/api/health` returns `200 OK` with `"database": "connected"`.
+3. Run schema migrations (`pnpm db:check:strict && pnpm db:migrate && pnpm db:status`).
+4. Deploy new container revision to Cloud Run (`--no-traffic` for smoke check, `NEXT_PUBLIC_ALLOW_INDEXING=false` until owner release approval).
+5. Verify `GET https://tools.jasconnect.co.in/api/health` returns `200 OK` with `"database": "connected"`, `"schemaReady": true`, and `"submissionsOperational": true`.
 6. Execute one controlled live requirement submission test and verify `PENDING_VERIFICATION` row in DB.
+7. See [PRODUCTION_DEPLOYMENT_RUNBOOK.md](PRODUCTION_DEPLOYMENT_RUNBOOK.md) for exact `gcloud` commands.
 
 ## 4. DNS & Subdomain (`tools.jasconnect.co.in`)
 
@@ -29,5 +31,5 @@ Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [
 
 ## 5. Rollback Procedure
 
-- Route 100% traffic back to the previous healthy Cloud Run revision.
+- Route 100% traffic back to the previous healthy Cloud Run revision (see [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)).
 - Ensure migrations are backward-compatible (additive) so rollback does not break active code.

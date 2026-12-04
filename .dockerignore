@@ -1,0 +1,23 @@
+# Version control & dependencies
+.git
+.gitignore
+node_modules
+
+# Build & test artifacts
+.next
+out
+coverage
+tsconfig.tsbuildinfo
+*.log
+
+# Environment & secret files (never bake into image)
+.env
+.env.*
+*.pem
+*.key
+
+# Documentation & local editor files
+docs
+.vscode
+.idea
+.DS_Store

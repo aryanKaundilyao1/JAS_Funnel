@@ -11,6 +11,25 @@ export interface RateLimitResult {
   resetAtMs: number;
 }
 
+export type RateLimiterBackendMode = "IN_MEMORY_SINGLE_INSTANCE";
+
+/**
+ * Abstract rate-limiter backend contract.
+ *
+ * PRODUCTION REQUIREMENT: Multi-instance Cloud Run deployments MUST enforce
+ * rate limits at GCP Cloud Armor / edge or via a shared distributed store;
+ * the built-in in-memory backend only tracks per-instance state.
+ */
+export interface RateLimiterBackend {
+  readonly mode: RateLimiterBackendMode;
+  check(key: string, config: RateLimitConfig, nowMs?: number): RateLimitResult;
+  clear(): void;
+}
+
+export function getRateLimiterBackendMode(): RateLimiterBackendMode {
+  return "IN_MEMORY_SINGLE_INSTANCE";
+}
+
 interface BucketEntry {
   count: number;
   resetAtMs: number;
@@ -25,14 +44,54 @@ interface BucketEntry {
  */
 const buckets = new Map<string, BucketEntry>();
 
-export function extractClientIp(request: Request): string {
+function parseTrustedProxyHops(override?: number): number {
+  if (override !== undefined) {
+    return Number.isFinite(override) && override > 0 ? Math.floor(override) : 0;
+  }
+  const raw = process.env.TRUSTED_PROXY_HOPS?.trim();
+  if (!raw) {
+    return 0;
+  }
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function sanitizeIpCandidate(value: string | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 45 || /\s/.test(trimmed)) {
+    return null;
+  }
+  return trimmed;
+}
+
+/**
+ * Extracts client IP from proxy headers only when TRUSTED_PROXY_HOPS > 0.
+ * When TRUSTED_PROXY_HOPS is unset or 0, client-supplied forwarding headers
+ * are ignored to prevent trivial rate-limit bypass via header spoofing.
+ */
+export function extractClientIp(request: Request, trustedProxyHops?: number): string {
+  const hops = parseTrustedProxyHops(trustedProxyHops);
+  if (hops <= 0) {
+    return "127.0.0.1";
+  }
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    const parts = forwarded
+      .split(",")
+      .map((part) => sanitizeIpCandidate(part))
+      .filter((part): part is string => part !== null);
+    if (parts.length > 0) {
+      const index = Math.max(0, parts.length - hops);
+      return parts[index] ?? "127.0.0.1";
+    }
   }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "127.0.0.1";
+
+  const realIp = sanitizeIpCandidate(request.headers.get("x-real-ip") ?? undefined);
+  return realIp ?? "127.0.0.1";
 }
 
 export function checkRateLimit(
@@ -70,6 +129,12 @@ export function checkRateLimit(
 export function clearRateLimitBuckets(): void {
   buckets.clear();
 }
+
+export const inMemoryRateLimiterBackend: RateLimiterBackend = {
+  mode: getRateLimiterBackendMode(),
+  check: checkRateLimit,
+  clear: clearRateLimitBuckets,
+};
 
 export function sha256Hex(value: string): string {
   return createHash("sha256").update(value).digest("hex");

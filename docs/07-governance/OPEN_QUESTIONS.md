@@ -2,9 +2,9 @@
 
 ## 1. Purpose
 
-List unresolved questions and dependencies requiring Product Owner input before Phase 4 UI & Phase 5–6 execution (Phase 3A–3C and Phase 4 backend/internal management services are implemented and unit-verified; public UI pages remain **NOT IMPLEMENTED — AWAITING STITCH**, WorkOS/JAS staff auth remains **UNVERIFIED**, and live PostgreSQL persistence remains **UNVERIFIED** with `DATABASE_URL` unset).
+List unresolved questions and dependencies requiring Product Owner input before Phase 4 UI & Phase 6 production launch (Phase 3A–3C, Phase 4 backend/internal management, and Phase 5 hardening/SEO/runbooks are implemented and unit/build-verified; public UI pages remain **NOT IMPLEMENTED — AWAITING STITCH**, WorkOS/JAS staff auth remains **UNVERIFIED**, and live PostgreSQL persistence remains **UNVERIFIED** with `DATABASE_URL` unset).
 
-Related: [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | [LAUNCH_CHECKLIST.md](../06-launch/LAUNCH_CHECKLIST.md)
+Related: [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | [LAUNCH_CHECKLIST.md](../06-launch/LAUNCH_CHECKLIST.md) | [RELEASE_READINESS_MATRIX.md](../05-engineering/RELEASE_READINESS_MATRIX.md)
 
 ## 2. Questions for Product Owner
 
