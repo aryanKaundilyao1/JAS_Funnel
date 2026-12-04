@@ -4,11 +4,11 @@
 
 Define automated and manual acceptance criteria (`JF-TEST-*`).
 
-> **Phase 3A Test Status:**
+> **Phase 3B Test Status:**
 >
-> - **Implemented & Unit-Verified:** **13 unit test files / 103 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation & analytics/research privacy rejections), and mocked-DB API route & service tests for `POST /api/requirements`, `POST /api/network/interests`, `POST /api/research`, `POST /api/events`, `GET /api/tools`, and `GET /api/health`.
+> - **Implemented & Unit-Verified:** **14 unit test files / 121 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation across `src/lib/calculator/`, `src/lib/client/`, and `src/hooks/`, plus analytics/research privacy rejections), mocked-DB API route & service tests for all 6 endpoints, and Phase 3B client integration (`client-integration.test.ts`: `api.ts`, `requirements.ts`, `network.ts`, `research.ts`, `analytics.ts`, `report-export.ts`, `a11y.ts`).
 > - **Implemented & Unverified (Live PostgreSQL):** `src/tests/integration/requirements-db.test.ts` (1 integration test, skipped when `DATABASE_URL` is unset).
-> - **Pending Phase 4–6:** Browser E2E, keyboard/a11y, responsive layout, and print/PDF checks (pending Stitch UI).
+> - **Pending Phase 4–6:** Public UI pages (currently **NOT IMPLEMENTED** pending Stitch), browser E2E, keyboard/a11y, responsive layout, and print/PDF checks.
 
 Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md)
 

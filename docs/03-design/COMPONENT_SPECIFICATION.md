@@ -4,9 +4,9 @@
 
 Define the reusable component inventory, props contracts, states, and feature ID mappings for Phase 3–5 implementation.
 
-> **Phase 2 Status:** All UI components below remain **PENDING OWNER STITCH**. The pure TypeScript calculation engine (`@/lib/calculator`), diagnostic summary (`generateSafeDiagnosticSummary`), and category suggestion (`suggestRequirementCategories`) contracts are implemented and ready for UI binding.
+> **Phase 3B Status:** All public UI components below remain **NOT IMPLEMENTED (PENDING OWNER STITCH)** (`STITCH-01` – `STITCH-06`). However, the design-independent calculation engine (`@/lib/calculator`), browser API/utility clients (`src/lib/client/`), and React state/form hooks (`src/hooks/`) are **IMPLEMENTED & UNIT-VERIFIED** and ready for Phase 4 UI binding. See [COMPONENT_INVENTORY.md](COMPONENT_INVENTORY.md) for exact route-to-hook/client mappings.
 
-Related: [PROJECT_STRUCTURE.md](../02-architecture/PROJECT_STRUCTURE.md) | [PRD.md](../01-product/PRD.md)
+Related: [COMPONENT_INVENTORY.md](COMPONENT_INVENTORY.md) | [PROJECT_STRUCTURE.md](../02-architecture/PROJECT_STRUCTURE.md) | [PRD.md](../01-product/PRD.md)
 
 ## 2. Shared & Layout Components (`JF-UI-001`)
 

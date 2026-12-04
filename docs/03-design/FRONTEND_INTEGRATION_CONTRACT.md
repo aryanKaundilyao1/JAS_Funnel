@@ -1,7 +1,7 @@
 # Frontend Integration Contract — JAS Funnel (`JAS-TOOL-001`)
 
-> **Status:** Implemented & Unit-Verified (API Routes + Zod Contracts) | **Live PostgreSQL & Browser E2E:** UNVERIFIED  
-> **Scope:** Authoritative frontend-to-backend integration contract for Phase 3A & Phase 4 (Stitch UI implementation).
+> **Status:** Implemented & Unit-Verified (API Routes + Zod Contracts + Phase 3B Client SDK & Hooks) | **Public UI Pages:** NOT IMPLEMENTED (Pending Stitch) | **Live PostgreSQL & Browser E2E:** UNVERIFIED  
+> **Scope:** Authoritative frontend-to-backend integration contract for Phase 3A, Phase 3B (design-independent clients/hooks), and Phase 4 (Stitch UI implementation).
 
 ---
 
@@ -352,4 +352,24 @@ Does not use the standard `okResponse` envelope; returns `HealthResponse` direct
 3. **Genuine `/thank-you` Confirmation Gating:**
    - Never navigate to `/thank-you` or show a confirmation banner on optimistic client state, network failure, or `4xx`/`5xx` responses.
    - Only navigate to `/thank-you` after `POST /api/requirements` (or `POST /api/network/interests`) resolves with `ok: true` and a non-empty `data.referenceCode`.
-   - Pass only the non-sensitive `referenceCode` (and `status`) to `/thank-you` (e.g., via query param or in-memory state — never persist PII in `localStorage` or URLs).
+   - Persist only non-PII confirmation metadata (`{ submissionType, referenceCode, status, submittedAt }`) via `saveConfirmationContext` / `readConfirmationContext` in `src/lib/client/a11y.ts` (`sessionStorage` + in-memory fallback) — never persist PII in `localStorage` or URLs.
+
+---
+
+## 4. Phase 3B Browser Clients & React Hooks (Implemented & Unit-Verified)
+
+- **Browser Clients (`src/lib/client/`):**
+  - `api.ts`: `postJson`, `getJson`, `ApiClientError` (maps `400`, `409`, `413`, `415`, `429`, `500`, `503`, and network/abort errors).
+  - `requirements.ts`: `submitRequirement(payload, idempotencyKey, signal?)` (sends `Idempotency-Key` header + body field to `POST /api/requirements`).
+  - `network.ts`: `submitNetworkInterest(payload, signal?)` (`POST /api/network/interests`).
+  - `research.ts`: `submitResearchContribution(payload, signal?)` (`POST /api/research`).
+  - `analytics.ts`: `trackToolEvent(payload)` (non-throwing, deduplicates `tool_viewed` per session key).
+  - `report-export.ts`: `formatSalesPlanText(analysis, input)` (pure-TS Copy Sales Plan formatter with disclaimer and attribution).
+  - `a11y.ts`: `buildFieldErrorId`, `buildFieldDescriptionId`, `prefersReducedMotion`, `saveConfirmationContext`, `readConfirmationContext`, `clearConfirmationContext`.
+- **React Hooks (`src/hooks/`):**
+  - `use-calculator.ts`: `useCalculator` (browser-side state, opt-in `localStorage` under `jas_funnel_state_v1`, safe diagnostic handoff).
+  - `use-scenarios.ts`: `useScenarios` (non-mutating baseline + scenario simulation).
+  - `use-submission.ts`: `useSubmission` (idempotency key lifecycle & retry safety).
+  - `use-requirement-form.ts`: `useRequirementForm` (7-purpose consent state defaulting to `false`, Zod field errors, `saveConfirmationContext`).
+  - `use-network-form.ts`: `useNetworkForm` (`COMMUNITY` / `CONTRIBUTOR` / `SERVICE_PROVIDER` form controller).
+  - `use-research-contribution.ts`: `useResearchContribution` (explicit `researchConsent: false` default, banded preview).
