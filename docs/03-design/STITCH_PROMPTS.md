@@ -58,16 +58,24 @@ Sections & Controls:
 3. Right Results Workspace:
    - Mode Toggle: Segmented control switching "Incremental Gap" vs "Total Target".
    - Live KPI Result Cards: Revenue Gap (or Target), Required Deals, Required Qualified Opportunities, Required Attended Meetings, Required Booked Meetings, Required Prospects, Nominal Qualified Pipeline Value.
-   - Sales Funnel Visualization: Clean horizontal funnel/bar chart + Current-vs-Required comparison bars (shown only when compatible).
-   - Scenario Simulator: Interactive sliders to test improved conversion rates or deal value with a side-by-side "Baseline vs Scenario" delta table and Reset button.
+   - Interactive Visualization Workspace (clean, uncluttered card with toolbar + chart canvas + accessible table toggle):
+     * Visualization Toolbar: Chart Type Selector (tabs/segmented pills for Funnel, Current vs Required Grouped/Horizontal Bar, Circular Revenue Progress, Pictorial Activity Scale, Scenario Comparison, and Conversion Sensitivity Line), Chart Settings popover trigger (orientation, show labels, show conversions, show comparison), Fullscreen expand toggle, and Chart Export Menu (SVG, PNG, CSV, Print).
+     * Required Sales Funnel Chart: Clean horizontal/vertical funnel with proportional or illustrative width disclosure and conversion rates between stages.
+     * Current vs Required Comparison Bar Chart: Grouped/horizontal bars comparing current activity vs required targets (shown only when compatible current data exists).
+     * Circular Revenue Progress Donut: Target vs Expected Revenue ring (capped at 100% visually, with actual attainment % badge).
+     * Pictorial Activity Scale: Clean icon-unit grid with explicit scale disclosure (e.g., 1 icon = 10 meetings) and max icons per row.
+     * Scenario Comparison Chart & Delta Table: Side-by-side "Baseline vs Scenario" bars/deltas with interactive sliders and Reset button.
+     * Conversion Sensitivity Line Chart: Clean line chart modeling required funnel volume across conversion rate or deal value sensitivity points.
+     * Accessible Data Table Toggle: Screen-reader-friendly tabular fallback below or toggled inside the chart card.
    - Deterministic Diagnostics & Action Plan: Rule-based bottleneck cards (no fabricated industry benchmarks) and prioritized next steps.
-   - Export Bar: "Copy Sales Plan" and "Print / Save as PDF" buttons + planning-estimate disclaimer.
+   - Export Bar: "Copy Sales Plan", "Print / Save as PDF", and chart export options + planning-estimate disclaimer.
    - Bottom Conversion Strip: Optional "Contribute Anonymous Banded Benchmarks" toggle + Primary CTA "Need help hitting these numbers? Submit a Business Requirement" + Community link.
 
 States:
-- Impossible/Unavailable State: Clear amber/red inline banner when Average Deal Value is 0 or a required conversion rate is 0% (no NaN/Infinity).
+- Impossible/Unavailable State: Clear amber/red inline banner when Average Deal Value is 0 or a required conversion rate is 0% (no NaN/Infinity), plus clean empty/unavailable chart state cards when a selected chart lacks compatible inputs (e.g., no current activity or no scenarios).
 - Zero Target State: Clean zeroed cards with N/A attainment.
-- Print View: Clean report layout hiding navbars and sliders.
+- Mobile Layout: Stacked vertical workspace with horizontal-scrollable chart type pills, compact sticky summary bar (Revenue Gap & Required Deals), and touch-friendly 44px+ controls.
+- Print View: Clean report layout hiding navbars, sliders, and interactive toolbars.
 ```
 
 ---
@@ -129,12 +137,17 @@ Sections:
 
 ---
 
-## STITCH-06 — Shared Navigation, Footer & Supporting Pages (`/privacy`, `/terms`, `/thank-you`)
+## STITCH-06 — Shared Navigation, Footer, Chart Overlays & Supporting Pages (`/privacy`, `/terms`, `/thank-you`)
 
 ```text
-Design the shared layout chrome and supporting utility pages for JAS Tools:
+Design the shared layout chrome, reusable visualization overlays/states, and supporting utility pages for JAS Tools:
 
 1. Shared Navbar & Footer: Consistent across all routes; clear link to main JAS Connect site and JAS Community; mobile-friendly drawer.
-2. /privacy & /terms: Clean, readable legal typography (max-width 800px) with table of contents, clear notice version badge (e.g., "Notice Version: Pending Legal Review"), and structured sections covering local calculator storage, analytics, research bands, and requirement consent.
-3. /thank-you: Centered confirmation card shown ONLY after real backend persistence. Displays: Ethereal Green check icon, "Submission Received", Submission Reference Code badge (e.g., REQ-2026-8F4A2C), Status badge ("PENDING_VERIFICATION"), "What Happens Next" 3-step list, and CTAs: "Return to JAS Funnel" and "Explore JAS Community".
+2. Reusable Visualization Overlays & States:
+   - Chart Settings Popover / Panel: Clean floating panel with toggles for Orientation (Vertical/Horizontal), Show Data Labels, Show Conversion Rates, Show Comparison, and Reset Preferences.
+   - Fullscreen Visualization Modal / Overlay: High-contrast modal canvas with chart title, mode badge, interactive chart area, accessible data table toggle, export menu, and Escape/Close button.
+   - Chart Export Menu: Clean dropdown with SVG, PNG, CSV, and Print options + discreet JAS Funnel attribution note.
+   - Reusable Chart Empty / Unavailable State: Calm neutral card with icon, clear reason (e.g., "Provide compatible current funnel counts to view comparison"), and one-click fallback action button.
+3. /privacy & /terms: Clean, readable legal typography (max-width 800px) with table of contents, clear notice version badge (e.g., "Notice Version: Pending Legal Review"), and structured sections covering local calculator storage, analytics, research bands, and requirement consent.
+4. /thank-you: Centered confirmation card shown ONLY after real backend persistence. Displays: Ethereal Green check icon, "Submission Received", Submission Reference Code badge (e.g., REQ-2026-8F4A2C), Status badge ("PENDING_VERIFICATION"), "What Happens Next" 3-step list, and CTAs: "Return to JAS Funnel" and "Explore JAS Community".
 ```

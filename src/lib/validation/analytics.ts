@@ -61,6 +61,10 @@ export const analyticsMetadataSchema = z
     category: z.string().trim().max(64).optional(),
     diagnosticAttached: z.boolean().optional(),
     sourceRoute: z.string().trim().max(120).optional(),
+    visualizationId: z.string().trim().max(64).optional(),
+    chartType: z.string().trim().max(32).optional(),
+    analysisSection: z.string().trim().max(48).optional(),
+    exportFormat: z.enum(["svg", "png", "csv", "print"]).optional(),
   })
   .strict();
 

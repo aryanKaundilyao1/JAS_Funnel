@@ -49,6 +49,9 @@ export const ANALYTICS_EVENT_NAMES = [
   "community_link_clicked",
   "contributor_interest_submitted",
   "provider_interest_submitted",
+  "visualization_changed",
+  "scenario_comparison_viewed",
+  "chart_exported",
 ] as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];
@@ -73,6 +76,10 @@ export interface AnalyticsEventMetadata {
   category?: string;
   diagnosticAttached?: boolean;
   sourceRoute?: string;
+  visualizationId?: string;
+  chartType?: string;
+  analysisSection?: string;
+  exportFormat?: "svg" | "png" | "csv" | "print";
 }
 
 export interface AnalyticsEvent {

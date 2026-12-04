@@ -4,7 +4,7 @@
 
 Specify interactive behaviors, live updates, keyboard accessibility, and client/server state transitions (`JF-CALC-003`, `JF-CALC-005`, `JF-REQ-003`).
 
-> **Phase 3B Status:** State controllers (`src/hooks/`) and browser clients (`src/lib/client/`) are **IMPLEMENTED & UNIT-VERIFIED**; public UI pages and visual controls remain **NOT IMPLEMENTED** pending owner-approved Google Stitch designs (`STITCH-01` – `STITCH-06`).
+> **Phase 3C Status:** State controllers (`src/hooks/`, including `useVisualization`), browser clients (`src/lib/client/`), and owner-authorized visualization builders/export utilities (`src/lib/visualization/`) are **IMPLEMENTED & UNIT-VERIFIED**; public UI pages and visual controls remain **NOT IMPLEMENTED — AWAITING STITCH** (`STITCH-01` – `STITCH-06`).
 
 Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [COMPONENT_SPECIFICATION.md](COMPONENT_SPECIFICATION.md) | [COMPONENT_INVENTORY.md](COMPONENT_INVENTORY.md)
 

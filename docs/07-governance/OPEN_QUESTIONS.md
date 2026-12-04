@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-List unresolved questions and dependencies requiring Product Owner input before Phase 4–6 execution (Phase 3A backend APIs and Phase 3B design-independent browser clients/hooks are implemented and unit-verified; public UI pages remain **NOT IMPLEMENTED** pending Stitch, and live PostgreSQL persistence remains **UNVERIFIED**).
+List unresolved questions and dependencies requiring Product Owner input before Phase 4–6 execution (Phase 3A backend APIs, Phase 3B design-independent browser clients/hooks, and Phase 3C owner-authorized visualization data/hook layers are implemented and unit-verified; public UI pages remain **NOT IMPLEMENTED — AWAITING STITCH**, and live PostgreSQL persistence remains **UNVERIFIED**).
 
 Related: [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | [LAUNCH_CHECKLIST.md](../06-launch/LAUNCH_CHECKLIST.md)
 

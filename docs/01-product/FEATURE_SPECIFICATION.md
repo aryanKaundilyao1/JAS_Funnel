@@ -10,7 +10,7 @@ Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [RE
 
 ## 2. Calculator Features (`JF-CALC-*`)
 
-> **Phase 2 Status:** Pure TypeScript engine logic for `JF-CALC-001` through `JF-CALC-004` is implemented and unit-tested in `src/lib/calculator/`. Interactive UI (`JF-CALC-005`, `JF-CALC-006`) remains pending owner Stitch approval.
+> **Phase 3C Status:** Pure TypeScript engine logic for `JF-CALC-001` through `JF-CALC-004` (`src/lib/calculator/`) and owner-authorized visualization data/hook layers (`src/lib/visualization/`, `src/hooks/use-visualization.ts`, `src/types/visualization.ts`) are implemented and unit-verified. Public UI pages and chart rendering components (`JF-CALC-005`, `JF-CALC-006`) remain **NOT IMPLEMENTED — AWAITING STITCH**.
 
 ### `JF-CALC-001`: Core Reverse-Funnel Calculation
 

@@ -4,11 +4,11 @@
 
 Define automated and manual acceptance criteria (`JF-TEST-*`).
 
-> **Phase 3B Test Status:**
+> **Phase 3C Test Status:**
 >
-> - **Implemented & Unit-Verified:** **14 unit test files / 121 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation across `src/lib/calculator/`, `src/lib/client/`, and `src/hooks/`, plus analytics/research privacy rejections), mocked-DB API route & service tests for all 6 endpoints, and Phase 3B client integration (`client-integration.test.ts`: `api.ts`, `requirements.ts`, `network.ts`, `research.ts`, `analytics.ts`, `report-export.ts`, `a11y.ts`).
+> - **Implemented & Unit-Verified:** **19 unit test files / 144 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation across `src/lib/calculator/`, `src/lib/client/`, `src/lib/visualization/`, and `src/hooks/`, plus analytics/research privacy rejections), mocked-DB API route & service tests for all 6 endpoints, Phase 3B client integration (`client-integration.test.ts`), and Phase 3C visualization data/compatibility/export/preferences/QA (`visualization-compatibility.test.ts`, `visualization-data.test.ts`, `visualization-export.test.ts`, `visualization-preferences.test.ts`, `visualization-qa.test.ts`).
 > - **Implemented & Unverified (Live PostgreSQL):** `src/tests/integration/requirements-db.test.ts` (1 integration test, skipped when `DATABASE_URL` is unset).
-> - **Pending Phase 4–6:** Public UI pages (currently **NOT IMPLEMENTED** pending Stitch), browser E2E, keyboard/a11y, responsive layout, and print/PDF checks.
+> - **Pending Phase 4–6:** Public UI pages (currently **NOT IMPLEMENTED — AWAITING STITCH**), browser E2E, keyboard/a11y, responsive layout, and print/PDF checks.
 
 Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md)
 

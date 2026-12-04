@@ -1,7 +1,7 @@
 # Frontend Integration Contract — JAS Funnel (`JAS-TOOL-001`)
 
-> **Status:** Implemented & Unit-Verified (API Routes + Zod Contracts + Phase 3B Client SDK & Hooks) | **Public UI Pages:** NOT IMPLEMENTED (Pending Stitch) | **Live PostgreSQL & Browser E2E:** UNVERIFIED  
-> **Scope:** Authoritative frontend-to-backend integration contract for Phase 3A, Phase 3B (design-independent clients/hooks), and Phase 4 (Stitch UI implementation).
+> **Status:** Implemented & Unit-Verified (API Routes + Zod Contracts + Phase 3B Client SDK & Hooks + Phase 3C Visualization Data/Hook Layer) | **Public UI Pages:** NOT IMPLEMENTED — AWAITING STITCH | **Live PostgreSQL & Browser E2E:** UNVERIFIED  
+> **Scope:** Authoritative frontend-to-backend integration contract for Phase 3A, Phase 3B (design-independent clients/hooks), Phase 3C (visualization data/compatibility/export/hook layer), and Phase 4 (Stitch UI implementation).
 
 ---
 
@@ -258,7 +258,7 @@ All JSON API routes (except `GET /api/health`) use the canonical envelope from `
 **Rate Limit:** `60` requests per `1 minute` per IP (`RATE_LIMITS.EVENTS_POST`).
 
 **Allowlisted `eventName` Enum:**
-`tool_viewed`, `calculator_started`, `calculator_completed`, `scenario_changed`, `report_exported`, `requirement_form_started`, `requirement_submitted`, `research_contribution_submitted`, `community_link_clicked`, `contributor_interest_submitted`, `provider_interest_submitted`.
+`tool_viewed`, `calculator_started`, `calculator_completed`, `scenario_changed`, `report_exported`, `requirement_form_started`, `requirement_submitted`, `research_contribution_submitted`, `community_link_clicked`, `contributor_interest_submitted`, `provider_interest_submitted`, `visualization_changed`, `scenario_comparison_viewed`, `chart_exported`.
 
 **Privacy Rule:** `FORBIDDEN_ANALYTICS_KEYS` blocks any PII or exact calculator financial/funnel fields (`email`, `fullName`, `companyName`, `targetRevenue`, `expectedRevenue`, `averageDealValue`, `prospects`, `bookedMeetings`, `attendedMeetings`, `qualifiedOpportunities`, `wonDeals`, `description`, etc.).
 
@@ -373,3 +373,6 @@ Does not use the standard `okResponse` envelope; returns `HealthResponse` direct
   - `use-requirement-form.ts`: `useRequirementForm` (7-purpose consent state defaulting to `false`, Zod field errors, `saveConfirmationContext`).
   - `use-network-form.ts`: `useNetworkForm` (`COMMUNITY` / `CONTRIBUTOR` / `SERVICE_PROVIDER` form controller).
   - `use-research-contribution.ts`: `useResearchContribution` (explicit `researchConsent: false` default, banded preview).
+  - `use-visualization.ts`: `useVisualization` (local-only UI preferences under `jas_funnel_viz_prefs_v1`, compatibility resolution, fullscreen toggle, and privacy-safe `visualization_changed` / `scenario_comparison_viewed` / `chart_exported` emitters).
+- **Phase 3C Visualization Layer (`src/lib/visualization/` & `src/types/visualization.ts`):**
+  - `registry.ts`, `compatibility.ts`, `funnel-data.ts`, `comparison-data.ts`, `revenue-data.ts`, `pictorial-data.ts`, `scenario-data.ts`, `sensitivity-data.ts`, `accessibility.ts`, `export.ts` — pure browser-safe dataset builders for all 9 chart types across 6 analysis sections, `AccessibleChartSummary` tabular fallbacks, and CSV/SVG export utilities. See [VISUALIZATION_SPECIFICATION.md](VISUALIZATION_SPECIFICATION.md).

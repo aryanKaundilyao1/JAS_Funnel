@@ -30,6 +30,10 @@ export const ALLOWED_ANALYTICS_METADATA_KEYS: ReadonlySet<string> = new Set([
   "category",
   "diagnosticAttached",
   "sourceRoute",
+  "visualizationId",
+  "chartType",
+  "analysisSection",
+  "exportFormat",
 ]);
 
 const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
