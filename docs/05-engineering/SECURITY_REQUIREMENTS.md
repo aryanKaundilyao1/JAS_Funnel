@@ -10,13 +10,13 @@ Related: [API_CONTRACTS.md](../02-architecture/API_CONTRACTS.md) | [PRIVACY_AND_
 
 1. **Server-Side Validation:** All `POST` endpoints validate payloads with strict Zod schemas, length limits, and enum allowlists.
 2. **Abuse & Duplicate Protection:**
-   * Per-IP rate limiting on `POST /api/requirements` and `POST /api/network/interests`.
-   * Hidden honeypot field (`honeypot` must be empty).
-   * Optional Cloudflare Turnstile only if configured and approved.
-   * Duplicate submission hash (`email + category + normalized description`) blocking rapid resubmissions (`409 Conflict`).
+   - Per-IP rate limiting on `POST /api/requirements` and `POST /api/network/interests`.
+   - Hidden honeypot field (`honeypot` must be empty).
+   - Optional Cloudflare Turnstile only if configured and approved.
+   - Duplicate submission hash (`email + category + normalized description`) blocking rapid resubmissions (`409 Conflict`).
 3. **Least-Privilege Data Access:**
-   * No public `GET` endpoints for `business_contacts`, `business_requirements`, `network_interests`, or `consent_records`.
-   * Production error responses return generic messages + correlation ID—never stack traces, SQL errors, or connection strings.
+   - No public `GET` endpoints for `business_contacts`, `business_requirements`, `network_interests`, or `consent_records`.
+   - Production error responses return generic messages + correlation ID—never stack traces, SQL errors, or connection strings.
 4. **Secret Management:**
-   * Database credentials and future admin keys live strictly in server environment variables / GCP Secret Manager.
-   * Never expose privileged keys in `NEXT_PUBLIC_*` variables or commit `.env*` files.
+   - Database credentials and future admin keys live strictly in server environment variables / GCP Secret Manager.
+   - Never expose privileged keys in `NEXT_PUBLIC_*` variables or commit `.env*` files.

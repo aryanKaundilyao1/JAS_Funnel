@@ -1,0 +1,76 @@
+import { z } from "zod";
+import { CURRENCIES } from "@/types/calculator";
+import { REQUIREMENT_CATEGORIES } from "@/types/requirements";
+
+export const requirementConsentsSchema = z
+  .object({
+    requirementContact: z.literal(true, {
+      errorMap: () => ({
+        message: "Consent to be contacted about this requirement is required.",
+      }),
+    }),
+    diagnosticAttachment: z.boolean().default(false),
+    communityInterest: z.boolean().default(false),
+    contributorInterest: z.boolean().default(false),
+    providerInterest: z.boolean().default(false),
+    marketingOptIn: z.boolean().default(false),
+    thirdPartyIntro: z.boolean().default(false),
+    noticeVersion: z.string().trim().min(1).max(32),
+  })
+  .strict();
+
+export const campaignAttributionSchema = z
+  .object({
+    utmSource: z.string().trim().max(120).optional(),
+    utmMedium: z.string().trim().max(120).optional(),
+    utmCampaign: z.string().trim().max(120).optional(),
+    referrerDomain: z.string().trim().max(255).optional(),
+  })
+  .strict();
+
+export const requirementSubmissionSchema = z
+  .object({
+    fullName: z.string().trim().min(2, "Full name is required").max(160),
+    email: z.string().trim().email("Valid email address is required").max(255),
+    companyName: z.string().trim().min(2, "Company name is required").max(200),
+    designation: z.string().trim().max(120).optional(),
+    phone: z.string().trim().max(40).optional(),
+    companyWebsite: z
+      .string()
+      .trim()
+      .url("Must be a valid URL")
+      .max(255)
+      .optional()
+      .or(z.literal("")),
+    industry: z.string().trim().max(100).optional(),
+    country: z.string().trim().max(100).optional(),
+    companySize: z.string().trim().max(64).optional(),
+
+    requirementCategory: z.enum(REQUIREMENT_CATEGORIES),
+    requirementDescription: z
+      .string()
+      .trim()
+      .min(10, "Please describe your requirement (at least 10 characters)")
+      .max(4000),
+    productsServices: z.string().trim().max(1000).optional(),
+    targetCustomers: z.string().trim().max(1000).optional(),
+    targetMarkets: z.string().trim().max(1000).optional(),
+    budgetRange: z.string().trim().max(64).optional(),
+    budgetCurrency: z.enum(CURRENCIES).optional(),
+    purchaseTimeline: z.string().trim().max(64).optional(),
+    desiredOutcome: z.string().trim().max(1500).optional(),
+
+    sourceToolId: z.string().trim().min(1).max(32),
+    toolVersion: z.string().trim().min(1).max(24),
+
+    diagnosticSummary: z.record(z.string(), z.unknown()).optional(),
+    campaignAttribution: campaignAttributionSchema.optional(),
+    partnerReferral: z.string().trim().max(120).optional(),
+
+    honeypot: z.string().max(0, "Invalid submission").optional().default(""),
+    turnstileToken: z.string().trim().max(2048).optional(),
+    consents: requirementConsentsSchema,
+  })
+  .strict();
+
+export type RequirementSubmissionInput = z.infer<typeof requirementSubmissionSchema>;

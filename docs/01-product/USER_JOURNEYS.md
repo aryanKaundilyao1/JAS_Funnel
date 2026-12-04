@@ -43,7 +43,7 @@ sequenceDiagram
 ## 4. Journey 3: Direct Commercial Requirement (No Calculator Use)
 
 1. Visitor navigates directly to `/requirements` from homepage or navbar.
-2. Selects one of 12 commercial categories (e.g., *Qualified meeting generation* or *Software development*).
+2. Selects one of 12 commercial categories (e.g., _Qualified meeting generation_ or _Software development_).
 3. Completes required fields and explicit contact authorization.
 4. Receives genuine `/thank-you` confirmation with `PENDING_VERIFICATION` status and unique reference.
 

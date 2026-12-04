@@ -8,28 +8,28 @@ Related: [PROJECT_STRUCTURE.md](../02-architecture/PROJECT_STRUCTURE.md) | [PRD.
 
 ## 2. Shared & Layout Components (`JF-UI-001`)
 
-| Component | Responsibility | States |
-| :--- | :--- | :--- |
-| `<Navbar />` | Brand logo, primary links, mobile drawer, external link to `jasconnect.co.in` | Default, Active route, Mobile open/closed |
-| `<Footer />` | Ecosystem links, legal links, community link, planning-estimate disclaimer | Default |
-| `<ToolCard />` | Displays tool title, tagline, status badge (`LIVE` / `COMING SOON`), CTA | Live, Coming Soon (disabled CTA) |
+| Component      | Responsibility                                                                | States                                    |
+| :------------- | :---------------------------------------------------------------------------- | :---------------------------------------- |
+| `<Navbar />`   | Brand logo, primary links, mobile drawer, external link to `jasconnect.co.in` | Default, Active route, Mobile open/closed |
+| `<Footer />`   | Ecosystem links, legal links, community link, planning-estimate disclaimer    | Default                                   |
+| `<ToolCard />` | Displays tool title, tagline, status badge (`LIVE` / `COMING SOON`), CTA      | Live, Coming Soon (disabled CTA)          |
 
 ## 3. Calculator Components (`JF-CALC-001` – `JF-CALC-006`)
 
-| Component | Responsibility | Key Props / States |
-| :--- | :--- | :--- |
-| `<CalculatorWorkspace />` | Orchestrates local state, optional `localStorage` persistence, and live engine calls | Default, Unavailable/Impossible, Target Achieved |
-| `<FunnelInputPanel />` | Currency, period, revenue, deal value, current counts, conversion rates | Valid, Field validation error, Reset |
-| `<ModeToggle />` | Switches between **Total Target** and **Incremental Gap** views | `total` \| `gap` |
-| `<ResultSummaryCards />` | Required prospects, booked, attended, qualified opps, deals, nominal pipeline | Valid, Unavailable (`0` deal value), Impossible (`0%` rate) |
-| `<FunnelVisualization />` | Responsive funnel/bar chart + current-vs-required comparison (when compatible) | Responsive desktop/mobile, Incompatible-period notice |
-| `<ScenarioSimulator />` | Interactive conversion/capacity/deal-value sliders + side-by-side delta table | Baseline vs. Simulated, Reset scenario |
-| `<DiagnosticsPanel />` | Deterministic bottleneck alerts & prioritized action plan | Normal, Bottleneck warnings |
-| `<ReportExportBar />` | Copy formatted plan, Print / Save as PDF trigger | Idle, Copied confirmation |
+| Component                 | Responsibility                                                                       | Key Props / States                                          |
+| :------------------------ | :----------------------------------------------------------------------------------- | :---------------------------------------------------------- |
+| `<CalculatorWorkspace />` | Orchestrates local state, optional `localStorage` persistence, and live engine calls | Default, Unavailable/Impossible, Target Achieved            |
+| `<FunnelInputPanel />`    | Currency, period, revenue, deal value, current counts, conversion rates              | Valid, Field validation error, Reset                        |
+| `<ModeToggle />`          | Switches between **Total Target** and **Incremental Gap** views                      | `total` \| `gap`                                            |
+| `<ResultSummaryCards />`  | Required prospects, booked, attended, qualified opps, deals, nominal pipeline        | Valid, Unavailable (`0` deal value), Impossible (`0%` rate) |
+| `<FunnelVisualization />` | Responsive funnel/bar chart + current-vs-required comparison (when compatible)       | Responsive desktop/mobile, Incompatible-period notice       |
+| `<ScenarioSimulator />`   | Interactive conversion/capacity/deal-value sliders + side-by-side delta table        | Baseline vs. Simulated, Reset scenario                      |
+| `<DiagnosticsPanel />`    | Deterministic bottleneck alerts & prioritized action plan                            | Normal, Bottleneck warnings                                 |
+| `<ReportExportBar />`     | Copy formatted plan, Print / Save as PDF trigger                                     | Idle, Copied confirmation                                   |
 
 ## 4. Universal Requirement & Network Components (`JF-REQ-*`, `JF-NET-*`)
 
-| Component | Responsibility | Key Props / States |
-| :--- | :--- | :--- |
+| Component                   | Responsibility                                                                              | Key Props / States                                                                                  |
+| :-------------------------- | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------- |
 | `<RequirementIntakeForm />` | Reusable across all JAS Tools (`sourceToolId`, `toolVersion`, optional `diagnosticPreview`) | Idle, Previewing diagnostic, Submitting, Validation error, Duplicate/Rate-limit error, Server error |
-| `<NetworkInterestForm />` | Tabbed or separate forms for `CONTRIBUTOR` and `SERVICE_PROVIDER` | Idle, Submitting, Validation error, Success |
+| `<NetworkInterestForm />`   | Tabbed or separate forms for `CONTRIBUTOR` and `SERVICE_PROVIDER`                           | Idle, Submitting, Validation error, Success                                                         |

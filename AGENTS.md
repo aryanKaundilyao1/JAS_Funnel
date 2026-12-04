@@ -8,10 +8,10 @@ Related: [AGENT_RESPONSIBILITIES.md](docs/05-engineering/AGENT_RESPONSIBILITIES.
 
 ## 2. Authority & Governance
 
-* The **Product Owner** has final authority over product scope, features, visual design (via Google Stitch), technology decisions, data collection, commercial workflows, integrations, and production releases.
-* Agents MUST NOT autonomously merge to `main`, push to remote without approval, or deploy to production.
-* Agents MUST NOT invent credentials, database schemas, brand hex values, existing integrations, or test/deployment results.
-* All unapproved decisions must be marked `PROPOSED — PENDING OWNER APPROVAL` or `UNVERIFIED`.
+- The **Product Owner** has final authority over product scope, features, visual design (via Google Stitch), technology decisions, data collection, commercial workflows, integrations, and production releases.
+- Agents MUST NOT autonomously merge to `main`, push to remote without approval, or deploy to production.
+- Agents MUST NOT invent credentials, database schemas, brand hex values, existing integrations, or test/deployment results.
+- All unapproved decisions must be marked `PROPOSED — PENDING OWNER APPROVAL` or `UNVERIFIED`.
 
 ## 3. Non-Negotiable Technical & Privacy Rules
 
@@ -27,17 +27,18 @@ Related: [AGENT_RESPONSIBILITIES.md](docs/05-engineering/AGENT_RESPONSIBILITIES.
 
 When parallel agents are authorized by the owner:
 
-| Agent | Role | Primary Ownership |
-| :--- | :--- | :--- |
-| **Agent 01** | Frontend | Owner-approved Stitch UI implementation, shared layout, charts, responsive/a11y polish |
-| **Agent 02** | Backend & Data | Pure TS calculation engine, Zod schemas, PostgreSQL migrations, API routes, requirement intake |
-| **Agent 03** | Review & Integration | Unit/integration/E2E tests, privacy & security audit, code review, GCP deployment readiness |
+| Agent        | Role                 | Primary Ownership                                                                              |
+| :----------- | :------------------- | :--------------------------------------------------------------------------------------------- |
+| **Agent 01** | Frontend             | Owner-approved Stitch UI implementation, shared layout, charts, responsive/a11y polish         |
+| **Agent 02** | Backend & Data       | Pure TS calculation engine, Zod schemas, PostgreSQL migrations, API routes, requirement intake |
+| **Agent 03** | Review & Integration | Unit/integration/E2E tests, privacy & security audit, code review, GCP deployment readiness    |
 
 ## 5. Reporting Requirements
 
 At the end of every phase, agents must report:
-* Completed functionality and files changed.
-* Exact tests/checks executed and observed results (never claim tests passed if not run).
-* Remaining dependencies, blockers, and assumptions.
-* Git branch and commit status.
-* Next recommended action.
+
+- Completed functionality and files changed.
+- Exact tests/checks executed and observed results (never claim tests passed if not run).
+- Remaining dependencies, blockers, and assumptions.
+- Git branch and commit status.
+- Next recommended action.

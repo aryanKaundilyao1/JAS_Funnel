@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/*
+ * ============================================================================
+ * JAS Tools / JAS Funnel — Design Tokens
+ * ============================================================================
+ * STATUS: TEMPORARY DEVELOPMENT VALUES (UNVERIFIED)
+ *
+ * Do NOT treat these hex values as final production brand tokens.
+ * Official JAS Connect tokens — Pantone "Surf the Web" blue, "Ethereal Green",
+ * neutral palette, and typography stack — are pending owner verification and
+ * asset extraction from https://www.jasconnect.co.in.
+ * ============================================================================
+ */
+:root {
+  /* TEMPORARY DEVELOPMENT VALUE (UNVERIFIED) — placeholder for Pantone Surf the Web blue */
+  --jas-brand-primary: #1d4ed8;
+  /* TEMPORARY DEVELOPMENT VALUE (UNVERIFIED) — placeholder for Ethereal Green */
+  --jas-brand-accent: #10b981;
+
+  /* TEMPORARY DEVELOPMENT VALUES (UNVERIFIED) — neutral surfaces & ink */
+  --jas-bg: #f8fafc;
+  --jas-surface: #ffffff;
+  --jas-fg: #0f172a;
+  --jas-fg-muted: #475569;
+  --jas-border: #cbd5e1;
+
+  /* TEMPORARY DEVELOPMENT VALUE (UNVERIFIED) — pending verified JAS font stack */
+  --jas-font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--jas-bg);
+    color: var(--jas-fg);
+    font-family: var(--jas-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Base print rules for clean browser Save as PDF exports */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  a[href]::after {
+    content: none;
+  }
+}

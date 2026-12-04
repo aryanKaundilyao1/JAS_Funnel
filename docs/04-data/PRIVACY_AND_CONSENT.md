@@ -13,17 +13,17 @@ Related: [DATA_COLLECTION_STRATEGY.md](DATA_COLLECTION_STRATEGY.md) | [DATABASE_
 3. **No Fingerprinting:** No browser fingerprinting or hidden company-IP enrichment.
 4. **No Preselected Checkboxes:** All optional permissions default to `false` (unchecked).
 5. **Purpose Separation:** Separate consent flags for:
-   * `REQUIREMENT_CONTACT` (required to submit a requirement)
-   * `DIAGNOSTIC_ATTACHMENT` (optional, previewed)
-   * `COMMUNITY_INTEREST` (optional)
-   * `CONTRIBUTOR_INTEREST` (optional)
-   * `PROVIDER_INTEREST` (optional)
-   * `MARKETING_OPT_IN` (optional)
-   * `THIRD_PARTY_INTRO` (optional, required before any external provider introduction)
+   - `REQUIREMENT_CONTACT` (required to submit a requirement)
+   - `DIAGNOSTIC_ATTACHMENT` (optional, previewed)
+   - `COMMUNITY_INTEREST` (optional)
+   - `CONTRIBUTOR_INTEREST` (optional)
+   - `PROVIDER_INTEREST` (optional)
+   - `MARKETING_OPT_IN` (optional)
+   - `THIRD_PARTY_INTRO` (optional, required before any external provider introduction)
 6. **Immutable Auditability:** Every `consent_records` row stores `purpose`, `granted`, `notice_version`, `granted_at`, and optional `withdrawn_at`.
 
 ## 3. Retention & Deletion Policy (`UNVERIFIED` — Production Dependency)
 
-* **Status:** Approved legal retention periods and deletion SLA text are **pending owner/legal review** (`UNVERIFIED`).
-* **Technical Readiness:** Schema supports `withdrawn_at` timestamps and cascading/anonymized deletion routines per `contact_id` once retention windows are finalized.
-* `/privacy` will clearly display the current notice version and note pending legal finalization if still in review at launch.
+- **Status:** Approved legal retention periods and deletion SLA text are **pending owner/legal review** (`UNVERIFIED`).
+- **Technical Readiness:** Schema supports `withdrawn_at` timestamps and cascading/anonymized deletion routines per `contact_id` once retention windows are finalized.
+- `/privacy` will clearly display the current notice version and note pending legal finalization if still in review at launch.

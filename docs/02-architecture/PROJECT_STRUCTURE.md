@@ -6,60 +6,54 @@ Define the proposed Next.js App Router directory layout so future tools (`JAS-TO
 
 Related: [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) | [COMPONENT_SPECIFICATION.md](../03-design/COMPONENT_SPECIFICATION.md)
 
-## 2. Proposed Repository Layout (`PROPOSED — PENDING OWNER APPROVAL`)
+## 2. Repository Layout (Phase 1 Foundation Initialized + Planned App Routes)
 
 ```text
 jas-funnel/
-├── docs/                           # Complete project documentation (Phase 1)
-├── prisma/ or drizzle/             # Migration-based PostgreSQL schema & migrations
-├── public/                         # Verified JAS logos, favicons, OG assets
+├── database/
+│   └── migrations/
+│       └── 0001_initial_schema.sql  # Initialized 8-table PostgreSQL DDL (UNVERIFIED against live DB)
+├── docs/                            # Complete project documentation (Phase 1)
 ├── src/
 │   ├── app/
-│   │   ├── (public)/
-│   │   │   ├── page.tsx            # / — JAS Tools Homepage & Directory
-│   │   │   ├── funnel/
-│   │   │   │   └── page.tsx        # /funnel — Canonical JAS Funnel Calculator
-│   │   │   ├── sales-funnel-calculator/
-│   │   │   │   └── page.tsx        # Redirect (301/308) or alias to /funnel
-│   │   │   ├── requirements/
-│   │   │   │   └── page.tsx        # /requirements — Universal Requirement Intake
-│   │   │   ├── network/
-│   │   │   │   └── page.tsx        # /network — Community, Contributor & Provider Interest
-│   │   │   ├── about/
-│   │   │   │   └── page.tsx        # /about — About JAS Tools & JAS Connect
-│   │   │   ├── privacy/
-│   │   │   │   └── page.tsx        # /privacy — Privacy & Consent Notice
-│   │   │   ├── terms/
-│   │   │   │   └── page.tsx        # /terms — Terms of Use & Limitations
-│   │   │   └── thank-you/
-│   │   │       └── page.tsx        # /thank-you — Genuine Submission Confirmation
 │   │   ├── api/
-│   │   │   ├── health/route.ts
-│   │   │   ├── tools/route.ts
-│   │   │   ├── requirements/route.ts
-│   │   │   ├── network/interests/route.ts
-│   │   │   ├── research/route.ts
-│   │   │   └── events/route.ts
-│   │   ├── layout.tsx              # Shared root layout, fonts, metadata
-│   │   └── globals.css             # Brand tokens & print styles
-│   ├── components/
-│   │   ├── layout/                 # Navbar, Footer, PageShell
-│   │   ├── tools/                  # ToolCard, ToolDirectory
-│   │   ├── calculator/             # CalculatorWorkspace, Sliders, Charts, ReportExport
-│   │   ├── requirements/           # Reusable <RequirementIntakeForm />
-│   │   ├── network/                # ContributorForm, ServiceProviderForm
-│   │   └── ui/                     # Accessible form primitives
+│   │   │   ├── health/route.ts      # Initialized: GET /api/health (returns unconfigured if no DB)
+│   │   │   ├── tools/route.ts       # Planned (Phase 4)
+│   │   │   ├── requirements/route.ts # Planned (Phase 4)
+│   │   │   ├── network/interests/route.ts # Planned (Phase 4)
+│   │   │   ├── research/route.ts    # Planned (Phase 4/5)
+│   │   │   └── events/route.ts      # Planned (Phase 5)
+│   │   ├── funnel/                  # Planned (Phase 3, Stitch-approved)
+│   │   ├── sales-funnel-calculator/ # Planned redirect/alias to /funnel
+│   │   ├── requirements/            # Planned (Phase 3/4)
+│   │   ├── network/                 # Planned (Phase 3/4)
+│   │   ├── about/                   # Planned (Phase 5)
+│   │   ├── privacy/                 # Planned (Phase 5)
+│   │   ├── terms/                   # Planned (Phase 5)
+│   │   ├── thank-you/               # Planned (Phase 3/4)
+│   │   ├── layout.tsx               # Initialized root layout
+│   │   ├── page.tsx                 # Initialized placeholder root page (pending Stitch)
+│   │   └── globals.css              # Initialized Tailwind v4 base styles
 │   ├── config/
-│   │   ├── tools-registry.ts       # Metadata for JAS-TOOL-001 & upcoming tools
-│   │   └── constants.ts            # Categories, currencies, notice versions
+│   │   └── tools.ts                 # Initialized: TOOLS_REGISTRY (JAS-TOOL-001 as INTERNAL_DEV)
 │   ├── lib/
-│   │   ├── calculator/             # Pure TS calculation engine, diagnostics, types
-│   │   ├── validation/             # Shared Zod schemas
-│   │   ├── db/                     # PostgreSQL client & transactional helpers
-│   │   ├── security/               # Rate limiting, duplicate hash, sanitization
-│   │   └── analytics/              # Privacy-safe event emitter
-│   └── tests/                      # Unit, API contract, and integration tests
+│   │   ├── api/response.ts          # Initialized: okResponse, errorResponse, validationErrorResponse
+│   │   ├── database/
+│   │   │   ├── client.ts            # Initialized: Drizzle + pg singleton & checkDatabaseConnection
+│   │   │   └── schema.ts            # Initialized: Drizzle schema for 8 entities
+│   │   ├── integrations/
+│   │   │   └── jas-adapter.ts       # Initialized: isolated integration boundary stub
+│   │   ├── security/index.ts        # Initialized: rate-limit constants, redaction, payload limits
+│   │   ├── tools/registry.ts        # Initialized: getAllTools, getToolById, getToolBySlug, getPublicTools
+│   │   ├── validation/              # Initialized: analytics, calculator, network, requirements, research
+│   │   ├── env.ts                   # Initialized: publicEnv & getServerEnv()
+│   │   └── calculator/              # Planned (Phase 3): pure TS calculation engine
+│   ├── types/                       # Initialized: analytics, api, calculator, network, requirements, tools
+│   └── tests/
+│       └── unit/                    # Initialized: Vitest unit tests (registry, validation, env/security, health)
 ├── .env.example
+├── next.config.ts
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+└── vitest.config.ts
 ```

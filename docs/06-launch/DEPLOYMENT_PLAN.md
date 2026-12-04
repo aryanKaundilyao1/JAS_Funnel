@@ -10,9 +10,9 @@ Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [
 
 ## 2. Deployment Architecture
 
-* **Host:** Approved Google Cloud infrastructure (e.g., Cloud Run container running `next start`).
-* **Database:** Managed PostgreSQL (e.g., Cloud SQL for PostgreSQL) with migration-based schema deployment.
-* **Secrets:** Stored in GCP Secret Manager (`DATABASE_URL`, `RATE_LIMIT_SALT`, etc.) and injected at runtime.
+- **Host:** Approved Google Cloud infrastructure (e.g., Cloud Run container running `next start`).
+- **Database:** Managed PostgreSQL (e.g., Cloud SQL for PostgreSQL) with migration-based schema deployment.
+- **Secrets:** Stored in GCP Secret Manager (`DATABASE_URL`, `RATE_LIMIT_SALT`, etc.) and injected at runtime.
 
 ## 3. Deployment & Migration Sequence
 
@@ -25,9 +25,9 @@ Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [
 
 ## 4. DNS & Subdomain (`tools.jasconnect.co.in`)
 
-* Configure DNS record (`CNAME` or `A`/`AAAA` per GCP managed domain mapping—do not invent target IPs) pointing `tools.jasconnect.co.in` to the approved GCP endpoint with managed TLS/HTTPS.
+- Configure DNS record (`CNAME` or `A`/`AAAA` per GCP managed domain mapping—do not invent target IPs) pointing `tools.jasconnect.co.in` to the approved GCP endpoint with managed TLS/HTTPS.
 
 ## 5. Rollback Procedure
 
-* Route 100% traffic back to the previous healthy Cloud Run revision.
-* Ensure migrations are backward-compatible (additive) so rollback does not break active code.
+- Route 100% traffic back to the previous healthy Cloud Run revision.
+- Ensure migrations are backward-compatible (additive) so rollback does not break active code.

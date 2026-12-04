@@ -8,10 +8,10 @@ Related: [PRD.md](PRD.md) | [JAS_INTEGRATION.md](../04-data/JAS_INTEGRATION.md) 
 
 ## 2. Company Context: JAS Connect
 
-* **Platform:** [JAS Connect](https://www.jasconnect.co.in)
-* **Core Mission:** B2B opportunity intelligence, prioritization, and managed Go-To-Market (GTM) platform.
-* **How JAS Helps Businesses:** Identifies relevant commercial opportunities, surfaces supporting evidence, prioritizes prospects, qualifies requirements, and executes appropriate commercial next steps.
-* **Community:** JAS operates a community for founders, business leaders, and industry professionals at `https://www.jasconnect.co.in/community`.
+- **Platform:** [JAS Connect](https://www.jasconnect.co.in)
+- **Core Mission:** B2B opportunity intelligence, prioritization, and managed Go-To-Market (GTM) platform.
+- **How JAS Helps Businesses:** Identifies relevant commercial opportunities, surfaces supporting evidence, prioritizes prospects, qualifies requirements, and executes appropriate commercial next steps.
+- **Community:** JAS operates a community for founders, business leaders, and industry professionals at `https://www.jasconnect.co.in/community`.
 
 ## 3. Strategic Purpose of JAS Tools
 
@@ -35,18 +35,18 @@ flowchart LR
 
 ## 4. Product Identity (`JAS-TOOL-001`)
 
-| Attribute | Value | Status |
-| :--- | :--- | :--- |
-| **Product Name** | JAS Funnel | `CONFIRMED` |
-| **Full Title** | JAS Funnel — Sales Funnel & Revenue Gap Calculator | `CONFIRMED` |
-| **Tool ID** | `JAS-TOOL-001` | `CONFIRMED` |
-| **Tagline** | Know your gap. Plan your growth. | `CONFIRMED` |
-| **Proposed Repository** | `jas-funnel` | `PROPOSED — PENDING OWNER APPROVAL` |
-| **Proposed Domain** | `tools.jasconnect.co.in` | `PROPOSED — PENDING OWNER APPROVAL` |
-| **Canonical Tool Route** | `/funnel` (previous slug: `/sales-funnel-calculator`) | `PROPOSED — PENDING OWNER APPROVAL` |
-| **Business Model** | Completely free public utility, no registration required | `CONFIRMED` |
+| Attribute                | Value                                                    | Status                              |
+| :----------------------- | :------------------------------------------------------- | :---------------------------------- |
+| **Product Name**         | JAS Funnel                                               | `CONFIRMED`                         |
+| **Full Title**           | JAS Funnel — Sales Funnel & Revenue Gap Calculator       | `CONFIRMED`                         |
+| **Tool ID**              | `JAS-TOOL-001`                                           | `CONFIRMED`                         |
+| **Tagline**              | Know your gap. Plan your growth.                         | `CONFIRMED`                         |
+| **Proposed Repository**  | `jas-funnel`                                             | `PROPOSED — PENDING OWNER APPROVAL` |
+| **Proposed Domain**      | `tools.jasconnect.co.in`                                 | `PROPOSED — PENDING OWNER APPROVAL` |
+| **Canonical Tool Route** | `/funnel` (previous slug: `/sales-funnel-calculator`)    | `PROPOSED — PENDING OWNER APPROVAL` |
+| **Business Model**       | Completely free public utility, no registration required | `CONFIRMED`                         |
 
 ## 5. Target Audience
 
-* **Primary Commercial Target:** International B2B businesses potentially requiring managed GTM and qualified meeting-generation services.
-* **Broader Utility Audience:** Founders, sales managers, business owners, agencies, consultants, SaaS companies, IT service providers, and manufacturers across industries and geographies.
+- **Primary Commercial Target:** International B2B businesses potentially requiring managed GTM and qualified meeting-generation services.
+- **Broader Utility Audience:** Founders, sales managers, business owners, agencies, consultants, SaaS companies, IT service providers, and manufacturers across industries and geographies.

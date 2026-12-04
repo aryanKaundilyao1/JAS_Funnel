@@ -33,7 +33,7 @@ stateDiagram-v2
 
 ## 4. Governance & Provenance Rules
 
-* Every new submission enters as `PENDING_VERIFICATION`.
-* Self-reported requirements retain their `source_tool_id` and `PENDING_VERIFICATION` provenance—never represent unverified submissions as verified commercial demand.
-* Status transitions beyond `PENDING_VERIFICATION` require internal authorized JAS review (`requirement_reviews`).
-* Do not automatically distribute submitted requirements to paying JAS customers.
+- Every new submission enters as `PENDING_VERIFICATION`.
+- Self-reported requirements retain their `source_tool_id` and `PENDING_VERIFICATION` provenance—never represent unverified submissions as verified commercial demand.
+- Status transitions beyond `PENDING_VERIFICATION` require internal authorized JAS review (`requirement_reviews`).
+- Do not automatically distribute submitted requirements to paying JAS customers.
