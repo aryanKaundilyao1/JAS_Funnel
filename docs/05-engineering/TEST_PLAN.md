@@ -1,0 +1,25 @@
+# Test Plan & Acceptance Criteria — JAS Funnel
+
+## 1. Purpose
+
+Define automated and manual acceptance criteria (`JF-TEST-*`). **Note:** No application code exists in Phase 1, so zero tests have been executed yet.
+
+Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md)
+
+## 2. Automated Test Suite (`JF-TEST-001` – `JF-TEST-005`)
+
+| Test ID | Scope | Acceptance Criteria | Type |
+| :--- | :--- | :--- | :--- |
+| `JF-TEST-001` | Reference Calculation | `$100k` target / `$40k` expected / `$10k` deal / `10%, 80%, 25%, 20%` rates → Total: `10 / 50 / 200 / 250 / 2,500` (`$500k` pipeline); Gap: `$60k` gap, `6 / 30 / 120 / 150 / 1,500` (`$300k` pipeline). | Unit |
+| `JF-TEST-002` | Edge Cases | Zero target → `0` activity, `N/A` attainment; Zero deal value or `0%` rate → `UNAVAILABLE`/`IMPOSSIBLE` state (no `Infinity`/`NaN`); Negative/extreme inputs rejected. | Unit |
+| `JF-TEST-003` | Scenario & Diagnostics | Slider changes update scenario deltas without mutating baseline; diagnostics trigger deterministically without fabricated benchmarks. | Unit |
+| `JF-TEST-004` | API & DB Persistence | `POST /api/requirements` validates via Zod, writes contact + requirement (`PENDING_VERIFICATION`) + `consent_records` atomically, returns `201` + `REQ-...`; `409` on duplicate; `429` on rate limit; `500` on DB error (no fake success). | Integration |
+| `JF-TEST-005` | Privacy & Security | Calculator triggers **zero** network calls with private inputs; `POST /api/events` & `POST /api/research` reject PII; no public read endpoints expose `business_requirements`. | Security/Privacy |
+
+## 3. Manual & Build Verification Gates
+
+* `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run build` pass cleanly.
+* Keyboard-only navigation across sliders, tabs, and forms; WCAG AA contrast verified.
+* Responsive layout verified on mobile (`375px`) and desktop (`1280px+`).
+* Print / Browser Save as PDF renders clean report with assumptions and disclaimer.
+* Post-deploy HTTPS check on `GET /api/health` and live requirement submission test.
