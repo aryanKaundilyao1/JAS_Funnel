@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-List unresolved questions and dependencies requiring Product Owner input before Phase 2/3 execution.
+List unresolved questions and dependencies requiring Product Owner input before Phase 3–6 execution (Phase 2 pure-TypeScript calculation engine is complete).
 
 Related: [OWNER_DECISIONS.md](OWNER_DECISIONS.md) | [LAUNCH_CHECKLIST.md](../06-launch/LAUNCH_CHECKLIST.md)
 

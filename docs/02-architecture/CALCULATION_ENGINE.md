@@ -41,7 +41,7 @@ Let:
 4. `RequiredBookedMeetings = ceil(RequiredAttendedMeetings / r_att)`
 5. `RequiredProspects = ceil(RequiredBookedMeetings / r_cb)`
 6. `NominalQualifiedPipelineValue = RequiredQualifiedOpps * V`
-7. `OverallConversionRate = r_cb * r_att * r_qual * r_win`
+7. `OverallConversionRate (decimal) = r_cb * r_att * r_qual * r_win` (exported in `CalculatorResult.overallConversionRate` as a percentage, e.g., `0.4` for `0.4%`)
 
 ## 4. Mandatory Reference Test Case (`JF-TEST-001`)
 
@@ -91,3 +91,17 @@ Let:
 
 - Trigger rule-based guidance for: insufficient prospect volume, insufficient booked meetings, low attendance, weak qualification, weak closing, long sales cycle (`salesCycleDays > periodDays`), capacity constraints, and low average deal value.
 - **Strict Rule:** Never label a rate "underperforming" against invented industry averages—only compare against a user-supplied target/historical baseline or explicitly labeled scenario.
+
+## 7. Implemented Module Exports & Error States (`src/lib/calculator/index.ts`)
+
+The pure TypeScript engine is implemented in `src/lib/calculator/` (zero React, DOM, `fetch`, `localStorage`, DB, or secret imports) and exports all types from `@/types/calculator` plus:
+
+- **Orchestrator (`engine.ts`):** `analyzeFunnel(input): FullCalculatorAnalysis`
+- **Core Math & Validation (`conversions.ts`, `revenue.ts`, `funnel.ts`, `constants.ts`):** `percentageToDecimal`, `safeDivide`, `ceilActivity`, `validateCalculatorInput`, `calculateRevenueSummary`, `calculateFunnelForMode`, `calculateBothModes`, `TOOL_ID`, `CALCULATION_VERSION`, `PLANNING_HORIZON_DAYS`, `PLANNING_DISCLAIMER`, `STAGE_ORDER`, `STAGE_LABELS`
+- **Historical & Comparison (`historical.ts`, `comparison.ts`):** `calculateHistoricalAnalytics`, `compareCurrentVsRequired`
+- **Economics, Capacity & Cycle (`economics.ts`, `capacity.ts`, `sales-cycle.ts`):** `calculateSalesEconomics`, `calculateSalesCapacity`, `analyzeSalesCycle`
+- **Scenarios (`scenarios.ts`):** `simulateScenario`, `simulateScenarios`, `resetScenario`, `ScenarioDefinition`
+- **Diagnostics & Action Plan (`diagnostics.ts`, `action-plan.ts`):** `generateDiagnostics`, `generateActionPlan`, `DiagnosticsInput`
+- **Formatting (`formatters.ts`):** `formatCurrency`, `formatPercentage`, `formatInteger`
+- **Privacy-Safe Requirement & Research Helpers (`src/lib/requirements/`, `src/lib/research/`):** `suggestRequirementCategories`, `RequirementCategorySuggestion`, `generateSafeDiagnosticSummary`, `SafeDiagnosticSummary`, `normalizeResearchContribution`
+- **Typed Error States (`errors.ts`):** `CalculatorValidationError` and `CALCULATOR_ERROR_CODES` (`INVALID_INPUT`, `ZERO_DEAL_VALUE`, `ZERO_CONVERSION_RATE`, `UNSAFE_NUMBER`, `NEGATIVE_VALUE`). `CalculatorResult.status` reports `"VALID" | "UNAVAILABLE" | "IMPOSSIBLE"`, while secondary modules report `AvailabilityStatus` (`"AVAILABLE" | "UNAVAILABLE" | "INCOMPATIBLE"`).

@@ -2,7 +2,9 @@
 
 ## 1. Purpose
 
-Define automated and manual acceptance criteria (`JF-TEST-*`). **Note:** No application code exists in Phase 1, so zero tests have been executed yet.
+Define automated and manual acceptance criteria (`JF-TEST-*`).
+
+> **Phase 2 Test Status:** **11 test files / 64 unit tests passing** via `pnpm test` (`vitest run`). `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003` (engine/unit scope), and static client-safety checks (`JF-TEST-005` pure-lib scope) are covered. `JF-TEST-004` (API & DB persistence), live PostgreSQL integration, and browser/a11y/E2E checks remain **PENDING**.
 
 Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md)
 
@@ -18,8 +20,8 @@ Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SE
 
 ## 3. Manual & Build Verification Gates
 
-- `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run build` pass cleanly.
-- Keyboard-only navigation across sliders, tabs, and forms; WCAG AA contrast verified.
-- Responsive layout verified on mobile (`375px`) and desktop (`1280px+`).
-- Print / Browser Save as PDF renders clean report with assumptions and disclaimer.
-- Post-deploy HTTPS check on `GET /api/health` and live requirement submission test.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass cleanly.
+- Keyboard-only navigation across sliders, tabs, and forms; WCAG AA contrast verified (pending UI).
+- Responsive layout verified on mobile (`375px`) and desktop (`1280px+`) (pending UI).
+- Print / Browser Save as PDF renders clean report with assumptions and disclaimer (pending UI).
+- Post-deploy HTTPS check on `GET /api/health` and live requirement submission test (pending deployment).

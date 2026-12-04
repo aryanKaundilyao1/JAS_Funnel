@@ -10,6 +10,11 @@ Related: [API_CONTRACTS.md](../02-architecture/API_CONTRACTS.md) | [DATABASE_SCH
 
 `<RequirementIntakeForm />` accepts `sourceToolId` (e.g., `JAS-TOOL-001`), `toolVersion`, optional `diagnosticPreview`, and campaign attribution so every future JAS Tool shares the exact same validated pipeline.
 
+> **Phase 2 Implementation Status:**
+>
+> - **Implemented (`src/lib/requirements/`):** `generateSafeDiagnosticSummary()` (produces an allowlisted `SafeDiagnosticSummary` with banded revenue/meeting/deal metrics and zero exact financials or PII) and `suggestRequirementCategories()` (maps deterministic diagnostics to relevant requirement categories).
+> - **Pending:** `POST /api/requirements` server persistence, `<RequirementIntakeForm />` UI, and `/thank-you` route.
+
 ## 3. Requirement Lifecycle & Status Transitions
 
 ```mermaid

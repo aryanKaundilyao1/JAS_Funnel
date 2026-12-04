@@ -4,6 +4,8 @@
 
 Define the reusable component inventory, props contracts, states, and feature ID mappings for Phase 3–5 implementation.
 
+> **Phase 2 Status:** All UI components below remain **PENDING OWNER STITCH**. The pure TypeScript calculation engine (`@/lib/calculator`), diagnostic summary (`generateSafeDiagnosticSummary`), and category suggestion (`suggestRequirementCategories`) contracts are implemented and ready for UI binding.
+
 Related: [PROJECT_STRUCTURE.md](../02-architecture/PROJECT_STRUCTURE.md) | [PRD.md](../01-product/PRD.md)
 
 ## 2. Shared & Layout Components (`JF-UI-001`)

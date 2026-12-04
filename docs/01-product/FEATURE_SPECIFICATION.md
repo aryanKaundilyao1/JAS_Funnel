@@ -10,6 +10,8 @@ Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [RE
 
 ## 2. Calculator Features (`JF-CALC-*`)
 
+> **Phase 2 Status:** Pure TypeScript engine logic for `JF-CALC-001` through `JF-CALC-004` is implemented and unit-tested in `src/lib/calculator/`. Interactive UI (`JF-CALC-005`, `JF-CALC-006`) remains pending owner Stitch approval.
+
 ### `JF-CALC-001`: Core Reverse-Funnel Calculation
 
 - **Inputs:** Currency (denomination only, no FX conversion), Reporting Period (Monthly / Quarterly / Annual — kept consistent without silent conversion), Revenue Measurement Definition, Target Revenue, Current Expected Revenue, Average Deal Value, Current Funnel Counts (Prospects, Booked Meetings, Attended Meetings, Qualified Opportunities, Won Deals), and Conversion Rates (Contact-to-Booking %, Attendance %, Qualification %, Opportunity Win %).
@@ -48,6 +50,8 @@ Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [RE
 ---
 
 ## 3. Requirement Generation Features (`JF-REQ-*`)
+
+> **Phase 2 Status:** Privacy-safe diagnostic summary (`generateSafeDiagnosticSummary`) and category suggestions (`suggestRequirementCategories`) are implemented in `src/lib/requirements/`. `POST /api/requirements` persistence, `<RequirementIntakeForm />`, and `/thank-you` remain pending.
 
 ### `JF-REQ-001`: Universal Business Requirement Intake
 
