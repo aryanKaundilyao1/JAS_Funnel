@@ -20,8 +20,12 @@ export const networkInterestSchema = z
     geographicCoverage: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
     opportunityCategories: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
     capabilitiesSummary: z.string().trim().max(2000).optional(),
+    contributionPreferences: z.string().trim().max(1000).optional(),
+    preferredCustomerTypes: z.string().trim().max(500).optional(),
+    targetMarkets: z.string().trim().max(500).optional(),
     minEngagementValue: z.string().trim().max(64).optional(),
     commercialPreferences: z.string().trim().max(1000).optional(),
+    sourceToolId: z.string().trim().max(32).optional(),
     guidelinesAccepted: z.literal(true, {
       errorMap: () => ({
         message: "You must accept the network guidelines to register.",

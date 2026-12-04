@@ -1,6 +1,26 @@
 import { z } from "zod";
-import { CURRENCIES } from "@/types/calculator";
+import {
+  CALCULATION_MODES,
+  CURRENCIES,
+  DIAGNOSTIC_CATEGORIES,
+  PLANNING_PERIODS,
+} from "@/types/calculator";
 import { REQUIREMENT_CATEGORIES } from "@/types/requirements";
+
+export const safeDiagnosticSummarySchema = z
+  .object({
+    toolId: z.string().trim().min(1).max(32),
+    calculationVersion: z.string().trim().min(1).max(24),
+    reportingPeriod: z.enum(PLANNING_PERIODS),
+    currency: z.enum(CURRENCIES),
+    selectedMode: z.enum(CALCULATION_MODES),
+    bottleneckCategories: z.array(z.enum(DIAGNOSTIC_CATEGORIES)).max(11),
+    revenueGapBand: z.string().trim().min(1).max(48),
+    meetingRequirementBand: z.string().trim().min(1).max(48),
+    dealValueBand: z.string().trim().min(1).max(48),
+    selectedActionTitles: z.array(z.string().trim().min(1).max(160)).max(10),
+  })
+  .strict();
 
 export const requirementConsentsSchema = z
   .object({
@@ -63,14 +83,25 @@ export const requirementSubmissionSchema = z
     sourceToolId: z.string().trim().min(1).max(32),
     toolVersion: z.string().trim().min(1).max(24),
 
-    diagnosticSummary: z.record(z.string(), z.unknown()).optional(),
+    diagnosticSummary: safeDiagnosticSummarySchema.optional(),
     campaignAttribution: campaignAttributionSchema.optional(),
     partnerReferral: z.string().trim().max(120).optional(),
+    idempotencyKey: z.string().trim().min(8).max(128).optional(),
 
     honeypot: z.string().max(0, "Invalid submission").optional().default(""),
     turnstileToken: z.string().trim().max(2048).optional(),
     consents: requirementConsentsSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.diagnosticSummary && !data.consents.diagnosticAttachment) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["diagnosticSummary"],
+        message:
+          "Diagnostic summary cannot be attached without explicit diagnosticAttachment consent.",
+      });
+    }
+  });
 
 export type RequirementSubmissionInput = z.infer<typeof requirementSubmissionSchema>;

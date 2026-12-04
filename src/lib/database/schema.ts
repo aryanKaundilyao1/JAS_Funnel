@@ -70,6 +70,7 @@ export const businessRequirements = pgTable(
     diagnosticSummary: jsonb("diagnostic_summary").$type<Record<string, unknown> | null>(),
     campaignAttribution: jsonb("campaign_attribution").$type<Record<string, unknown> | null>(),
     partnerReferral: varchar("partner_referral", { length: 120 }),
+    idempotencyKey: varchar("idempotency_key", { length: 128 }),
     submissionHash: varchar("submission_hash", { length: 64 }),
     status: varchar("status", { length: 32 }).notNull().default("PENDING_VERIFICATION"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -90,23 +91,29 @@ export const networkInterests = pgTable(
   "network_interests",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    referenceCode: varchar("reference_code", { length: 32 }).unique(),
     contactId: uuid("contact_id")
       .notNull()
       .references(() => businessContacts.id, { onDelete: "restrict" }),
-    interestType: varchar("interest_type", { length: 32 }).notNull(), // CONTRIBUTOR | SERVICE_PROVIDER
+    interestType: varchar("interest_type", { length: 32 }).notNull(), // COMMUNITY | CONTRIBUTOR | SERVICE_PROVIDER
     linkedinUrl: varchar("linkedin_url", { length: 255 }),
     expertiseIndustries: jsonb("expertise_industries").$type<string[]>().default([]).notNull(),
     geographicCoverage: jsonb("geographic_coverage").$type<string[]>().default([]).notNull(),
     opportunityCategories: jsonb("opportunity_categories").$type<string[]>().default([]).notNull(),
     capabilitiesSummary: text("capabilities_summary"),
+    contributionPreferences: text("contribution_preferences"),
+    preferredCustomerTypes: text("preferred_customer_types"),
+    targetMarkets: text("target_markets"),
     minEngagementValue: varchar("min_engagement_value", { length: 64 }),
     commercialPreferences: text("commercial_preferences"),
+    submissionHash: varchar("submission_hash", { length: 64 }),
     status: varchar("status", { length: 32 }).notNull().default("REGISTERED"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index("idx_network_interests_contact_id").on(table.contactId),
     index("idx_network_interests_type").on(table.interestType),
+    index("idx_network_interests_submission_hash").on(table.submissionHash),
   ]
 );
 
@@ -126,6 +133,7 @@ export const consentRecords = pgTable(
     purpose: varchar("purpose", { length: 64 }).notNull(),
     granted: boolean("granted").notNull(),
     noticeVersion: varchar("notice_version", { length: 32 }).notNull(),
+    sourceToolId: varchar("source_tool_id", { length: 32 }),
     grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
     withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
   },
@@ -168,11 +176,14 @@ export const researchContributions = pgTable(
     toolId: varchar("tool_id", { length: 32 })
       .notNull()
       .references(() => toolRegistry.id, { onDelete: "restrict" }),
+    toolVersion: varchar("tool_version", { length: 24 }),
+    currency: varchar("currency", { length: 10 }),
     industry: varchar("industry", { length: 100 }),
     companySizeBand: varchar("company_size_band", { length: 32 }),
     market: varchar("market", { length: 100 }),
     dealValueBand: varchar("deal_value_band", { length: 32 }),
     revenueGapBand: varchar("revenue_gap_band", { length: 32 }),
+    meetingVolumeBand: varchar("meeting_volume_band", { length: 32 }),
     qualificationRateBand: varchar("qualification_rate_band", { length: 32 }),
     winRateBand: varchar("win_rate_band", { length: 32 }),
     salesTeamSizeBand: varchar("sales_team_size_band", { length: 32 }),

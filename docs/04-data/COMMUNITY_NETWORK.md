@@ -6,6 +6,12 @@ Define how **JAS Funnel** connects visitors to the existing **JAS Community** an
 
 Related: [PAGE_STRUCTURE.md](../03-design/PAGE_STRUCTURE.md) | [API_CONTRACTS.md](../02-architecture/API_CONTRACTS.md)
 
+> **Phase 3A Status:**
+>
+> - **Implemented & Unit-Verified:** `POST /api/network/interests`, `networkInterestSchema` (`src/lib/validation/network.ts`), `src/lib/network/service.ts`, and `src/lib/network/repository.ts` supporting `COMMUNITY`, `CONTRIBUTOR`, and `SERVICE_PROVIDER` registrations (`NET-{YYYY}-{6-HEX}` reference codes, duplicate hash cooldown, honeypot, rate limiting).
+> - **Implemented & Unverified (Live PostgreSQL):** Live DB persistence pending `DATABASE_URL` provisioning.
+> - **Pending Phase 4 (Frontend):** Public network registration UI forms.
+
 ## 2. Existing JAS Community (`JF-NET-001`)
 
 - **Official URL:** `https://www.jasconnect.co.in/community`

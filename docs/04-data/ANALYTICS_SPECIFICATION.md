@@ -33,3 +33,9 @@ _Future internal/post-verification events:_ `requirement_verified`, `requirement
 
 - **Primary Commercial KPIs:** Verified requirements, Qualified requirements, Discovery meetings, Actual commercial outcomes.
 - **Funnel Engagement KPIs:** Relevant visitors, Calculator completion rate, Requirement submission rate (`requirement_submitted / tool_viewed`), Community & Contributor interest counts.
+
+## 5. Phase 3A Implementation Status
+
+- **Implemented & Unit-Verified:** `POST /api/events`, `analyticsEventSchema` (`src/lib/validation/analytics.ts`), `FORBIDDEN_ANALYTICS_KEYS`, and `src/lib/analytics/service.ts` + `src/lib/analytics/event-allowlist.ts`.
+- **Implemented & Unverified (Live PostgreSQL):** `tool_events` persistence pending `DATABASE_URL` provisioning.
+- **Pending Phase 4 (Frontend):** Client-side event emission hooks on `/funnel` and `/requirements`.

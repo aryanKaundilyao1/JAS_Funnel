@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { analyzeFunnel } from "@/lib/calculator";
 import type { CalculatorInput, FunnelCounts } from "@/types/calculator";
@@ -145,10 +145,57 @@ describe("analyzeFunnel end-to-end engine", () => {
 
   it("enforces privacy & client-safety: zero server, DB, fetch, or localStorage imports in pure libs", () => {
     const root = resolve(process.cwd(), "src/lib");
-    const pureDirs = [join(root, "calculator"), join(root, "requirements"), join(root, "research")];
+    const pureFiles = [
+      ...getAllTsFiles(join(root, "calculator")),
+      join(root, "requirements", "category-suggestions.ts"),
+      join(root, "requirements", "diagnostic-summary.ts"),
+      join(root, "research", "normalization.ts"),
+    ];
 
-    const files = pureDirs.flatMap((dir) => getAllTsFiles(dir));
-    expect(files.length).toBeGreaterThan(0);
+    // Also walk all relative/aliased non-type imports reachable from src/lib/calculator/index.ts
+    const visited = new Set<string>();
+    const queue = [join(root, "calculator", "index.ts")];
+    const importRegex = /(?:import|export)\s+(?!type\b)[^"']*from\s+["']([^"']+)["']/g;
+
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      if (visited.has(current) || !existsSync(current)) continue;
+      visited.add(current);
+
+      const content = readFileSync(current, "utf8");
+      for (const match of content.matchAll(importRegex)) {
+        const spec = match[1];
+        if (!spec) continue;
+        let resolvedBase: string | null = null;
+        if (spec.startsWith(".")) {
+          resolvedBase = resolve(dirname(current), spec);
+        } else if (spec.startsWith("@/")) {
+          resolvedBase = resolve(process.cwd(), "src", spec.slice(2));
+        }
+        if (!resolvedBase) continue;
+        const candidates = [
+          `${resolvedBase}.ts`,
+          `${resolvedBase}.tsx`,
+          join(resolvedBase, "index.ts"),
+        ];
+        const target = candidates.find((c) => existsSync(c));
+        if (target && !visited.has(target)) {
+          queue.push(target);
+        }
+      }
+    }
+
+    const filesToCheck = Array.from(new Set([...pureFiles, ...visited]));
+    expect(filesToCheck.length).toBeGreaterThan(0);
+
+    const serverOnlyModules = [
+      join(root, "requirements", "repository.ts"),
+      join(root, "requirements", "service.ts"),
+      join(root, "research", "service.ts"),
+    ];
+    for (const serverFile of serverOnlyModules) {
+      expect(visited.has(serverFile)).toBe(false);
+    }
 
     const forbiddenPatterns = [
       /\bpg\b/,
@@ -159,7 +206,7 @@ describe("analyzeFunnel end-to-end engine", () => {
       /\blocalStorage\b/,
     ];
 
-    for (const filePath of files) {
+    for (const filePath of filesToCheck) {
       const content = readFileSync(filePath, "utf8");
       for (const pattern of forbiddenPatterns) {
         expect(pattern.test(content), `Forbidden pattern ${pattern} found in ${filePath}`).toBe(

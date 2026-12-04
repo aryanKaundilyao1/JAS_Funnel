@@ -7,6 +7,8 @@ Define all MVP and future protected API endpoints, Zod validation rules, rate li
 Related: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | [SECURITY_REQUIREMENTS.md](../05-engineering/SECURITY_REQUIREMENTS.md)
 
 > **Important:** The calculator itself (`JF-CALC-001`) executes purely in the browser and **never** calls a backend API for calculations.
+>
+> **Phase 3A Status:** All 6 API routes (`/api/health`, `/api/tools`, `/api/requirements`, `/api/network/interests`, `/api/research`, `/api/events`) are **Implemented & Unit-Verified** (with mocked DB). **Live PostgreSQL persistence is Implemented & Unverified.** For complete frontend payload/header/error contracts, see [FRONTEND_INTEGRATION_CONTRACT.md](../03-design/FRONTEND_INTEGRATION_CONTRACT.md).
 
 ---
 
@@ -15,13 +17,13 @@ Related: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | [SECURITY_REQUIREMENTS.md](.
 ### 2.1 `GET /api/health`
 
 - **Purpose:** Service & database readiness probe.
-- **Response (`200 OK`):**
+- **Response (`200 OK` when DB is available, `503 Service Unavailable` when unavailable):**
 
 ```json
 {
   "status": "ok",
   "service": "jas-funnel",
-  "database": "connected",
+  "database": "available",
   "timestamp": "2026-12-04T15:00:00.000Z"
 }
 ```

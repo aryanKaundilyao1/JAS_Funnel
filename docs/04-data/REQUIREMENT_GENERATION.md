@@ -10,10 +10,11 @@ Related: [API_CONTRACTS.md](../02-architecture/API_CONTRACTS.md) | [DATABASE_SCH
 
 `<RequirementIntakeForm />` accepts `sourceToolId` (e.g., `JAS-TOOL-001`), `toolVersion`, optional `diagnosticPreview`, and campaign attribution so every future JAS Tool shares the exact same validated pipeline.
 
-> **Phase 2 Implementation Status:**
+> **Phase 3A Implementation Status:**
 >
-> - **Implemented (`src/lib/requirements/`):** `generateSafeDiagnosticSummary()` (produces an allowlisted `SafeDiagnosticSummary` with banded revenue/meeting/deal metrics and zero exact financials or PII) and `suggestRequirementCategories()` (maps deterministic diagnostics to relevant requirement categories).
-> - **Pending:** `POST /api/requirements` server persistence, `<RequirementIntakeForm />` UI, and `/thank-you` route.
+> - **Implemented & Unit-Verified:** `generateSafeDiagnosticSummary()` and `suggestRequirementCategories()` (`src/lib/requirements/`), `POST /api/requirements`, Zod contract (`src/lib/validation/requirements.ts`), normalization & SHA-256 deduplication (`src/lib/requirements/normalization.ts`), transactional repository (`src/lib/requirements/repository.ts`) with `Idempotency-Key` support (`200 OK` replay / `409 IDEMPOTENCY_CONFLICT`), and 7-purpose consent recording (`src/lib/consent/service.ts`). See [REQUIREMENT_API_IMPLEMENTATION.md](REQUIREMENT_API_IMPLEMENTATION.md).
+> - **Implemented & Unverified (Live PostgreSQL):** Live DB persistence and `requirements-db.test.ts` pending `DATABASE_URL` provisioning.
+> - **Pending Phase 4 (Frontend):** `<RequirementIntakeForm />` UI and `/thank-you` route (gated on real server `referenceCode`).
 
 ## 3. Requirement Lifecycle & Status Transitions
 

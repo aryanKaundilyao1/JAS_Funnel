@@ -4,7 +4,11 @@
 
 Define automated and manual acceptance criteria (`JF-TEST-*`).
 
-> **Phase 2 Test Status:** **11 test files / 64 unit tests passing** via `pnpm test` (`vitest run`). `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003` (engine/unit scope), and static client-safety checks (`JF-TEST-005` pure-lib scope) are covered. `JF-TEST-004` (API & DB persistence), live PostgreSQL integration, and browser/a11y/E2E checks remain **PENDING**.
+> **Phase 3A Test Status:**
+>
+> - **Implemented & Unit-Verified:** **13 unit test files / 103 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation & analytics/research privacy rejections), and mocked-DB API route & service tests for `POST /api/requirements`, `POST /api/network/interests`, `POST /api/research`, `POST /api/events`, `GET /api/tools`, and `GET /api/health`.
+> - **Implemented & Unverified (Live PostgreSQL):** `src/tests/integration/requirements-db.test.ts` (1 integration test, skipped when `DATABASE_URL` is unset).
+> - **Pending Phase 4–6:** Browser E2E, keyboard/a11y, responsive layout, and print/PDF checks (pending Stitch UI).
 
 Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md)
 

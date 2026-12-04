@@ -14,6 +14,8 @@ Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [
 
 ## 3. Future Controlled Sync Adapter (`DEFERRED` — Post-Verification)
 
+> **Phase 3A Status:** Pure interface & boundary stub implemented in `src/lib/integrations/jas-adapter.ts` (`SYNC_ELIGIBLE_STATUSES`, `JasSyncBundle`, `buildJasSyncBundle()`). All live network/DB sync remains **DEFERRED / BLOCKED** until main JAS Connect schemas and internal auth are inspected and owner-approved.
+
 Once main JAS schemas and internal auth are inspected and approved:
 
 1. Only requirements in `VERIFIED` or `QUALIFIED` status (with verified `consent_records`) are eligible for sync.

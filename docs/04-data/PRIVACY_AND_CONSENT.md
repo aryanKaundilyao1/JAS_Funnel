@@ -25,5 +25,7 @@ Related: [DATA_COLLECTION_STRATEGY.md](DATA_COLLECTION_STRATEGY.md) | [DATABASE_
 ## 3. Retention & Deletion Policy (`UNVERIFIED` — Production Dependency)
 
 - **Status:** Approved legal retention periods and deletion SLA text are **pending owner/legal review** (`UNVERIFIED`).
-- **Technical Readiness:** Schema supports `withdrawn_at` timestamps and cascading/anonymized deletion routines per `contact_id` once retention windows are finalized.
-- `/privacy` will clearly display the current notice version and note pending legal finalization if still in review at launch.
+- **Technical Readiness (Phase 3A):**
+  - **Implemented & Unit-Verified:** `src/lib/consent/service.ts` (`buildRequirementConsentRecords`, `buildConsentRecord`) writes 7 independent, immutable `consent_records` rows per requirement submission with `source_tool_id` and `notice_version`. `withdrawConsent(...)` stub is implemented and returns `policyStatus: "PENDING_OPERATIONAL_POLICY"`.
+  - **Implemented & Unverified (Live PostgreSQL):** Live DB writes to `consent_records` pending `DATABASE_URL`.
+  - **Deferred / Blocked:** Final retention periods, deletion SLA copy on `/privacy`, and automated erasure jobs remain `UNVERIFIED` pending owner/legal approval.

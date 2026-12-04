@@ -23,7 +23,10 @@ Related: [PRIVACY_AND_CONSENT.md](PRIVACY_AND_CONSENT.md) | [DATABASE_SCHEMA.md]
 - **No Unlinked-to-Linked Backdoors:** `research_contributions` has no foreign key to `business_contacts` or `business_requirements`.
 - **No Exact Financials in Layers 2 or 3:** Exact dollar/INR figures never enter `tool_events` or `research_contributions`.
 
-## 4. Phase 2 Implementation Status
+## 4. Phase 3A Implementation Status
 
-- **Implemented (`src/lib/research/normalization.ts`, `src/lib/requirements/diagnostic-summary.ts`):** `normalizeResearchContribution()` bands revenue, deal value, and conversion rates for Layer 3 without storing exact financial inputs or PII; `generateSafeDiagnosticSummary()` produces strictly allowlisted banded diagnostic summaries for optional Layer 4 attachment.
-- **Pending:** API route persistence (`POST /api/events`, `POST /api/research`, `POST /api/requirements`) and live PostgreSQL verification.
+- **Implemented & Unit-Verified:**
+  - Pure browser helpers: `normalizeResearchContribution()` (`src/lib/research/normalization.ts`) and `generateSafeDiagnosticSummary()` (`src/lib/requirements/diagnostic-summary.ts`).
+  - API routes & services: `POST /api/events` (`src/lib/analytics/service.ts`), `POST /api/research` (`src/lib/research/service.ts`), `POST /api/requirements` (`src/lib/requirements/service.ts`), and `POST /api/network/interests` (`src/lib/network/service.ts`).
+- **Implemented & Unverified (Live PostgreSQL):** Live persistence to PostgreSQL tables (`tool_events`, `research_contributions`, `business_contacts`, `business_requirements`, `network_interests`, `consent_records`) pending `DATABASE_URL` provisioning.
+- **Pending Phase 4 (Frontend):** UI wiring for analytics triggers, research contribution opt-in, and requirement/network forms.
