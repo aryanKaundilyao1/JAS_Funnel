@@ -4,11 +4,12 @@
 
 Define automated and manual acceptance criteria (`JF-TEST-*`).
 
-> **Phase 3C Test Status:**
+> **Phase 4 Test Status:**
 >
-> - **Implemented & Unit-Verified:** **19 unit test files / 144 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation across `src/lib/calculator/`, `src/lib/client/`, `src/lib/visualization/`, and `src/hooks/`, plus analytics/research privacy rejections), mocked-DB API route & service tests for all 6 endpoints, Phase 3B client integration (`client-integration.test.ts`), and Phase 3C visualization data/compatibility/export/preferences/QA (`visualization-compatibility.test.ts`, `visualization-data.test.ts`, `visualization-export.test.ts`, `visualization-preferences.test.ts`, `visualization-qa.test.ts`).
-> - **Implemented & Unverified (Live PostgreSQL):** `src/tests/integration/requirements-db.test.ts` (1 integration test, skipped when `DATABASE_URL` is unset).
-> - **Pending Phase 4–6:** Public UI pages (currently **NOT IMPLEMENTED — AWAITING STITCH**), browser E2E, keyboard/a11y, responsive layout, and print/PDF checks.
+> - **Implemented & Unit-Verified:** **24 unit test files / 177 unit tests passing** via `pnpm test` (`vitest run`). Covers `JF-TEST-001`, `JF-TEST-002`, `JF-TEST-003`, `JF-TEST-005` (pure-client import-graph isolation across `src/lib/calculator/`, `src/lib/client/`, `src/lib/visualization/`, and `src/hooks/`, plus analytics/research privacy rejections), mocked-DB API route & service tests for all 6 endpoints, Phase 3B client integration (`client-integration.test.ts`), Phase 3C visualization tests (`visualization-{compatibility,data,export,preferences,qa}.test.ts`), and Phase 4 internal management & DB script tests (`db-scripts-and-schema.test.ts`, `internal-analytics-and-exports.test.ts`, `qualification-and-routing.test.ts`, `requirement-review.test.ts`, `retention-and-jas-adapter.test.ts`).
+> - **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** **4 integration test files / 9 tests skipped** when `DATABASE_URL` is unset (`src/tests/integration/{requirements,network,research,analytics}-db.test.ts`), plus `pnpm db:check` (exits `0` skipping when unset) and `pnpm db:check:strict` (exits `1` when `DATABASE_URL` is unset).
+>   - **Local macOS Homebrew setup:** `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, set `DATABASE_URL="postgresql://localhost:5432/jas_funnel_dev"` in `.env.local`, then run `pnpm db:check:strict && pnpm db:migrate && pnpm test`.
+> - **Blocked / Deferred:** Public UI pages (currently **NOT IMPLEMENTED — AWAITING STITCH**), `/api/admin/*` HTTP routes (awaiting verified staff auth), browser E2E, keyboard/a11y, responsive layout, and print/PDF checks.
 
 Related: [CALCULATION_ENGINE.md](../02-architecture/CALCULATION_ENGINE.md) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md)
 

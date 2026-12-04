@@ -14,7 +14,11 @@ Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [
 
 ## 3. Future Controlled Sync Adapter (`DEFERRED` — Post-Verification)
 
-> **Phase 3A Status:** Pure interface & boundary stub implemented in `src/lib/integrations/jas-adapter.ts` (`SYNC_ELIGIBLE_STATUSES`, `JasSyncBundle`, `buildJasSyncBundle()`). All live network/DB sync remains **DEFERRED / BLOCKED** until main JAS Connect schemas and internal auth are inspected and owner-approved.
+> **Phase 4 Backend Status:**
+>
+> - **Implemented & Unit-Verified:** `src/lib/integrations/jas-adapter.ts` (`SYNC_ELIGIBLE_STATUSES`, `isEligibleForJasSync`, `DeferredJasConnectAdapter`, `JAS_TRANSFER_SCHEMA_VERSION_V1 = "1.0.0"`, `buildJasRequirementTransferV1()`, `UNVERIFIED_TARGET_MAPPING_NOTE`), verified by `src/tests/unit/retention-and-jas-adapter.test.ts`. Performs zero network calls.
+> - **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** Live DB eligibility queries depend on `DATABASE_URL` provisioning (macOS Homebrew: `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, `.env.local` `DATABASE_URL`).
+> - **Blocked / Deferred:** All live network/DB sync to main JAS Connect remains **BLOCKED / DEFERRED** until main JAS Connect schemas (`organizations`, `contacts`, `opportunities`, `evidence`) and internal staff auth (`INTERNAL_AUTH_INTEGRATION_STATUS = "UNVERIFIED"`) are inspected and owner-approved.
 
 Once main JAS schemas and internal auth are inspected and approved:
 

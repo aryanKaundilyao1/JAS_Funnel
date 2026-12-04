@@ -34,8 +34,10 @@ _Future internal/post-verification events:_ `requirement_verified`, `requirement
 - **Primary Commercial KPIs:** Verified requirements, Qualified requirements, Discovery meetings, Actual commercial outcomes.
 - **Funnel Engagement KPIs:** Relevant visitors, Calculator completion rate, Requirement submission rate (`requirement_submitted / tool_viewed`), Community & Contributor interest counts.
 
-## 5. Phase 3A Implementation Status
+## 5. Phase 4 Backend Implementation Status
 
-- **Implemented & Unit-Verified:** `POST /api/events`, `analyticsEventSchema` (`src/lib/validation/analytics.ts`), `FORBIDDEN_ANALYTICS_KEYS`, and `src/lib/analytics/service.ts` + `src/lib/analytics/event-allowlist.ts`.
-- **Implemented & Unverified (Live PostgreSQL):** `tool_events` persistence pending `DATABASE_URL` provisioning.
-- **Pending Phase 4 (Frontend):** Client-side event emission hooks on `/funnel` and `/requirements`.
+- **Implemented & Unit-Verified:**
+  - Public ingestion: `POST /api/events`, `analyticsEventSchema` (`src/lib/validation/analytics.ts`), `FORBIDDEN_ANALYTICS_KEYS`, and `src/lib/analytics/service.ts` + `src/lib/analytics/event-allowlist.ts`.
+  - Internal aggregate analytics & bounded exports: `src/lib/internal/analytics.ts` (`getInternalToolAnalyticsSummary`, `getCommercialDemandSummary`, `getNetworkGrowthSummary`, `suppressSmallSample` with `SMALL_SAMPLE_THRESHOLD = 5`, zero PII/financials) and `src/lib/internal/exports.ts` (`exportRequirementsData`, `exportNetworkInterestsData`, `exportResearchData`, CSV formula-injection neutralization via `sanitizeCsvCell`), verified by `src/tests/unit/internal-analytics-and-exports.test.ts`.
+- **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** `tool_events` and `research_contributions` live persistence (`src/tests/integration/analytics-db.test.ts` — 2 tests skipped, `src/tests/integration/research-db.test.ts` — 2 tests skipped) remain `UNVERIFIED` until `DATABASE_URL` is configured (macOS Homebrew: `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, `.env.local` `DATABASE_URL`).
+- **Blocked / Deferred:** Public UI event emission hooks on `/funnel` and `/requirements` (awaiting owner-approved Google Stitch designs) and `/api/admin/*` analytics HTTP endpoints (awaiting verified staff auth).

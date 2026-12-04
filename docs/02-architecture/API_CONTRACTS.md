@@ -8,7 +8,7 @@ Related: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | [SECURITY_REQUIREMENTS.md](.
 
 > **Important:** The calculator itself (`JF-CALC-001`) executes purely in the browser and **never** calls a backend API for calculations.
 >
-> **Phase 3A Status:** All 6 API routes (`/api/health`, `/api/tools`, `/api/requirements`, `/api/network/interests`, `/api/research`, `/api/events`) are **Implemented & Unit-Verified** (with mocked DB). **Live PostgreSQL persistence is Implemented & Unverified.** For complete frontend payload/header/error contracts, see [FRONTEND_INTEGRATION_CONTRACT.md](../03-design/FRONTEND_INTEGRATION_CONTRACT.md).
+> **Phase 4 Backend Status:** All 6 public API routes (`/api/health`, `/api/tools`, `/api/requirements`, `/api/network/interests`, `/api/research`, `/api/events`) are **Implemented & Unit-Verified** (with mocked DB). **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** Live PostgreSQL persistence and `src/tests/integration/*-db.test.ts` remain `UNVERIFIED` until `DATABASE_URL` is configured (see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) for macOS Homebrew setup). For complete frontend payload/header/error contracts, see [FRONTEND_INTEGRATION_CONTRACT.md](../03-design/FRONTEND_INTEGRATION_CONTRACT.md).
 
 ---
 
@@ -111,8 +111,10 @@ Related: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | [SECURITY_REQUIREMENTS.md](.
 
 ---
 
-## 3. Future Protected Admin Endpoints (`DEFERRED`)
+## 3. Future Protected Admin Endpoints (`BLOCKED / DEFERRED — NO HTTP ADMIN ROUTES`)
 
-- `GET /api/admin/requirements` — List requirements for verification (requires approved admin auth).
+> **Security Boundary:** Zero HTTP routes exist under `src/app/api/admin/`. WorkOS / JAS staff SSO authentication remains `UNVERIFIED` (`INTERNAL_AUTH_INTEGRATION_STATUS = "UNVERIFIED"` in `src/lib/internal/authorization.ts`). Server-side internal services (`src/lib/requirements/review.ts`, `src/lib/network/management.ts`, `src/lib/internal/{authorization,analytics,exports}.ts`, `src/lib/consent/{withdrawal,retention}.ts`) and the operator CLI (`scripts/internal-management/cli.mjs`) are **Implemented & Unit-Verified**; HTTP admin endpoints remain **Blocked / Deferred** pending owner-verified staff auth and [INTERNAL_MANAGEMENT_SPECIFICATION.md](../03-design/INTERNAL_MANAGEMENT_SPECIFICATION.md) UI approval.
+
+- `GET /api/admin/requirements` — List requirements for verification (requires verified staff auth + `requireOperatorContext`).
 - `PATCH /api/admin/requirements/:id` — Transition status & record `requirement_reviews`.
-- `GET /api/admin/analytics` — Aggregated funnel & requirement KPIs.
+- `GET /api/admin/analytics` — Aggregated funnel & requirement KPIs (with `SMALL_SAMPLE_THRESHOLD = 5` suppression).

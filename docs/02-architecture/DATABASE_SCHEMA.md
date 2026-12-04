@@ -6,11 +6,16 @@ Define the proposed PostgreSQL logical schema, entity relationships, indexes, re
 
 Related: [API_CONTRACTS.md](API_CONTRACTS.md) | [PRIVACY_AND_CONSENT.md](../04-data/PRIVACY_AND_CONSENT.md) | [JAS_INTEGRATION.md](../04-data/JAS_INTEGRATION.md)
 
-> **Phase 3A Status:**
+> **Phase 4 Backend Status:**
 >
-> - **Implemented & Unit-Verified:** Drizzle ORM schema (`src/lib/database/schema.ts`), client (`src/lib/database/client.ts`), initial migration (`database/migrations/0001_initial_schema.sql`), and Phase 3A additive migration (`database/migrations/0002_phase3a_idempotency_and_indexes.sql` — adding `business_requirements.idempotency_key`, `network_interests.reference_code` / `contribution_preferences` / `preferred_customer_types` / `target_markets` / `submission_hash`, `consent_records.source_tool_id`, and `research_contributions.tool_version` / `currency` / `meeting_volume_band`).
-> - **Implemented & Unverified (Live PostgreSQL):** Migration execution (`pnpm db:migrate`), `pnpm db:check`, and `src/tests/integration/requirements-db.test.ts` remain `UNVERIFIED` until a live PostgreSQL `DATABASE_URL` is provisioned.
-> - **Deferred / Blocked:** Existing JAS production tables (`organizations`, `contacts`, `opportunities`, `evidence`) remain `UNVERIFIED` and must be inspected before building integration adapters.
+> - **Implemented & Unit-Verified:** Drizzle ORM schema (`src/lib/database/schema.ts`), client (`src/lib/database/client.ts`), initial migration (`database/migrations/0001_initial_schema.sql`), Phase 3A additive migration (`database/migrations/0002_phase3a_idempotency_and_indexes.sql`), and migration/check scripts (`scripts/db-check.mjs`, `scripts/db-migrate.mjs` with `--strict` and `--status` modes, verified by `src/tests/unit/db-scripts-and-schema.test.ts`).
+> - **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** Migration execution (`pnpm db:migrate`), status (`pnpm db:status`), `pnpm db:check:strict` (exits `1` when `DATABASE_URL` is unset), and live DB integration tests (`src/tests/integration/{requirements,network,research,analytics}-db.test.ts` — 4 files / 9 tests skipped when `DATABASE_URL` is unset) remain `UNVERIFIED` until a live PostgreSQL `DATABASE_URL` is provisioned.
+> - **Local macOS Homebrew Setup:**
+>   1. `brew install postgresql@17`
+>   2. `brew services start postgresql@17`
+>   3. `createdb jas_funnel_dev`
+>   4. Set `DATABASE_URL="postgresql://localhost:5432/jas_funnel_dev"` in `.env.local`, then run `pnpm db:check:strict && pnpm db:migrate && pnpm test`.
+> - **Blocked / Deferred:** Existing JAS production tables (`organizations`, `contacts`, `opportunities`, `evidence`) remain `UNVERIFIED` and must be inspected before enabling live integration sync.
 
 ## 2. Entity-Relationship Diagram
 

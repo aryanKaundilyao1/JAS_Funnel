@@ -6,11 +6,11 @@ Define how **JAS Funnel** connects visitors to the existing **JAS Community** an
 
 Related: [PAGE_STRUCTURE.md](../03-design/PAGE_STRUCTURE.md) | [API_CONTRACTS.md](../02-architecture/API_CONTRACTS.md)
 
-> **Phase 3A Status:**
+> **Phase 4 Backend Status:**
 >
-> - **Implemented & Unit-Verified:** `POST /api/network/interests`, `networkInterestSchema` (`src/lib/validation/network.ts`), `src/lib/network/service.ts`, and `src/lib/network/repository.ts` supporting `COMMUNITY`, `CONTRIBUTOR`, and `SERVICE_PROVIDER` registrations (`NET-{YYYY}-{6-HEX}` reference codes, duplicate hash cooldown, honeypot, rate limiting).
-> - **Implemented & Unverified (Live PostgreSQL):** Live DB persistence pending `DATABASE_URL` provisioning.
-> - **Pending Phase 4 (Frontend):** Public network registration UI forms.
+> - **Implemented & Unit-Verified:** `POST /api/network/interests`, `networkInterestSchema` (`src/lib/validation/network.ts`), `src/lib/network/service.ts`, `src/lib/network/repository.ts`, and internal network management (`src/lib/network/management.ts` — `listNetworkInterestsForInternalReview`, `transitionNetworkInterestStatus`, `ALLOWED_NETWORK_STATUS_TRANSITIONS`) supporting `COMMUNITY`, `CONTRIBUTOR`, and `SERVICE_PROVIDER` registrations (`NET-{YYYY}-{6-HEX}` reference codes, duplicate hash cooldown, honeypot, rate limiting, `requireOperatorContext` gating).
+> - **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** Live DB persistence and `src/tests/integration/network-db.test.ts` (2 tests skipped when `DATABASE_URL` is unset) remain `UNVERIFIED` until `DATABASE_URL` is configured (macOS Homebrew: `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, `.env.local` `DATABASE_URL`).
+> - **Blocked / Deferred:** Public network registration UI forms (awaiting owner-approved Google Stitch designs) and `/api/admin/*` HTTP routes (awaiting verified staff auth).
 
 ## 2. Existing JAS Community (`JF-NET-001`)
 

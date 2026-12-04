@@ -6,19 +6,69 @@ const { Client } = pg;
 
 const MIGRATIONS_DIR = path.resolve(process.cwd(), "database/migrations");
 
-async function main() {
-  const databaseUrl = process.env.DATABASE_URL?.trim();
-
-  if (!databaseUrl) {
-    console.log("DATABASE_URL is not set; skipping database migrations.");
-    process.exit(0);
-  }
-
+async function listMigrationFiles() {
   const entries = await readdir(MIGRATIONS_DIR, { withFileTypes: true });
-  const migrationFiles = entries
+  return entries
     .filter((entry) => entry.isFile() && entry.name.endsWith(".sql"))
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b));
+}
+
+async function reportMigrationStatus(client, migrationFiles) {
+  const tableCheck = await client.query(
+    "SELECT to_regclass('public.schema_migrations') AS table_name"
+  );
+  const hasMigrationsTable = Boolean(tableCheck.rows[0]?.table_name);
+
+  let appliedSet = new Set();
+  if (hasMigrationsTable) {
+    const appliedResult = await client.query(
+      "SELECT filename FROM schema_migrations ORDER BY filename ASC"
+    );
+    appliedSet = new Set(appliedResult.rows.map((row) => row.filename));
+  }
+
+  const applied = migrationFiles.filter((file) => appliedSet.has(file));
+  const pending = migrationFiles.filter((file) => !appliedSet.has(file));
+
+  console.log(`Applied migrations (${applied.length}):`);
+  if (applied.length === 0) {
+    console.log("  (none)");
+  } else {
+    for (const file of applied) {
+      console.log(`  - ${file}`);
+    }
+  }
+
+  console.log(`Pending migrations (${pending.length}):`);
+  if (pending.length === 0) {
+    console.log("  (none)");
+  } else {
+    for (const file of pending) {
+      console.log(`  - ${file}`);
+    }
+  }
+}
+
+async function main() {
+  const isStrict = process.argv.includes("--strict") || process.env.DB_STRICT === "true";
+  const isStatusOnly = process.argv.includes("--status");
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+
+  if (!databaseUrl) {
+    if (isStrict) {
+      console.error("DATABASE_URL is not configured (strict mode).");
+      process.exit(1);
+    }
+    console.log(
+      isStatusOnly
+        ? "DATABASE_URL is not set; skipping database migration status check."
+        : "DATABASE_URL is not set; skipping database migrations."
+    );
+    process.exit(0);
+  }
+
+  const migrationFiles = await listMigrationFiles();
 
   if (migrationFiles.length === 0) {
     console.log("No SQL migration files found.");
@@ -32,6 +82,11 @@ async function main() {
 
   try {
     await client.connect();
+
+    if (isStatusOnly) {
+      await reportMigrationStatus(client, migrationFiles);
+      return;
+    }
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (

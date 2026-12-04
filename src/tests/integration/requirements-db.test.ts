@@ -180,5 +180,104 @@ describe.skipIf(!hasDatabaseUrl)(
       expect(transition.requirement?.status).toBe("VERIFIED");
       expect(transition.review?.previousStatus).toBe("PENDING_VERIFICATION");
     });
+
+    it("persists optional diagnostic attachment when diagnosticAttachment consent is true", async () => {
+      const db = getDb();
+      expect(db).not.toBeNull();
+      if (!db) return;
+
+      const testEmail = `test-diag-${Date.now()}@example.com`;
+      createdEmails.push(testEmail);
+
+      const inputWithDiagnostic: RequirementSubmissionInput = {
+        ...buildTestInput(
+          testEmail,
+          "Integration requirement with optional diagnostic attachment."
+        ),
+        consents: {
+          requirementContact: true,
+          diagnosticAttachment: true,
+          communityInterest: false,
+          contributorInterest: false,
+          providerInterest: false,
+          marketingOptIn: false,
+          thirdPartyIntro: false,
+          noticeVersion: "2026-01",
+        },
+        diagnosticSummary: {
+          toolId: "JAS-TOOL-001",
+          calculationVersion: "1.0.0",
+          reportingPeriod: "quarterly",
+          currency: "USD",
+          selectedMode: "gap",
+          bottleneckCategories: ["INSUFFICIENT_MEETING_VOLUME", "QUALIFICATION_CONVERSION_GAP"],
+          revenueGapBand: "100K_TO_500K",
+          meetingRequirementBand: "10_TO_25_PER_MONTH",
+          dealValueBand: "25K_TO_100K",
+          selectedActionTitles: ["Increase outbound meeting cadence"],
+        },
+      };
+
+      const normalized = normalizeRequirementSubmission(inputWithDiagnostic);
+      const submissionHash = computeSubmissionHash(normalized);
+
+      const result = await createRequirementSubmission(db, {
+        normalized,
+        submissionHash,
+      });
+
+      expect(result.status).toBe("PENDING_VERIFICATION");
+
+      const reqRows = await db
+        .select()
+        .from(businessRequirements)
+        .where(eq(businessRequirements.referenceCode, result.referenceCode));
+
+      expect(reqRows).toHaveLength(1);
+      expect(reqRows[0]?.diagnosticSummary).toMatchObject({
+        toolId: "JAS-TOOL-001",
+        revenueGapBand: "100K_TO_500K",
+      });
+
+      const diagConsents = await db
+        .select()
+        .from(consentRecords)
+        .where(eq(consentRecords.requirementId, reqRows[0]!.id));
+      const diagRow = diagConsents.find((row) => row.purpose === "DIAGNOSTIC_ATTACHMENT");
+      expect(diagRow?.granted).toBe(true);
+    });
+
+    it("rolls back contact and consent inserts when requirement insert fails inside the transaction", async () => {
+      const db = getDb();
+      expect(db).not.toBeNull();
+      if (!db) return;
+
+      const testEmail = `test-rollback-${Date.now()}@example.com`;
+      createdEmails.push(testEmail);
+
+      const invalidInput: RequirementSubmissionInput = {
+        ...buildTestInput(
+          testEmail,
+          "Requirement referencing non-existent tool for rollback test."
+        ),
+        sourceToolId: "JAS-TOOL-DOES-NOT-EXIST",
+      };
+
+      const normalized = normalizeRequirementSubmission(invalidInput);
+      const submissionHash = computeSubmissionHash(normalized);
+
+      await expect(
+        createRequirementSubmission(db, {
+          normalized,
+          submissionHash,
+        })
+      ).rejects.toThrow();
+
+      const contactRows = await db
+        .select()
+        .from(businessContacts)
+        .where(eq(businessContacts.email, testEmail));
+      expect(contactRows).toHaveLength(0);
+    });
   }
 );

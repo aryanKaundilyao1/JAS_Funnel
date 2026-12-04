@@ -25,7 +25,10 @@ Related: [DATA_COLLECTION_STRATEGY.md](DATA_COLLECTION_STRATEGY.md) | [DATABASE_
 ## 3. Retention & Deletion Policy (`UNVERIFIED` — Production Dependency)
 
 - **Status:** Approved legal retention periods and deletion SLA text are **pending owner/legal review** (`UNVERIFIED`).
-- **Technical Readiness (Phase 3A):**
-  - **Implemented & Unit-Verified:** `src/lib/consent/service.ts` (`buildRequirementConsentRecords`, `buildConsentRecord`) writes 7 independent, immutable `consent_records` rows per requirement submission with `source_tool_id` and `notice_version`. `withdrawConsent(...)` stub is implemented and returns `policyStatus: "PENDING_OPERATIONAL_POLICY"`.
-  - **Implemented & Unverified (Live PostgreSQL):** Live DB writes to `consent_records` pending `DATABASE_URL`.
-  - **Deferred / Blocked:** Final retention periods, deletion SLA copy on `/privacy`, and automated erasure jobs remain `UNVERIFIED` pending owner/legal approval.
+- **Technical Readiness (Phase 4 Backend):**
+  - **Implemented & Unit-Verified:**
+    - `src/lib/consent/service.ts` (`buildRequirementConsentRecords`, `buildConsentRecord`, `withdrawConsent`, `requestContactDeletion`) writes 7 independent, immutable `consent_records` rows per requirement submission with `source_tool_id` and `notice_version`.
+    - `src/lib/consent/withdrawal.ts` (`executeConsentWithdrawal`, `executeRequirementWithdrawal`, `executeContactCorrection`, `executeAuthorizedDeletionRequest`, `OPTIONAL_CONSENT_PURPOSES`) enforces `requireOperatorContext` and preserves requirement/audit history when optional consent is withdrawn.
+    - `src/lib/consent/retention.ts` (`RETENTION_POLICY_STATUS = "PENDING_LEGAL_POLICY"`, `evaluateRecordRetention`, `autoPurgePermitted: false`) prevents automated purging and ensures optional consent withdrawal never erases valid `business_requirements` (verified by `src/tests/unit/retention-and-jas-adapter.test.ts`).
+  - **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** Live DB writes to `consent_records` and integration tests remain `UNVERIFIED` until `DATABASE_URL` is configured (macOS Homebrew: `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, `.env.local` `DATABASE_URL`).
+  - **Blocked / Deferred:** Final retention periods, deletion SLA copy on `/privacy`, and automated erasure jobs remain `UNVERIFIED` (`PENDING_LEGAL_POLICY`) pending owner/legal approval.

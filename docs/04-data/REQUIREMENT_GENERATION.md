@@ -10,11 +10,11 @@ Related: [API_CONTRACTS.md](../02-architecture/API_CONTRACTS.md) | [DATABASE_SCH
 
 `<RequirementIntakeForm />` accepts `sourceToolId` (e.g., `JAS-TOOL-001`), `toolVersion`, optional `diagnosticPreview`, and campaign attribution so every future JAS Tool shares the exact same validated pipeline.
 
-> **Phase 3A Implementation Status:**
+> **Phase 4 Backend Implementation Status:**
 >
-> - **Implemented & Unit-Verified:** `generateSafeDiagnosticSummary()` and `suggestRequirementCategories()` (`src/lib/requirements/`), `POST /api/requirements`, Zod contract (`src/lib/validation/requirements.ts`), normalization & SHA-256 deduplication (`src/lib/requirements/normalization.ts`), transactional repository (`src/lib/requirements/repository.ts`) with `Idempotency-Key` support (`200 OK` replay / `409 IDEMPOTENCY_CONFLICT`), and 7-purpose consent recording (`src/lib/consent/service.ts`). See [REQUIREMENT_API_IMPLEMENTATION.md](REQUIREMENT_API_IMPLEMENTATION.md).
-> - **Implemented & Unverified (Live PostgreSQL):** Live DB persistence and `requirements-db.test.ts` pending `DATABASE_URL` provisioning.
-> - **Pending Phase 4 (Frontend):** `<RequirementIntakeForm />` UI and `/thank-you` route (gated on real server `referenceCode`).
+> - **Implemented & Unit-Verified:** `generateSafeDiagnosticSummary()` and `suggestRequirementCategories()` (`src/lib/requirements/`), `POST /api/requirements`, Zod contract (`src/lib/validation/requirements.ts`), normalization & SHA-256 deduplication (`src/lib/requirements/normalization.ts`), transactional repository (`src/lib/requirements/repository.ts`) with `Idempotency-Key` support (`200 OK` replay / `409 IDEMPOTENCY_CONFLICT`), 7-purpose consent recording (`src/lib/consent/service.ts`), and internal review/qualification/routing services (`src/lib/requirements/{review,qualification,routing}.ts` — qualification marked `PROPOSED — NOT PRODUCTION ACTIVATED`, routing triggers zero automatic outreach or CRM writes). See [REQUIREMENT_API_IMPLEMENTATION.md](REQUIREMENT_API_IMPLEMENTATION.md) and [INTERNAL_MANAGEMENT_SPECIFICATION.md](../03-design/INTERNAL_MANAGEMENT_SPECIFICATION.md).
+> - **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):** Live DB persistence and `src/tests/integration/requirements-db.test.ts` pending `DATABASE_URL` provisioning (e.g., macOS Homebrew `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, `.env.local` `DATABASE_URL`).
+> - **Blocked / Deferred:** `<RequirementIntakeForm />` UI and `/thank-you` route (gated on real server `referenceCode` and owner-approved Google Stitch designs); live JAS Connect sync (`src/lib/integrations/jas-adapter.ts`).
 
 ## 3. Requirement Lifecycle & Status Transitions
 

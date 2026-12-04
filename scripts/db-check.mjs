@@ -3,9 +3,14 @@ import pg from "pg";
 const { Client } = pg;
 
 async function main() {
+  const isStrict = process.argv.includes("--strict") || process.env.DB_STRICT === "true";
   const databaseUrl = process.env.DATABASE_URL?.trim();
 
   if (!databaseUrl) {
+    if (isStrict) {
+      console.error("DATABASE_URL is not configured (strict mode).");
+      process.exit(1);
+    }
     console.log("DATABASE_URL is not set; skipping database connectivity check.");
     process.exit(0);
   }

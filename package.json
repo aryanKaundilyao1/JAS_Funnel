@@ -13,7 +13,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:check": "node scripts/db-check.mjs",
-    "db:migrate": "node scripts/db-migrate.mjs"
+    "db:check:strict": "node scripts/db-check.mjs --strict",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:status": "node scripts/db-migrate.mjs --status"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.2",

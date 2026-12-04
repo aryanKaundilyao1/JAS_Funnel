@@ -1,6 +1,6 @@
 # Requirement API Implementation — JAS Funnel (`JAS-TOOL-001`)
 
-> **Status:** Implemented & Unit-Verified (Mocked DB) | **Live PostgreSQL Verification:** UNVERIFIED (`DATABASE_URL` not yet provisioned in local/CI test environment)
+> **Status:** Implemented & Unit-Verified (Mocked DB) | **Database-Verified:** `UNVERIFIED` (`DATABASE_URL` unset in local/CI environment)
 
 ---
 
@@ -55,6 +55,11 @@ Additive migration `database/migrations/0002_phase3a_idempotency_and_indexes.sql
   - `src/tests/unit/network-research-analytics-api.test.ts` (19 tests with mocked repository/DB)
   - `src/tests/unit/privacy-and-normalization.test.ts` (3 tests)
   - `src/tests/unit/validation-contracts.test.ts` (11 tests)
-- **Implemented & Unverified (Live PostgreSQL):**
-  - `src/tests/integration/requirements-db.test.ts` (automatically skipped when `DATABASE_URL` is unset)
-  - `scripts/db-check.mjs` and `scripts/db-migrate.mjs` (`pnpm db:check`, `pnpm db:migrate`) require a live PostgreSQL instance to execute and verify.
+  - `src/tests/unit/requirement-review.test.ts` (8 tests) & `src/tests/unit/qualification-and-routing.test.ts` (7 tests)
+  - `src/tests/unit/db-scripts-and-schema.test.ts` (5 tests)
+- **Database-Verified (`UNVERIFIED` — `DATABASE_URL` unset):**
+  - `src/tests/integration/requirements-db.test.ts` (3 tests skipped when `DATABASE_URL` is unset)
+  - `scripts/db-check.mjs` (`pnpm db:check` exits `0` skipping when unset; `pnpm db:check:strict` exits `1` when `DATABASE_URL` is unset) and `scripts/db-migrate.mjs` (`pnpm db:migrate`, `pnpm db:status`).
+  - **Local macOS Homebrew setup:** `brew install postgresql@17`, `brew services start postgresql@17`, `createdb jas_funnel_dev`, set `DATABASE_URL="postgresql://localhost:5432/jas_funnel_dev"` in `.env.local`, then run `pnpm db:check:strict && pnpm db:migrate && pnpm test`.
+- **Blocked / Deferred:**
+  - Public `<RequirementIntakeForm />` UI (awaiting owner-approved Google Stitch designs) and `/api/admin/*` HTTP routes (awaiting verified staff auth).
