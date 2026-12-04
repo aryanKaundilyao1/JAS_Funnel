@@ -10,18 +10,18 @@ Related: [PRODUCTION_DEPLOYMENT_RUNBOOK.md](PRODUCTION_DEPLOYMENT_RUNBOOK.md) | 
 
 ## 2. Environment Matrix
 
-| Variable / Control                    | Development (`local`)                        | Test (`vitest` / CI)              | Staging (Pre-Production)               | Production (`tools.jasconnect.co.in`)                    |
-| :------------------------------------ | :------------------------------------------- | :-------------------------------- | :------------------------------------- | :------------------------------------------------------- |
-| `NODE_ENV`                            | `development`                                | `test`                            | `production`                           | `production`                                             |
-| `NEXT_PUBLIC_APP_URL`                 | `http://localhost:3000`                      | `http://localhost:3000` (or mock) | `https://<STAGING_DOMAIN>`             | `https://tools.jasconnect.co.in`                         |
-| `NEXT_PUBLIC_ALLOW_INDEXING`          | `false` (or unset)                           | `false`                           | **`false` (MANDATORY)**                | `false` until owner release approval, then **`true`**    |
-| `robots.txt` / `sitemap.xml`          | `Disallow: /` / empty                        | `Disallow: /` / empty             | `Disallow: /` / empty                  | Allows `/` (excludes `/api/`, `/thank-you`) when enabled |
-| `DATABASE_URL`                        | Local PostgreSQL (`jas_funnel_dev`) or empty | Empty (unit) or ephemeral test DB | Staging Cloud SQL via Secret Manager   | Production Cloud SQL via Secret Manager                  |
-| `TRUSTED_PROXY_HOPS`                  | `0` or unset                                 | `0` (unit-tested with `1`/`2`)    | Matches staging LB/Cloud Run hop count | Matches production LB/Cloud Run hop count                |
-| `PRIVACY_NOTICE_VERSION`              | `1.0`                                        | `1.0`                             | Approved notice version                | Approved notice version                                  |
-| `TURNSTILE_SECRET_KEY` / Site Key     | Unset (graceful skip)                        | Unset or mocked                   | Staging Turnstile keys (if enabled)    | Production Turnstile keys (if owner-approved)            |
-| `JAS_API_BASE_URL` / `JAS_API_SECRET` | Unset                                        | Unset                             | Unset (until JAS sync approved)        | Unset (until JAS sync approved)                          |
-| Edge Rate Limiting (Cloud Armor)      | N/A (`IN_MEMORY_SINGLE_INSTANCE`)            | N/A                               | Recommended                            | **REQUIRED** for multi-instance Cloud Run                |
+| Variable / Control                    | Development (`local`)                                      | Test (`vitest` / CI)                                 | Staging (Pre-Production)               | Production (`tools.jasconnect.co.in`)                    |
+| :------------------------------------ | :--------------------------------------------------------- | :--------------------------------------------------- | :------------------------------------- | :------------------------------------------------------- |
+| `NODE_ENV`                            | `development`                                              | `test`                                               | `production`                           | `production`                                             |
+| `NEXT_PUBLIC_APP_URL`                 | `http://localhost:3000`                                    | `http://localhost:3000` (or mock)                    | `https://<STAGING_DOMAIN>`             | `https://tools.jasconnect.co.in`                         |
+| `NEXT_PUBLIC_ALLOW_INDEXING`          | `false` (or unset)                                         | `false`                                              | **`false` (MANDATORY)**                | `false` until owner release approval, then **`true`**    |
+| `robots.txt` / `sitemap.xml`          | `Disallow: /` / empty                                      | `Disallow: /` / empty                                | `Disallow: /` / empty                  | Allows `/` (excludes `/api/`, `/thank-you`) when enabled |
+| `DATABASE_URL`                        | Local PostgreSQL 17.12 (`jas_funnel_dev` via `.env.local`) | Empty (unit) or local `jas_funnel_dev` (integration) | Staging Cloud SQL via Secret Manager   | Production Cloud SQL via Secret Manager                  |
+| `TRUSTED_PROXY_HOPS`                  | `0` or unset                                               | `0` (unit-tested with `1`/`2`)                       | Matches staging LB/Cloud Run hop count | Matches production LB/Cloud Run hop count                |
+| `PRIVACY_NOTICE_VERSION`              | `1.0`                                                      | `1.0`                                                | Approved notice version                | Approved notice version                                  |
+| `TURNSTILE_SECRET_KEY` / Site Key     | Unset (graceful skip)                                      | Unset or mocked                                      | Staging Turnstile keys (if enabled)    | Production Turnstile keys (if owner-approved)            |
+| `JAS_API_BASE_URL` / `JAS_API_SECRET` | Unset                                                      | Unset                                                | Unset (until JAS sync approved)        | Unset (until JAS sync approved)                          |
+| Rate Limiting (PG + Cloud Armor)      | PG `rate_limit_buckets` + in-memory fallback               | PG `rate_limit_buckets` / mocked                     | PG + Cloud Armor recommended           | PG `rate_limit_buckets` + **Cloud Armor REQUIRED**       |
 
 ---
 

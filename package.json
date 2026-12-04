@@ -15,7 +15,8 @@
     "db:check": "node scripts/db-check.mjs",
     "db:check:strict": "node scripts/db-check.mjs --strict",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "db:status": "node scripts/db-migrate.mjs --status"
+    "db:status": "node scripts/db-migrate.mjs --status",
+    "smoke-test": "node scripts/smoke-test.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",

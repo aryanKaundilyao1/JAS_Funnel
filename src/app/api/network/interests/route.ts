@@ -11,7 +11,7 @@ import {
   MAX_JSON_PAYLOAD_BYTES,
   RATE_LIMITS,
 } from "@/lib/security";
-import { checkRateLimit, extractClientIp, sha256Hex } from "@/lib/security/rate-limit";
+import { checkRateLimitDistributed, extractClientIp, sha256Hex } from "@/lib/security/rate-limit";
 import { networkInterestSchema } from "@/lib/validation/network";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   const clientIp = extractClientIp(request);
-  const rateLimit = checkRateLimit(
+  const rateLimit = await checkRateLimitDistributed(
     `network:${sha256Hex(clientIp)}`,
     RATE_LIMITS.NETWORK_INTERESTS_POST
   );

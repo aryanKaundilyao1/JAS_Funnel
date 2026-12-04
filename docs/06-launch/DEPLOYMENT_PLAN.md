@@ -4,16 +4,16 @@
 
 Document the proposed deployment, database migration, DNS, HTTPS verification, and rollback procedures for `tools.jasconnect.co.in` (`JF-DEP-001`).
 
-Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | [PRODUCTION_DEPLOYMENT_RUNBOOK.md](PRODUCTION_DEPLOYMENT_RUNBOOK.md) | [PRODUCTION_ENVIRONMENT_CHECKLIST.md](PRODUCTION_ENVIRONMENT_CHECKLIST.md) | [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)
+Related: [SYSTEM_ARCHITECTURE.md](../02-architecture/SYSTEM_ARCHITECTURE.md) | [INFRASTRUCTURE_CONFIGURATION.md](INFRASTRUCTURE_CONFIGURATION.md) | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | [PRODUCTION_DEPLOYMENT_RUNBOOK.md](PRODUCTION_DEPLOYMENT_RUNBOOK.md) | [PRODUCTION_ENVIRONMENT_CHECKLIST.md](PRODUCTION_ENVIRONMENT_CHECKLIST.md) | [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)
 
-> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. `Dockerfile` (`PORT=8080`, `output: "standalone"` in `next.config.ts`) and `.dockerignore` are implemented, and `pnpm build` standalone output is verified. Exact GCP project IDs, Cloud Run service names, Cloud SQL instance details, and DNS records remain `UNVERIFIED`.
+> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. `Dockerfile` (`PORT=8080`, `output: "standalone"` in `next.config.ts`), `.dockerignore`, `pnpm build` standalone output, local PostgreSQL 17.12 (`jas_funnel_dev`) migrations (`0001`–`0003`), and `node scripts/smoke-test.mjs --base-url http://localhost:3100 --with-write` are verified locally. `docker` and `gcloud` CLIs are not installed locally, and exact GCP project IDs, Cloud Run service names, Cloud SQL instance details, and DNS records remain `UNVERIFIED`.
 
 ## 2. Deployment Architecture
 
 - **Host:** Google Cloud Run container built from `Dockerfile` (`node:24-alpine`, `PORT=8080`, `CMD ["node", "server.js"]` from Next.js `output: "standalone"`).
-- **Database:** Cloud SQL for PostgreSQL with SQL migration scripts (`pnpm db:check:strict`, `pnpm db:migrate`, `pnpm db:status`).
+- **Database:** Cloud SQL for PostgreSQL 17 with additive SQL migration scripts (`0001`–`0003`, `pnpm db:check:strict`, `pnpm db:migrate`, `pnpm db:status`).
 - **Secrets:** Stored in GCP Secret Manager (`DATABASE_URL`, optional `TURNSTILE_SECRET_KEY`, future `JAS_API_SECRET`) and injected at runtime.
-- **Edge Protection:** GCP Cloud Armor / external HTTPS Load Balancer rate limiting (required for multi-instance Cloud Run because `src/lib/security/rate-limit.ts` uses `IN_MEMORY_SINGLE_INSTANCE`).
+- **Rate Limiting & Edge Protection:** PostgreSQL-backed `checkRateLimitDistributed` (`rate_limit_buckets` from `0003_phase6_rate_limit_buckets.sql`, with `IN_MEMORY_SINGLE_INSTANCE` fallback) paired with **GCP Cloud Armor** / external HTTPS Load Balancer edge rate limiting (required for Production).
 
 ## 3. Deployment & Migration Sequence
 

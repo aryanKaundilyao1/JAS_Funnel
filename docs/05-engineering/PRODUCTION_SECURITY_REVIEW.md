@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-Document the Phase 5 security review of **JAS Funnel** (`JAS-TOOL-001`), covering verified application security controls, dependency vulnerability status, and mandatory production infrastructure requirements prior to Cloud Run deployment.
+Document the Phase 6 security review of **JAS Funnel** (`JAS-TOOL-001`), covering verified application security controls, PostgreSQL-backed distributed rate limiting, dependency vulnerability status, and mandatory production infrastructure requirements prior to Cloud Run deployment.
 
 Related: [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md) | [RELEASE_READINESS_MATRIX.md](RELEASE_READINESS_MATRIX.md) | [PRODUCTION_DEPLOYMENT_RUNBOOK.md](../06-launch/PRODUCTION_DEPLOYMENT_RUNBOOK.md)
 
@@ -32,8 +32,9 @@ All controls below are implemented in source and verified by automated unit test
      - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
      - `Content-Security-Policy`: `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (plus `'unsafe-eval'` only in non-production) `https://challenges.cloudflare.com`, `style-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:`, `font-src 'self' data:`, `connect-src 'self' https://challenges.cloudflare.com`, `frame-src https://challenges.cloudflare.com`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`.
      - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (injected when `NODE_ENV === "production"`).
-5. **Strict Server-Side Input & Payload Validation:**
+5. **Strict Server-Side Input, Rate-Limit & Payload Validation:**
    - All `POST` routes enforce `MAX_JSON_PAYLOAD_BYTES` (`64 KB`) via `isContentLengthWithinLimit` and parse payloads with strict Zod schemas (`src/lib/validation/`).
+   - Distributed rate limiting (`checkRateLimitDistributed` in `src/lib/security/rate-limit.ts` -> `checkPostgresRateLimit` in `src/lib/security/rate-limit-pg.ts`) persists sliding-window buckets in PostgreSQL (`rate_limit_buckets` from `0003_phase6_rate_limit_buckets.sql`, verified by `src/tests/integration/rate-limit-db.test.ts`), with `IN_MEMORY_SINGLE_INSTANCE` fallback when DB is unconfigured/unavailable.
    - `POST /api/events` and `POST /api/research` explicitly reject PII and exact private financial inputs.
    - Honeypot field (`honeypot`) and SHA-256 duplicate cooldown (`DUPLICATE_COOLDOWN_MS = 15 minutes`) protect intake endpoints.
 6. **Log & Error Redaction (`redactSensitiveData`, `logApiEvent`, `logApiError` — `src/lib/security/index.ts`, `src/lib/monitoring/logger.ts`):**
@@ -60,9 +61,9 @@ All controls below are implemented in source and verified by automated unit test
 
 ## 4. Mandatory Production Security Requirements
 
-1. **Multi-Instance Rate Limiting (`IN_MEMORY_SINGLE_INSTANCE` Limitation):**
-   - `src/lib/security/rate-limit.ts` (`getRateLimiterBackendMode() === "IN_MEMORY_SINGLE_INSTANCE"`) stores rate-limit buckets in process memory.
-   - **Requirement:** Multi-instance Cloud Run deployments **MUST** enforce edge rate limiting via **GCP Cloud Armor** (or a shared distributed store) in front of the service.
+1. **Multi-Instance & Edge Rate Limiting (PostgreSQL + Cloud Armor):**
+   - `checkRateLimitDistributed` (`src/lib/security/rate-limit.ts` / `rate-limit-pg.ts`) now shares rate-limit buckets across Cloud Run instances via PostgreSQL (`rate_limit_buckets`), falling back to `IN_MEMORY_SINGLE_INSTANCE` if DB is unavailable.
+   - **Requirement:** Multi-instance Cloud Run deployments **MUST** also enforce edge rate limiting via **GCP Cloud Armor** in front of the service to absorb volumetric abuse before requests reach Node.js or Cloud SQL.
 2. **Proxy Hop Configuration:**
    - Set `TRUSTED_PROXY_HOPS` accurately for the Cloud Run / Load Balancer hop count (e.g., `1` or `2` depending on Cloud Load Balancing + Cloud Run ingress topology) so `extractClientIp` resolves the real client IP without trusting spoofed headers.
 3. **Secret Management:**

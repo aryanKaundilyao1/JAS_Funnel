@@ -11,7 +11,7 @@ import {
   MAX_JSON_PAYLOAD_BYTES,
   RATE_LIMITS,
 } from "@/lib/security";
-import { checkRateLimit, extractClientIp, sha256Hex } from "@/lib/security/rate-limit";
+import { checkRateLimitDistributed, extractClientIp, sha256Hex } from "@/lib/security/rate-limit";
 import { analyticsEventSchema } from "@/lib/validation/analytics";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +42,10 @@ export async function POST(request: Request) {
   }
 
   const clientIp = extractClientIp(request);
-  const rateLimit = checkRateLimit(`events:${sha256Hex(clientIp)}`, RATE_LIMITS.EVENTS_POST);
+  const rateLimit = await checkRateLimitDistributed(
+    `events:${sha256Hex(clientIp)}`,
+    RATE_LIMITS.EVENTS_POST
+  );
   if (!rateLimit.allowed) {
     return errorResponse(
       "RATE_LIMITED",

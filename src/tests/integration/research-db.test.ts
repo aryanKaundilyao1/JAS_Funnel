@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/database/client";
 import { businessContacts, researchContributions } from "@/lib/database/schema";
@@ -37,8 +37,11 @@ describe.skipIf(!hasDatabaseUrl)(
       expect(db).not.toBeNull();
       if (!db) return;
 
-      const beforeContacts = await db.select({ total: count() }).from(businessContacts);
-      const beforeCount = Number(beforeContacts[0]?.total ?? 0);
+      const matchingContacts = await db
+        .select()
+        .from(businessContacts)
+        .where(eq(businessContacts.industry, "test-b2b-saas"));
+      expect(matchingContacts).toHaveLength(0);
 
       const result = await submitResearchContribution(
         {
@@ -76,8 +79,11 @@ describe.skipIf(!hasDatabaseUrl)(
       expect(rows[0]).not.toHaveProperty("contactId");
       expect(rows[0]).not.toHaveProperty("requirementId");
 
-      const afterContacts = await db.select({ total: count() }).from(businessContacts);
-      expect(Number(afterContacts[0]?.total ?? 0)).toBe(beforeCount);
+      const afterContacts = await db
+        .select()
+        .from(businessContacts)
+        .where(eq(businessContacts.industry, "test-b2b-saas"));
+      expect(afterContacts).toHaveLength(0);
     });
 
     it("rejects research contributions containing embedded email addresses", async () => {

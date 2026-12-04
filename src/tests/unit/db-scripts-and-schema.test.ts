@@ -9,6 +9,7 @@ import {
   businessRequirements,
   consentRecords,
   networkInterests,
+  rateLimitBuckets,
   requirementReviews,
   researchContributions,
   toolEvents,
@@ -94,9 +95,10 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
     toolEvents,
     researchContributions,
     requirementReviews,
+    rateLimitBuckets,
   ];
 
-  it("matches all 8 Drizzle table names and columns against 0001 and 0002 SQL migrations", async () => {
+  it("matches all 9 Drizzle table names and columns against 0001, 0002, and 0003 SQL migrations", async () => {
     const migration0001 = await readFile(
       path.join(ROOT_DIR, "database/migrations/0001_initial_schema.sql"),
       "utf8"
@@ -105,11 +107,20 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
       path.join(ROOT_DIR, "database/migrations/0002_phase3a_idempotency_and_indexes.sql"),
       "utf8"
     );
-
-    const createTableMatches = Array.from(
-      migration0001.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z_]+)\s*\(([\s\S]*?)\);/g)
+    const migration0003 = await readFile(
+      path.join(ROOT_DIR, "database/migrations/0003_phase6_rate_limit_buckets.sql"),
+      "utf8"
     );
-    expect(createTableMatches).toHaveLength(8);
+
+    const createTableMatches = [
+      ...Array.from(
+        migration0001.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z_]+)\s*\(([\s\S]*?)\);/g)
+      ),
+      ...Array.from(
+        migration0003.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z_]+)\s*\(([\s\S]*?)\);/g)
+      ),
+    ];
+    expect(createTableMatches).toHaveLength(9);
 
     const sqlColumnsByTable = new Map<string, Set<string>>();
 
@@ -144,7 +155,7 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
       }
     }
 
-    expect(drizzleTables).toHaveLength(8);
+    expect(drizzleTables).toHaveLength(9);
 
     for (const table of drizzleTables) {
       const config = getTableConfig(table);

@@ -4,9 +4,9 @@
 
 Step-by-step procedure for deploying **JAS Funnel** (`JAS-TOOL-001`) to Google Cloud Run with Cloud SQL for PostgreSQL and GCP Secret Manager.
 
-Related: [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) | [PRODUCTION_ENVIRONMENT_CHECKLIST.md](PRODUCTION_ENVIRONMENT_CHECKLIST.md) | [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)
+Related: [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) | [INFRASTRUCTURE_CONFIGURATION.md](INFRASTRUCTURE_CONFIGURATION.md) | [PRODUCTION_ENVIRONMENT_CHECKLIST.md](PRODUCTION_ENVIRONMENT_CHECKLIST.md) | [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)
 
-> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. All `<GCP_*>` placeholders below represent unverified infrastructure identifiers that must be confirmed by the Product Owner / infrastructure owner prior to execution.
+> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. All `<GCP_*>` placeholders below represent unverified infrastructure identifiers that must be confirmed by the Product Owner / infrastructure owner prior to execution. Note: `docker` and `gcloud` CLIs are **not installed** in the current local workspace, so container image builds and Cloud Run deployments remain unexecuted locally.
 
 ---
 
@@ -16,7 +16,7 @@ Related: [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) | [PRODUCTION_ENVIRONMENT_CHEC
 - **Next.js Output Mode:** `output: "standalone"` in `next.config.ts`.
 - **Listening Port & Host:** `PORT=8080`, `HOSTNAME=0.0.0.0`, non-root user `nextjs` (`UID 1001`), entrypoint `CMD ["node", "server.js"]`.
 - **Database:** Cloud SQL for PostgreSQL (PostgreSQL 17 recommended), connected via Cloud SQL Auth Proxy / Unix socket or private VPC `DATABASE_URL` injected from Secret Manager.
-- **Edge Rate Limiting:** GCP Cloud Armor policy attached to the external HTTPS Load Balancer (mandatory for multi-instance Cloud Run deployments because `src/lib/security/rate-limit.ts` uses `IN_MEMORY_SINGLE_INSTANCE`).
+- **Rate Limiting:** Application-layer `checkRateLimitDistributed` (`src/lib/security/rate-limit-pg.ts`, `rate_limit_buckets` table from `0003_phase6_rate_limit_buckets.sql`) with `IN_MEMORY_SINGLE_INSTANCE` fallback, paired with **GCP Cloud Armor** edge rate limiting on the External HTTPS Load Balancer (mandatory for Production).
 
 ---
 
@@ -52,7 +52,7 @@ Before building or deploying a release candidate:
    pnpm db:check:strict
    pnpm db:status
    ```
-3. Apply pending SQL migrations (`database/migrations/0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, etc.):
+3. Apply pending SQL migrations (`database/migrations/0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, `0003_phase6_rate_limit_buckets.sql`, etc.):
    ```bash
    pnpm db:migrate
    pnpm db:status
@@ -98,5 +98,5 @@ Before building or deploying a release candidate:
 ## 6. Post-Deployment Verification
 
 1. Verify `https://tools.jasconnect.co.in/api/health` returns `200 OK` with `"submissionsOperational": true`.
-2. Execute one controlled live submission via `POST /api/requirements` and confirm a `PENDING_VERIFICATION` row is persisted with its `REQ-...` reference code and `consent_records`.
+2. Run the automated HTTP smoke test (`node scripts/smoke-test.mjs --base-url https://tools.jasconnect.co.in`; add `--with-write` for controlled pre-cutover `POST /api/requirements` verification and clean up the synthetic `[SMOKE TEST]` row afterward).
 3. Verify Cloud Logging structured JSON logs (`logApiEvent` / `logApiError`) show zero PII, zero calculator inputs, and zero secret values.

@@ -38,13 +38,14 @@ Initiate rollback immediately if any of the following occur after a Cloud Run tr
    ```
 3. Verify recovery:
    - `GET https://tools.jasconnect.co.in/api/health` returns `200 OK` with `"database": "connected"` and `"submissionsOperational": true`.
+   - Run `node scripts/smoke-test.mjs --base-url https://tools.jasconnect.co.in` to confirm read/health checks pass with zero leakage.
    - Cloud Logging error rate returns to baseline.
 
 ---
 
 ## 4. Backward-Compatible Migration Safety Rules
 
-Because Cloud Run application rollbacks revert code **without** automatically reverting PostgreSQL schema changes, all database migrations in `database/migrations/` **MUST** follow strict additive compatibility:
+Because Cloud Run application rollbacks revert code **without** automatically reverting PostgreSQL schema changes, all database migrations in `database/migrations/` (such as `0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, and `0003_phase6_rate_limit_buckets.sql`) **MUST** follow strict additive compatibility:
 
 1. **Additive-Only Changes in Release Migrations:**
    - New tables, nullable columns, columns with safe defaults, and concurrent/non-blocking indexes are safe to leave in place if the application rolls back to the previous revision.

@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import { getDb } from "@/lib/database/client";
+import { checkPostgresRateLimit } from "./rate-limit-pg";
 
 export interface RateLimitConfig {
   maxRequests: number;
@@ -128,6 +130,27 @@ export function checkRateLimit(
 
 export function clearRateLimitBuckets(): void {
   buckets.clear();
+}
+
+/**
+ * Distributed rate-limit check: uses PostgreSQL when getDb() is available,
+ * falling back to the in-memory limiter when unconfigured or unavailable.
+ */
+export async function checkRateLimitDistributed(
+  key: string,
+  config: RateLimitConfig,
+  nowMs: number = Date.now()
+): Promise<RateLimitResult> {
+  const db = getDb();
+  if (!db) {
+    return checkRateLimit(key, config, nowMs);
+  }
+
+  try {
+    return await checkPostgresRateLimit(key, config, nowMs, db);
+  } catch {
+    return checkRateLimit(key, config, nowMs);
+  }
 }
 
 export const inMemoryRateLimiterBackend: RateLimiterBackend = {

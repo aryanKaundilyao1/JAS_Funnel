@@ -1,26 +1,25 @@
-# Final QA Report — JAS Funnel (Phase 5)
+# Final QA Report — JAS Funnel (Phase 6)
 
 ## 1. Purpose
 
-Record the exact Phase 5 quality assurance execution results, test coverage, build artifacts, skipped database integration checks, and remaining UI/E2E verification scope for **JAS Funnel** (`JAS-TOOL-001`).
+Record the Phase 6 quality assurance execution results, live local PostgreSQL 17.12 verification, live HTTP smoke test, build artifacts, and remaining UI/E2E/cloud verification scope for **JAS Funnel** (`JAS-TOOL-001`).
 
 Related: [TEST_PLAN.md](TEST_PLAN.md) | [RELEASE_READINESS_MATRIX.md](RELEASE_READINESS_MATRIX.md) | [PRODUCTION_SECURITY_REVIEW.md](PRODUCTION_SECURITY_REVIEW.md)
 
 ---
 
-## 2. Automated Validation Results (Observed)
+## 2. Automated Validation & Live Local Verification Results (Observed)
 
-All commands below were executed in `/Users/aryankaundilya/Downloads/JAS_Funnel-main` with `DATABASE_URL` unset:
-
-| Check              | Command                    | Exit Code | Observed Result                                                                                                                               |
-| :----------------- | :------------------------- | :-------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| Formatting         | `pnpm format:check`        | `0`       | All workspace files match Prettier formatting rules.                                                                                          |
-| Linting            | `pnpm lint`                | `0`       | `eslint .` passed with zero errors or warnings.                                                                                               |
-| TypeScript         | `pnpm typecheck`           | `0`       | `tsc --noEmit` passed with zero type errors.                                                                                                  |
-| Automated Tests    | `pnpm test` (`vitest run`) | `0`       | **26 unit test files passed (203 unit tests passed)**; **4 DB integration test files skipped (9 tests skipped)** due to unset `DATABASE_URL`. |
-| Production Build   | `pnpm build`               | `0`       | `next build` (`Next.js 15.5.29`) compiled cleanly, generated 7/7 static pages, and produced `.next/standalone/server.js`.                     |
-| DB Check (Default) | `pnpm db:check`            | `0`       | Printed `DATABASE_URL is not set; skipping database connectivity check.` and exited `0`.                                                      |
-| DB Check (Strict)  | `pnpm db:check:strict`     | `1`       | Printed `DATABASE_URL is not configured (strict mode).` and exited `1` as designed.                                                           |
+| Check / Verification  | Command / Evidence                                                          | Result / Status | Observed Result                                                                                                                                                                   |
+| :-------------------- | :-------------------------------------------------------------------------- | :-------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formatting            | `pnpm format:check`                                                         | `PASS`          | All workspace files match Prettier formatting rules.                                                                                                                              |
+| Linting               | `pnpm lint`                                                                 | `PASS`          | `eslint .` passed with zero errors or warnings.                                                                                                                                   |
+| TypeScript            | `pnpm typecheck`                                                            | `PASS`          | `tsc --noEmit` passed with zero type errors.                                                                                                                                      |
+| Production Build      | `pnpm build`                                                                | `PASS`          | `next build` compiled cleanly, generated static routes, and produced `.next/standalone/server.js`.                                                                                |
+| PostgreSQL Migrations | `0001`, `0002`, `0003_phase6_rate_limit_buckets.sql`                        | `PASS`          | Applied cleanly against local PostgreSQL 17.12 (`jas_funnel_dev`, configured via gitignored `.env.local`).                                                                        |
+| DB Integration Tests  | `5` integration suites (`vitest run`) against `jas_funnel_dev`              | `PASS`          | All `5` suites (`analytics-db`, `network-db`, `rate-limit-db`, `requirements-db`, `research-db` — `11` integration tests) passed against live `jas_funnel_dev`.                   |
+| Live HTTP Smoke Test  | `node scripts/smoke-test.mjs --base-url http://localhost:3100 --with-write` | `PASS`          | `GET /api/health` -> `200` (`connected`, `schemaReady: true`), `POST /api/requirements` -> `201 REQ-2026-09A51A`, `CLI list-pending` retrieved cleanly, synthetic row cleaned up. |
+| Container & GCP CLIs  | `docker` / `gcloud`                                                         | `BLOCKED`       | `docker` and `gcloud` CLIs are **not installed** locally; container runtime smoke test and live GCP provisioning remain `BLOCKED` / `UNVERIFIED`.                                 |
 
 ---
 
@@ -37,16 +36,17 @@ All commands below were executed in `/Users/aryankaundilya/Downloads/JAS_Funnel-
 
 ---
 
-## 4. Skipped PostgreSQL Integration Tests (`4` Files / `9` Tests)
+## 4. Verified PostgreSQL Integration Tests (`5` Files / `11` Tests)
 
-Because `DATABASE_URL` is not configured in this environment, the following live PostgreSQL integration suites were skipped by Vitest:
+With local PostgreSQL 17.12 (`jas_funnel_dev`) configured in `.env.local` and migrations `0001`–`0003` applied, all 5 live PostgreSQL integration suites passed:
 
-- `src/tests/integration/analytics-db.test.ts` (`2` tests skipped)
-- `src/tests/integration/network-db.test.ts` (`2` tests skipped)
-- `src/tests/integration/research-db.test.ts` (`2` tests skipped)
-- `src/tests/integration/requirements-db.test.ts` (`3` tests skipped)
+- `src/tests/integration/analytics-db.test.ts`
+- `src/tests/integration/network-db.test.ts`
+- `src/tests/integration/rate-limit-db.test.ts` (Phase 6 `rate_limit_buckets` distributed rate limiter)
+- `src/tests/integration/requirements-db.test.ts`
+- `src/tests/integration/research-db.test.ts`
 
-**Required Follow-Up:** Provision local PostgreSQL (`brew install postgresql@17 && brew services start postgresql@17 && createdb jas_funnel_dev`) or staging Cloud SQL, set `DATABASE_URL`, and execute `pnpm db:check:strict && pnpm db:migrate && pnpm test`.
+**Cloud Follow-Up:** Staging/Production Cloud SQL provisioning, `docker` container build/smoke verification, and `gcloud` deployment remain `BLOCKED` / `UNVERIFIED` pending GCP project setup and CLI availability.
 
 ---
 

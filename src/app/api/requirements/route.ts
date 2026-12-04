@@ -13,7 +13,7 @@ import {
   RATE_LIMITS,
   redactSensitiveData,
 } from "@/lib/security";
-import { checkRateLimit, extractClientIp } from "@/lib/security/rate-limit";
+import { checkRateLimitDistributed, extractClientIp } from "@/lib/security/rate-limit";
 import { requirementSubmissionSchema } from "@/lib/validation/requirements";
 
 export async function POST(request: Request) {
@@ -42,7 +42,10 @@ export async function POST(request: Request) {
   }
 
   const clientIp = extractClientIp(request);
-  const rateLimit = checkRateLimit(`requirements:${clientIp}`, RATE_LIMITS.REQUIREMENTS_POST);
+  const rateLimit = await checkRateLimitDistributed(
+    `requirements:${clientIp}`,
+    RATE_LIMITS.REQUIREMENTS_POST
+  );
   if (!rateLimit.allowed) {
     const retryAfterSeconds = Math.max(1, Math.ceil((rateLimit.resetAtMs - Date.now()) / 1000));
     const response = errorResponse(
