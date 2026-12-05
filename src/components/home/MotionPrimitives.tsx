@@ -276,7 +276,7 @@ export function RevealSection({
     <div
       ref={ref}
       className={`transition-all duration-500 ease-[cubic-bezier(0.2,0,0,1)] ${
-        !hasMounted || isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+        !hasMounted || isVisible ? "opacity-100 translate-y-0" : "opacity-90 translate-y-2"
       } ${className}`}
       style={{ transitionDelay: isVisible ? `${delayMs}ms` : "0ms" }}
     >
