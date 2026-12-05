@@ -108,6 +108,28 @@ describe("Validation Contracts", () => {
       });
       expect(result.success).toBe(false);
     });
+
+    it("allows optional empty requirementDescription when submissionEntryPoint is quick_enquiry", () => {
+      const result = requirementSubmissionSchema.safeParse({
+        ...validRequirement,
+        submissionEntryPoint: "quick_enquiry",
+        requirementDescription: "",
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data.submissionEntryPoint).toBe("quick_enquiry");
+        expect(result.data.requirementDescription).toBe("");
+      }
+    });
+
+    it("requires at least 10 characters in requirementDescription for detailed_form", () => {
+      const result = requirementSubmissionSchema.safeParse({
+        ...validRequirement,
+        submissionEntryPoint: "detailed_form",
+        requirementDescription: "Short",
+      });
+      expect(result.success).toBe(false);
+    });
   });
 
   describe("networkInterestSchema", () => {
