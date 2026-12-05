@@ -26,6 +26,7 @@ export interface NormalizedContactFields {
 export interface NormalizedRequirementFields {
   sourceToolId: string;
   toolVersion: string;
+  submissionEntryPoint: "detailed_form" | "quick_enquiry";
   category: RequirementCategory;
   description: string;
   productsServices: string | null;
@@ -157,6 +158,7 @@ export function normalizeRequirementSubmission(
     requirement: {
       sourceToolId: input.sourceToolId.trim(),
       toolVersion: input.toolVersion.trim(),
+      submissionEntryPoint: input.submissionEntryPoint ?? "detailed_form",
       category: input.requirementCategory,
       description: input.requirementDescription.trim(),
       productsServices: normalizeOptionalText(input.productsServices),

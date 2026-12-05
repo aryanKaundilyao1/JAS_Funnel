@@ -82,7 +82,7 @@ async function main() {
     if (command === "list-pending") {
       // Strictly omit contact PII (email, full_name, phone) from CLI stdout.
       const result = await client.query(
-        `SELECT reference_code, category, status, created_at
+        `SELECT reference_code, source_tool_id, submission_entry_point, category, status, created_at
          FROM business_requirements
          WHERE status = 'PENDING_VERIFICATION'
          ORDER BY created_at DESC

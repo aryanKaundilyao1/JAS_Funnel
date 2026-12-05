@@ -59,6 +59,7 @@ export const businessRequirements = pgTable(
       .notNull()
       .references(() => toolRegistry.id, { onDelete: "restrict" }),
     toolVersion: varchar("tool_version", { length: 24 }).notNull(),
+    submissionEntryPoint: varchar("submission_entry_point", { length: 32 }),
     category: varchar("category", { length: 64 }).notNull(),
     description: text("description").notNull(),
     productsServices: text("products_services"),
@@ -80,6 +81,7 @@ export const businessRequirements = pgTable(
   (table) => [
     index("idx_business_requirements_contact_id").on(table.contactId),
     index("idx_business_requirements_status").on(table.status),
+    index("idx_business_requirements_entry_point").on(table.submissionEntryPoint),
     index("idx_business_requirements_submission_hash").on(table.submissionHash),
     index("idx_business_requirements_created_at").on(table.createdAt),
   ]
