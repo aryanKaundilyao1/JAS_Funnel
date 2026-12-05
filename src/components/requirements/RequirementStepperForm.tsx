@@ -180,6 +180,9 @@ export function RequirementStepperForm() {
       if (quickEnquiry.email) {
         setFieldValue("email", quickEnquiry.email);
       }
+      if (quickEnquiry.phone) {
+        setFieldValue("phone", quickEnquiry.phone);
+      }
       if (quickEnquiry.companyName) {
         setFieldValue("companyName", quickEnquiry.companyName);
       }

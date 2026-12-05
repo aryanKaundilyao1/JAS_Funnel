@@ -91,11 +91,13 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [requirementCategory, setRequirementCategory] =
     useState<RequirementCategory>("Customer acquisition");
   const [requirementDescription, setRequirementDescription] = useState("");
   const [attachDiagnostic, setAttachDiagnostic] = useState(false);
+  const [diagnosticPreviewOpen, setDiagnosticPreviewOpen] = useState(false);
   const [contactConsent, setContactConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -154,6 +156,7 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
     const rawPayload = {
       fullName,
       email,
+      phone: phone.trim() || undefined,
       companyName,
       requirementCategory,
       requirementDescription,
@@ -220,6 +223,7 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
     saveQuickEnquiryHandoff({
       ...(fullName.trim() ? { fullName: fullName.trim() } : {}),
       ...(email.trim() ? { email: email.trim() } : {}),
+      ...(phone.trim() ? { phone: phone.trim() } : {}),
       ...(companyName.trim() ? { companyName: companyName.trim() } : {}),
       requirementCategory,
       ...(requirementDescription.trim()
@@ -232,13 +236,14 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
 
   const errorBanner = submission.error ? getQuickEnquiryErrorBanner(submission.error) : null;
   const consentError = getFieldError("requirementContact") ?? getFieldError("consents");
+  const previewSummary = getDiagnosticHandoff().safeSummary;
 
   return (
     <section
       aria-labelledby="quick-enquiry-heading"
-      className="p-6 rounded-[12px] bg-white border border-[#D5D6E0] flex flex-col gap-4 no-print"
+      className="p-5 sm:p-6 xl:p-5 rounded-[12px] bg-white border border-[#D5D6E0] flex flex-col gap-4 no-print min-w-0"
     >
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+      <div className="flex flex-col sm:flex-row xl:flex-col sm:items-start justify-between gap-2">
         <div>
           <span className="inline-block px-2.5 py-0.5 rounded-[4px] bg-[#D8ECD6] text-[#2C4A2B] font-sans text-[11px] font-bold uppercase tracking-[0.8px] mb-2">
             Quick business enquiry
@@ -295,7 +300,7 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
             </AlertBanner>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4">
             <Input
               id="quick-full-name"
               label="Full name"
@@ -328,6 +333,22 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
             />
 
             <Input
+              id="quick-phone"
+              label="Phone number (optional)"
+              type="tel"
+              autoComplete="tel"
+              maxLength={40}
+              placeholder="+91 98765 43210 or +1 555 234 5678"
+              value={phone}
+              onChange={(e) => {
+                trackStartedOnce();
+                setPhone(e.target.value);
+                clearFieldError("phone");
+              }}
+              error={getFieldError("phone")}
+            />
+
+            <Input
               id="quick-company"
               label="Company name"
               required
@@ -342,20 +363,22 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
               error={getFieldError("companyName")}
             />
 
-            <Select
-              id="quick-category"
-              label="What does your business need?"
-              required
-              options={CATEGORY_OPTIONS}
-              value={requirementCategory}
-              onChange={(e) => {
-                trackStartedOnce();
-                hasUserSelectedCategoryRef.current = true;
-                setRequirementCategory(e.target.value as RequirementCategory);
-                clearFieldError("requirementCategory");
-              }}
-              error={getFieldError("requirementCategory")}
-            />
+            <div className="md:col-span-2 xl:col-span-1">
+              <Select
+                id="quick-category"
+                label="What does your business need?"
+                required
+                options={CATEGORY_OPTIONS}
+                value={requirementCategory}
+                onChange={(e) => {
+                  trackStartedOnce();
+                  hasUserSelectedCategoryRef.current = true;
+                  setRequirementCategory(e.target.value as RequirementCategory);
+                  clearFieldError("requirementCategory");
+                }}
+                error={getFieldError("requirementCategory")}
+              />
+            </div>
           </div>
 
           <Textarea
@@ -374,16 +397,79 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
           />
 
           <div className="flex flex-col gap-2 pt-1">
-            <Checkbox
-              id="quick-attach-diagnostic"
-              label="Attach anonymized diagnostic summary (no exact financial figures)"
-              checked={attachDiagnostic}
-              onChange={(e) => {
-                trackStartedOnce();
-                setAttachDiagnostic(e.target.checked);
-                clearFieldError("diagnosticSummary");
-              }}
-            />
+            <div className="flex flex-col gap-1.5">
+              <Checkbox
+                id="quick-attach-diagnostic"
+                label="Include a limited summary of my calculator results."
+                checked={attachDiagnostic}
+                onChange={(e) => {
+                  trackStartedOnce();
+                  const checked = e.target.checked;
+                  setAttachDiagnostic(checked);
+                  setDiagnosticPreviewOpen(checked);
+                  clearFieldError("diagnosticSummary");
+                }}
+              />
+              <p className="text-[12px] leading-[17px] text-[#444651] pl-7">
+                Includes selected metric ranges and diagnostic categories. Exact financial inputs
+                are not included.
+              </p>
+              <details
+                open={diagnosticPreviewOpen}
+                onToggle={(e) => setDiagnosticPreviewOpen(e.currentTarget.open)}
+                className="ml-7 rounded-[8px] border border-[#E5E4EC] bg-[#F8F8FB] px-3 py-2 text-[12px] leading-[17px] text-[#444651]"
+              >
+                <summary className="cursor-pointer font-sans font-bold text-[#1F3B8F] select-none">
+                  Preview included summary
+                </summary>
+                <dl className="mt-2 grid grid-cols-1 gap-1 border-t border-[#E5E4EC] pt-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-[#6E707D]">Reporting period</dt>
+                    <dd className="font-mono font-semibold text-[#1A1B21]">
+                      {previewSummary.reportingPeriod}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-[#6E707D]">Currency</dt>
+                    <dd className="font-mono font-semibold text-[#1A1B21]">
+                      {previewSummary.currency}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-[#6E707D]">Selected mode</dt>
+                    <dd className="font-mono font-semibold text-[#1A1B21]">
+                      {previewSummary.selectedMode}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-[#6E707D]">Revenue gap band</dt>
+                    <dd className="font-mono font-semibold text-[#1A1B21]">
+                      {previewSummary.revenueGapBand}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-[#6E707D]">Meetings band</dt>
+                    <dd className="font-mono font-semibold text-[#1A1B21]">
+                      {previewSummary.meetingRequirementBand}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-[#6E707D]">Deal value band</dt>
+                    <dd className="font-mono font-semibold text-[#1A1B21]">
+                      {previewSummary.dealValueBand}
+                    </dd>
+                  </div>
+                  <div className="flex flex-col gap-0.5 pt-0.5">
+                    <dt className="text-[#6E707D]">Diagnostic categories</dt>
+                    <dd className="font-sans font-medium text-[#1A1B21]">
+                      {previewSummary.bottleneckCategories.length > 0
+                        ? previewSummary.bottleneckCategories.join(", ")
+                        : "None flagged"}
+                    </dd>
+                  </div>
+                </dl>
+              </details>
+            </div>
 
             <Checkbox
               id="quick-contact-consent"
@@ -400,7 +486,7 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E5E4EC]">
+          <div className="flex flex-col sm:flex-row xl:flex-col-reverse sm:items-center xl:items-stretch justify-between gap-3 pt-2 border-t border-[#E5E4EC]">
             <button
               type="button"
               onClick={handleDetailedRequirementHandoff}
@@ -415,7 +501,7 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
               variant="primary"
               size="md"
               isLoading={submission.isSubmitting}
-              className="shrink-0"
+              className="shrink-0 xl:w-full justify-center"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               <span>{submission.error ? "Retry enquiry" : "Send quick enquiry"}</span>

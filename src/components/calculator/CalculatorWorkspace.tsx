@@ -211,7 +211,7 @@ export function CalculatorWorkspace() {
       <div className="print:hidden">
         {/* Compact Calculator Page Header */}
         <section className="bg-white border-b border-[#D5D6E0] py-6">
-          <div className="max-w-[1340px] mx-auto px-5 lg:px-8">
+          <div className="max-w-[1460px] mx-auto px-5 lg:px-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[#6E707D] mb-2">
               <Link href="/" className="text-[14px] hover:text-[#1F3B8F]">
                 JAS Tools
@@ -302,20 +302,22 @@ export function CalculatorWorkspace() {
           </div>
         </section>
 
-        {/* Main Two-Column Responsive Workspace */}
+        {/* Main Responsive Workspace (2-col on lg, 3-col with sticky Quick Enquiry sidebar on xl+) */}
         <section className="py-8 border-b border-[#D5D6E0]">
-          <div className="max-w-[1340px] mx-auto px-5 lg:px-8">
-            <div className="flex flex-col lg:flex-row items-start gap-8">
-              <CalculatorInputPanel
-                input={input}
-                isExampleActive={isExampleActive}
-                onUpdateInput={updateInput}
-                onFieldChanged={handleFieldChanged}
-                economicsAccordionRef={economicsAccordionRef}
-              />
+          <div className="max-w-[1460px] mx-auto px-5 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)_300px] 2xl:grid-cols-[400px_minmax(0,1fr)_320px] items-start gap-6 lg:gap-8 xl:gap-6">
+              <div className="w-full lg:col-start-1 lg:row-start-1 lg:row-span-3 xl:row-span-2">
+                <CalculatorInputPanel
+                  input={input}
+                  isExampleActive={isExampleActive}
+                  onUpdateInput={updateInput}
+                  onFieldChanged={handleFieldChanged}
+                  economicsAccordionRef={economicsAccordionRef}
+                />
+              </div>
 
-              {/* Right Analytical Workspace */}
-              <div className="flex-1 min-w-0 w-full flex flex-col gap-6">
+              {/* Central Analytical Workspace */}
+              <div className="min-w-0 w-full flex flex-col gap-6 lg:col-start-2 lg:row-start-1">
                 <KpiSummaryCards
                   analysis={analysis}
                   mode={mode}
@@ -561,10 +563,15 @@ export function CalculatorWorkspace() {
                     </div>
                   ) : null}
                 </div>
+              </div>
 
-                {/* Quick Business Enquiry */}
+              {/* Quick Business Enquiry (right sidebar on xl+, below 5-tab results on < xl) */}
+              <div className="w-full xl:w-[300px] 2xl:w-[320px] shrink-0 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-6">
                 <QuickEnquirySidebar getDiagnosticHandoff={getDiagnosticHandoff} />
+              </div>
 
+              {/* Commercial CTA, Research & Community Cards */}
+              <div className="min-w-0 w-full flex flex-col gap-6 lg:col-start-2 lg:row-start-3 xl:col-start-2 xl:row-start-2">
                 {/* Persistent Commercial CTA Panel */}
                 <div className="p-7 rounded-[12px] bg-[#1F3B8F] text-white flex flex-col md:flex-row md:items-center justify-between gap-6 no-print">
                   <div className="flex flex-col gap-1.5 max-w-xl">
@@ -658,7 +665,7 @@ export function CalculatorWorkspace() {
 
         {/* Educational Content & FAQs */}
         <section className="py-12 bg-white">
-          <div className="max-w-[1340px] mx-auto px-5 lg:px-8">
+          <div className="max-w-[1460px] mx-auto px-5 lg:px-8">
             <div className="max-w-3xl mb-8">
               <h2 className="font-display text-[28px] lg:text-[36px] leading-[34px] lg:leading-[42px] font-semibold text-[#1A1B21] mb-3">
                 How the sales funnel calculator works

@@ -183,6 +183,7 @@ export function clearDiagnosticHandoff(): void {
 export interface QuickEnquiryHandoffContext {
   fullName?: string;
   email?: string;
+  phone?: string;
   companyName?: string;
   requirementCategory?: string;
   requirementDescription?: string;

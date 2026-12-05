@@ -54,7 +54,19 @@ export const requirementSubmissionSchema = z
     email: z.string().trim().email("Valid email address is required").max(255),
     companyName: z.string().trim().min(2, "Company name is required").max(200),
     designation: z.string().trim().max(120).optional(),
-    phone: z.string().trim().max(40).optional(),
+    phone: z
+      .string()
+      .trim()
+      .max(40)
+      .refine(
+        (val) => {
+          if (!val) return true;
+          const digits = val.replace(/\D/g, "");
+          return /^\+?[0-9\s().-]+$/.test(val) && digits.length >= 6 && digits.length <= 15;
+        },
+        { message: "Please enter a valid phone number (6–15 digits, optional + country code)." }
+      )
+      .optional(),
     companyWebsite: z
       .string()
       .trim()
