@@ -61,6 +61,14 @@ export function PrintableReportView({ input, analysis }: PrintableReportViewProp
                 {formatCurrency(analysis.revenueSummary.revenueGap, input.currency)}
               </dd>
             </div>
+            {analysis.revenueSummary.revenueSurplus > 0 ? (
+              <div className="flex justify-between font-bold text-[#2C4A2B]">
+                <dt>Revenue surplus:</dt>
+                <dd className="font-mono">
+                  {formatCurrency(analysis.revenueSummary.revenueSurplus, input.currency)}
+                </dd>
+              </div>
+            ) : null}
             <div className="flex justify-between">
               <dt>Average deal value:</dt>
               <dd className="font-mono">

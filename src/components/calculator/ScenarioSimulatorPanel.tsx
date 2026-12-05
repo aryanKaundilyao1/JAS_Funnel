@@ -48,10 +48,7 @@ function buildPresetDefinition(
         overrides: {},
       };
     case "IMPROVED_CONVERSION": {
-      const qual =
-        input.assumptions.qualificationRate === 25
-          ? 40
-          : Math.min(100, input.assumptions.qualificationRate + 15);
+      const qual = Math.min(100, Number((input.assumptions.qualificationRate + 15).toFixed(1)));
       return {
         id: "preset-improved-conversion",
         type: "IMPROVED_CONVERSION",
@@ -139,15 +136,19 @@ export function ScenarioSimulatorPanel({
     [input, sensitivityVar]
   );
 
-  const baseFunnel =
-    input.mode === "gap"
-      ? baselineResult.incrementalGapResult.requiredFunnel
-      : baselineResult.totalTargetResult.requiredFunnel;
+  const activeBaselineResult =
+    input.mode === "gap" ? baselineResult.incrementalGapResult : baselineResult.totalTargetResult;
 
-  const scenFunnel =
+  const activeScenarioResult =
     input.mode === "gap"
-      ? scenarioComparison.incrementalGapResult.requiredFunnel
-      : scenarioComparison.totalTargetResult.requiredFunnel;
+      ? scenarioComparison.incrementalGapResult
+      : scenarioComparison.totalTargetResult;
+
+  const isBaselineValid = activeBaselineResult.status === "VALID";
+  const isScenarioValid = activeScenarioResult.status === "VALID";
+
+  const baseFunnel = activeBaselineResult.requiredFunnel;
+  const scenFunnel = activeScenarioResult.requiredFunnel;
 
   const rows = [
     {
@@ -218,10 +219,7 @@ export function ScenarioSimulatorPanel({
             <option value="BASELINE">Baseline (Current assumptions)</option>
             <option value="IMPROVED_CONVERSION">
               Improved qualification ({input.assumptions.qualificationRate}% →{" "}
-              {input.assumptions.qualificationRate === 25
-                ? 40
-                : Math.min(100, input.assumptions.qualificationRate + 15)}
-              %)
+              {Math.min(100, Number((input.assumptions.qualificationRate + 15).toFixed(1)))}%)
             </option>
             <option value="INCREASED_OUTREACH">
               Improved booking ({input.assumptions.contactToBookingRate}% →{" "}
@@ -329,16 +327,19 @@ export function ScenarioSimulatorPanel({
           </thead>
           <tbody className="divide-y divide-[#E5E4EC] text-[14px]">
             {rows.map((row) => {
+              const canCompare = isBaselineValid && isScenarioValid;
               const delta = row.scenario - row.baseline;
-              const formatted = formatDelta(delta, row.baseline);
+              const formatted = canCompare
+                ? formatDelta(delta, row.baseline)
+                : { text: "—", toneClass: "text-[#6E707D]" };
               return (
                 <tr key={row.label}>
                   <td className="p-3.5 font-sans font-bold text-[#1A1B21]">{row.label}</td>
                   <td className="p-3.5 text-right font-mono tabular-nums">
-                    {formatInteger(row.baseline)}
+                    {isBaselineValid ? formatInteger(row.baseline) : "—"}
                   </td>
                   <td className="p-3.5 text-right font-mono tabular-nums text-[#1F3B8F] font-bold">
-                    {formatInteger(row.scenario)}
+                    {isScenarioValid ? formatInteger(row.scenario) : "—"}
                   </td>
                   <td className={`p-3.5 text-right font-mono tabular-nums ${formatted.toneClass}`}>
                     {formatted.text}

@@ -612,7 +612,7 @@ export function CalculatorInputPanel({
               htmlFor="econ-rep-capacity"
               className="block font-sans text-[12px] font-bold text-[#444651] mb-1"
             >
-              Prospects capacity per rep (optional)
+              Booked meetings capacity per rep (optional)
             </label>
             <input
               id="econ-rep-capacity"

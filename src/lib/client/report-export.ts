@@ -60,7 +60,7 @@ export function formatSalesPlanText(
     `Meeting Attendance Rate: ${formatPercentage(input.assumptions.meetingAttendanceRate)}`,
     `Qualification Rate: ${formatPercentage(input.assumptions.qualificationRate)}`,
     `Opportunity Win Rate: ${formatPercentage(input.assumptions.opportunityWinRate)}`,
-    `Overall Prospect-to-Win Rate: ${formatPercentage(activeResult.overallConversionRate * 100, 2)}`,
+    `Overall Prospect-to-Win Rate: ${formatPercentage(activeResult.overallConversionRate, 2)}`,
     "",
     `REQUIRED FUNNEL (${modeLabel.toUpperCase()})`,
     "----------------------------------------",
