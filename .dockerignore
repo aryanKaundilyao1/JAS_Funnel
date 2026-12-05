@@ -9,6 +9,14 @@ out
 coverage
 tsconfig.tsbuildinfo
 *.log
+.playwright-qa
+playwright-report
+test-results
+
+# Raw design archives & QA references (not needed at runtime)
+design/stitch/raw
+design/stitch/extracted
+design/stitch/shared/references
 
 # Environment & secret files (never bake into image)
 .env

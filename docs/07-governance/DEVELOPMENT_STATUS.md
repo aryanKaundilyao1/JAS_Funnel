@@ -8,8 +8,8 @@ Related: [IMPLEMENTATION_PLAN.md](../05-engineering/IMPLEMENTATION_PLAN.md) | [O
 
 ## 2. Current Phase Summary
 
-- **Active Phase:** Stitch Design Import & Audit Complete — Ready for Owner Review Before Frontend Implementation
-- **Status:** `STITCH DESIGNS IMPORTED (7 PAGES / 14 HTML FILES) — AUDIT & IMPLEMENTATION PLAN READY FOR OWNER REVIEW`
+- **Active Phase:** Release-Candidate Preparation — Public Stitch UI Implemented Locally; Awaiting Brand Assets, Legal Approval, Browser E2E & Cloud Provisioning
+- **Status:** `RELEASE CANDIDATE LOCAL — BLOCKED ON BRAND ASSETS, LEGAL SIGN-OFF, E2E RUN & GCP DEPLOYMENT`
 - **Application Foundation:** Next.js (`15.5.29`), React (`^19.1.0`), TypeScript (`^5.8.3`), Tailwind CSS (`^4.1.8`), Zod (`^3.25.46`), Drizzle ORM (`0.45.4`, patched `GHSA-gpj5-g38j-94v9`) + `pg` (`^8.16.0`), Vitest (`3.2.7`).
 - **Implemented & Verified (Unit + Live Local PostgreSQL 17.12):**
   - Pure-TS calculation engine (`src/lib/calculator/`, `src/lib/requirements/category-suggestions.ts`, `src/lib/requirements/diagnostic-summary.ts`, `src/lib/research/normalization.ts`).
@@ -19,10 +19,13 @@ Related: [IMPLEMENTATION_PLAN.md](../05-engineering/IMPLEMENTATION_PLAN.md) | [O
   - Phase 4 backend & internal management foundations: operator authorization (`src/lib/internal/authorization.ts`, `INTERNAL_AUTH_INTEGRATION_STATUS = "UNVERIFIED"`), requirement review/qualification/routing (`src/lib/requirements/{review,qualification,routing}.ts`), network management (`src/lib/network/management.ts`), internal aggregate analytics & bounded CSV/JSON exports (`src/lib/internal/{analytics,exports}.ts`), consent withdrawal & retention lock (`src/lib/consent/{withdrawal,retention}.ts`), JAS v1 transfer contract (`src/lib/integrations/jas-adapter.ts`), operator CLI (`scripts/internal-management/cli.mjs` — `list-pending` verified against live `jas_funnel_dev`), and [INTERNAL_MANAGEMENT_SPECIFICATION.md](../03-design/INTERNAL_MANAGEMENT_SPECIFICATION.md).
   - Phase 5 & Phase 6 hardening, distributed rate limiting, SEO & release readiness: `Dockerfile` (`PORT=8080`, `output: "standalone"` in `next.config.ts`), `.dockerignore`, CSP/HSTS/security headers, `isAllowedOrigin` & `verifyTurnstileToken` (`src/lib/security/origin.ts`), `TRUSTED_PROXY_HOPS` & PostgreSQL-backed `checkRateLimitDistributed` (`src/lib/security/{rate-limit,rate-limit-pg}.ts`, `0003_phase6_rate_limit_buckets.sql`), structured logging (`src/lib/monitoring/logger.ts`), `robots.ts` / `sitemap.ts` / `src/lib/seo/metadata.ts`, neutral `error.tsx` / `not-found.tsx` boundaries, schema readiness probe in `GET /api/health`, [INFRASTRUCTURE_CONFIGURATION.md](../06-launch/INFRASTRUCTURE_CONFIGURATION.md), and `scripts/smoke-test.mjs`.
   - **Live Local PostgreSQL 17.12 (`jas_funnel_dev` via gitignored `.env.local`):** Migrations `0001`, `0002`, `0003` applied cleanly; all `5` PostgreSQL integration test suites (`analytics-db`, `network-db`, `rate-limit-db`, `requirements-db`, `research-db` — `11` integration tests) passed; live HTTP smoke test (`node scripts/smoke-test.mjs --base-url http://localhost:3100 --with-write`) passed (`GET /api/health` -> `200`, `POST /api/requirements` -> `201 REQ-2026-09A51A`, `CLI list-pending` verified, synthetic row cleaned up). `pnpm build`: standalone output `.next/standalone/server.js` verified.
+  - **Public Stitch UI & E2E Specs (`src/app/`, `src/components/`, `src/tests/e2e/`):** All 7 public/legal routes (`/`, `/funnel`, `/requirements`, `/about`, `/privacy`, `/terms`, `/thank-you`) plus `/sales-funnel-calculator` redirect implemented; Playwright specs (`calculator.spec.ts`, `requirements-and-privacy.spec.ts`, `visual-motion-a11y.spec.ts`) added; `tsc --noEmit` and `27` unit test files (`208` tests) verified passing.
+  - **Release Operations & Governance Docs:** [OWNER_RELEASE_SIGN_OFF_CHECKLIST.md](../06-launch/OWNER_RELEASE_SIGN_OFF_CHECKLIST.md) created (brand, 12-item legal, daily ops SOP, `JAS-TOOL-002` readiness); [RELEASE_READINESS_MATRIX.md](../05-engineering/RELEASE_READINESS_MATRIX.md) updated to Section 24 gate taxonomy.
 - **Blocked / Deferred:**
-  - Public UI pages (`/`, `/funnel`, `/requirements`, `/about`, `/privacy`, `/terms`, `/thank-you`, `/sales-funnel-calculator` redirect) and browser E2E/a11y/responsive checks (`STITCH_IMPORTED_AWAITING_REVIEW` — 7 pages / 14 HTML files imported into `design/stitch/pages/`; brand logo SVGs & audit discrepancy approvals pending; no `/network` page per confirmed 7-page architecture).
+  - Official JAS brand assets (`public/brand/` does not exist: `jas-logo.svg`, `jas-wordmark.svg`, `jas-icon.svg`, `favicon.ico`, `og-image.png` missing), verified Pantone hexes, and owner visual sign-off (`GATE 01`).
+  - Browser E2E execution (`pnpm test:e2e`) and responsive/WCAG 2.1 AA/print-PDF sign-off (`GATE 02`).
   - Container image build/runtime verification & live GCP provisioning (`docker` and `gcloud` CLIs are not installed locally; Cloud Run/Cloud SQL/Secret Manager/Cloud Armor/Turnstile/DNS remain `UNVERIFIED`).
-  - WorkOS / JAS staff SSO authentication (`UNVERIFIED`), `/api/admin/*` HTTP routes (zero public admin routes exist), legal retention policy (`PENDING_LEGAL_POLICY`), and main JAS Connect production sync (`jas-adapter.ts`).
+  - Legal retention policy (`PENDING_LEGAL_POLICY`), `/privacy` & `/terms` 12-item legal sign-off (`GATE 08`), WorkOS / JAS staff SSO authentication (`UNVERIFIED`), `/api/admin/*` HTTP routes (zero public admin routes exist), and main JAS Connect production sync (`jas-adapter.ts`).
 
 ## 3. Milestone Tracker
 
@@ -36,9 +39,11 @@ Related: [IMPLEMENTATION_PLAN.md](../05-engineering/IMPLEMENTATION_PLAN.md) | [O
 | **Phase 4**       | Backend internal management, qualification/routing, exports & doc sync (`DONE (UNIT-VERIFIED)`); Public Stitch UI (`STITCH-01` – `STITCH-06`) | `BACKEND DONE / PUBLIC UI NOT IMPLEMENTED (PENDING OWNER STITCH)` |
 | **Phase 5**       | Production hardening (`Dockerfile`, security headers, origin/Turnstile, SEO, logging), QA report, release matrix & launch runbooks            | `COMPLETED (UNIT & BUILD-VERIFIED / DB & STITCH UI PENDING)`      |
 | **Phase 6**       | Local PostgreSQL 17.12 verification, PG rate limiting (`0003`), HTTP smoke test; container & GCP Cloud Run deployment pending                 | `LOCAL DB & SMOKE VERIFIED / DOCKER & GCP PENDING`                |
-| **Stitch Import** | Imported & audited 7-page Stitch export (`14` HTML files, `design-system.md`), `MANIFEST.md`, component mapping & implementation plan         | `COMPLETED — AWAITING OWNER AUDIT REVIEW BEFORE UI BUILD`         |
+| **Stitch Import** | Imported & audited 7-page Stitch export (`14` HTML files, `design-system.md`), `MANIFEST.md`, component mapping & implementation plan         | `COMPLETED`                                                       |
+| **RC Prep**       | Public Stitch UI routes, Playwright E2E specs, `OWNER_RELEASE_SIGN_OFF_CHECKLIST.md`, Section 24 `RELEASE_READINESS_MATRIX.md`                | `LOCAL RC READY / BRAND, LEGAL, E2E RUN & GCP DEPLOYMENT BLOCKED` |
 
 ## 4. Active Blockers / Dependencies
 
-- Awaiting owner review of Phase 1 documentation and Stitch UI designs (`STITCH_PROMPTS.md`).
-- JAS brand tokens, PostgreSQL connection details, and GCP deployment config remain `UNVERIFIED`.
+- Official JAS brand assets in `public/brand/` and verified Pantone hexes (`OWNER_RELEASE_SIGN_OFF_CHECKLIST.md` Section 2).
+- 12-item legal & privacy sign-off for `/privacy`, `/terms`, and `RETENTION_POLICY_STATUS` (`OWNER_RELEASE_SIGN_OFF_CHECKLIST.md` Section 3).
+- Playwright browser E2E run (`pnpm test:e2e`), `docker` container build/runtime test, and GCP Cloud Run/Cloud SQL/Cloud Armor/Turnstile/DNS provisioning.

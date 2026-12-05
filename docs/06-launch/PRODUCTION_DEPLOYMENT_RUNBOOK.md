@@ -6,7 +6,8 @@ Step-by-step procedure for deploying **JAS Funnel** (`JAS-TOOL-001`) to Google C
 
 Related: [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) | [INFRASTRUCTURE_CONFIGURATION.md](INFRASTRUCTURE_CONFIGURATION.md) | [PRODUCTION_ENVIRONMENT_CHECKLIST.md](PRODUCTION_ENVIRONMENT_CHECKLIST.md) | [ROLLBACK_RUNBOOK.md](ROLLBACK_RUNBOOK.md)
 
-> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. All `<GCP_*>` placeholders below represent unverified infrastructure identifiers that must be confirmed by the Product Owner / infrastructure owner prior to execution. Note: `docker` and `gcloud` CLIs are **not installed** in the current local workspace, so container image builds and Cloud Run deployments remain unexecuted locally.
+> **Status:** `PROPOSED — PENDING OWNER APPROVAL`. All `<GCP_*>` placeholders below represent unverified infrastructure identifiers that must be confirmed by the Product Owner / infrastructure owner prior to execution.
+> **Current Local Environment Status:** `docker` CLI `29.8.0` is installed, but the Docker daemon is not running (local container build/smoke test is **`BLOCKED`** until Docker Desktop starts). `gcloud` CLI is **not installed** (**`BLOCKED`** on `gcloud` install + GCP auth/billing/IAM verification).
 
 ---
 
@@ -36,6 +37,50 @@ Before building or deploying a release candidate:
 
 ---
 
+## 3A. Local Container Build & Smoke Test (`BLOCKED` until Docker Desktop Starts)
+
+1. Start Docker Desktop on macOS and wait for the daemon to become ready:
+   ```bash
+   open -a Docker
+   docker info
+   ```
+2. Build the production container image locally using the immutable commit SHA tag (never pass secrets via `--build-arg`):
+   ```bash
+   RELEASE_TAG="$(git rev-parse --short HEAD)"
+   docker build -t "jas-funnel:${RELEASE_TAG}" .
+   ```
+3. Run the container locally on port `8080` and verify `GET /api/health` and the HTTP smoke test:
+   ```bash
+   docker run --rm -d --name jas-funnel-smoke \
+     -p 8080:8080 \
+     -e NODE_ENV=production \
+     -e NEXT_PUBLIC_APP_URL=http://localhost:8080 \
+     -e NEXT_PUBLIC_ALLOW_INDEXING=false \
+     -e PRIVACY_NOTICE_VERSION=1.0 \
+     "jas-funnel:${RELEASE_TAG}"
+
+   node scripts/smoke-test.mjs --base-url http://localhost:8080
+   docker stop jas-funnel-smoke
+   ```
+   _(To verify DB-backed writes in the local container against local PostgreSQL 17, pass `--add-host=host.docker.internal:host-gateway` and `-e DATABASE_URL=...` pointing to `jas_funnel_dev`, then run with `--with-write`.)_
+
+---
+
+## 3B. GCP CLI Auth, Project & Billing Verification (`BLOCKED` until `gcloud` Installed)
+
+Before executing any Cloud SQL, Artifact Registry, Secret Manager, or Cloud Run commands, verify `gcloud` CLI authentication, target project, billing/credit linkage, and enabled APIs:
+
+```bash
+gcloud auth list
+gcloud config set project "<GCP_PROJECT_ID>"
+gcloud config get-value project
+gcloud beta billing projects describe "<GCP_PROJECT_ID>"
+gcloud services list --enabled --project="<GCP_PROJECT_ID>" \
+  --filter="name:(run.googleapis.com OR sqladmin.googleapis.com OR secretmanager.googleapis.com OR artifactregistry.googleapis.com OR cloudbuild.googleapis.com)"
+```
+
+---
+
 ## 4. Database Backup & Migration Procedure
 
 **Always back up Cloud SQL and apply additive migrations before shifting Cloud Run traffic:**
@@ -47,15 +92,16 @@ Before building or deploying a release candidate:
      --project="<GCP_PROJECT_ID>" \
      --description="pre-deploy-$(date -u +%Y%m%dT%H%M%SZ)"
    ```
-2. Verify database connectivity and current migration status in strict mode against the target DB (via Cloud SQL Auth Proxy or Cloud Run Job):
+2. Verify database connectivity and current migration status in strict mode against the target DB (via Cloud SQL Auth Proxy or a single-run Cloud Run Job):
    ```bash
    pnpm db:check:strict
    pnpm db:status
    ```
-3. Apply pending SQL migrations (`database/migrations/0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, `0003_phase6_rate_limit_buckets.sql`, etc.):
+3. Apply the controlled additive SQL migrations (`0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, `0003_phase6_rate_limit_buckets.sql`) and confirm all migrations are recorded:
    ```bash
    pnpm db:migrate
    pnpm db:status
+   pnpm db:check:strict
    ```
 
 ---

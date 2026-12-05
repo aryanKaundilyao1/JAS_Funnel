@@ -11,14 +11,14 @@ Related: [DEPLOYMENT_PLAN.md](DEPLOYMENT_PLAN.md) | [PRODUCTION_DEPLOYMENT_RUNBO
 
 ---
 
-## 2. Verified Local Tooling vs. Unavailable CLI Tools
+## 2. Verified Local Tooling vs. Blocked / Unavailable CLI Tools
 
-| Tool / Runtime   | Status in Current Environment | Notes                                                                                     |
-| :--------------- | :---------------------------- | :---------------------------------------------------------------------------------------- |
-| `postgresql@17`  | **Available locally**         | Target PostgreSQL major version for local verification and Cloud SQL parity.              |
-| Node.js / `pnpm` | **Available locally**         | Supports `pnpm build`, `pnpm db:check:strict`, `pnpm db:migrate`, `pnpm smoke-test`.      |
-| `docker` CLI     | **NOT installed**             | Container image build (`Dockerfile`) could not be executed or verified in this workspace. |
-| `gcloud` CLI     | **NOT installed**             | Artifact Registry, Cloud Run, Cloud SQL, Secret Manager, and Cloud Armor are unexecuted.  |
+| Tool / Runtime   | Status in Current Environment                | Notes                                                                                                                                                            |
+| :--------------- | :------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `postgresql@17`  | **Available locally**                        | Target PostgreSQL major version for local verification and Cloud SQL parity (`jas_funnel_dev`).                                                                  |
+| Node.js / `pnpm` | **Available locally**                        | Supports `pnpm build`, `pnpm db:check:strict`, `pnpm db:migrate`, `pnpm smoke-test`.                                                                             |
+| `docker` CLI     | **Installed (`29.8.0`), daemon not running** | Container build & local container smoke test are **`BLOCKED`** until Docker Desktop is started.                                                                  |
+| `gcloud` CLI     | **NOT installed**                            | **`BLOCKED`** on `gcloud` CLI install plus GCP auth, billing/credit, IAM, Artifact Registry, Cloud Run, Cloud SQL, Secret Manager, and Cloud Armor verification. |
 
 ---
 
@@ -67,24 +67,37 @@ Container build and runtime configuration are defined in [Dockerfile](../../Dock
 
 ---
 
-## 6. Secret Manager & Environment Variable Inventory
+## 6. Complete Secret & Environment Variable Inventory
 
-Variables prefixed with `NEXT_PUBLIC_` are bundled into client JavaScript. All other variables are strictly server-only and must never be exposed to client code or logs.
+Variables prefixed with `NEXT_PUBLIC_` are bundled into client JavaScript. All other variables are strictly server-only and must never be exposed to client code or logs. Every variable from [`.env.example`](../../.env.example), [`src/lib/env.ts`](../../src/lib/env.ts), [`Dockerfile`](../../Dockerfile), and server runtime modules is classified below (zero real secrets).
 
-| Variable                                                | Storage / Injection    | Scope               | Purpose & Notes                                                                       |
-| :------------------------------------------------------ | :--------------------- | :------------------ | :------------------------------------------------------------------------------------ |
-| `NODE_ENV`                                              | Cloud Run env var      | Server              | Must be `production` in Staging and Production.                                       |
-| `PORT`                                                  | Dockerfile / Cloud Run | Server              | `8080`.                                                                               |
-| `DATABASE_URL`                                          | **GCP Secret Manager** | Server-only         | PostgreSQL connection string (`?sslmode=require` or Unix socket host parameter).      |
-| `DATABASE_POOL_MAX`                                     | Cloud Run env var      | Server-only         | Max `pg` pool size per instance (e.g. `5`–`10`); keep total pool below DB limit.      |
-| `NEXT_PUBLIC_APP_URL`                                   | Build / Cloud Run env  | Public              | `https://tools.jasconnect.co.in` in Production.                                       |
-| `NEXT_PUBLIC_JAS_WEBSITE_URL`                           | Build / Cloud Run env  | Public              | `https://www.jasconnect.co.in`.                                                       |
-| `NEXT_PUBLIC_JAS_COMMUNITY_URL`                         | Build / Cloud Run env  | Public              | `https://www.jasconnect.co.in/community`.                                             |
-| `NEXT_PUBLIC_ALLOW_INDEXING`                            | Build / Cloud Run env  | Public              | `false` in Staging & pre-cutover; `true` only after explicit owner release approval.  |
-| `PRIVACY_NOTICE_VERSION`                                | Cloud Run env var      | Server-only         | Approved privacy notice version (e.g. `1.0`) recorded with requirement consents.      |
-| `TURNSTILE_SITE_KEY` / `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloud Run env          | Public (if enabled) | Cloudflare Turnstile site key (optional; graceful skip if unset).                     |
-| `TURNSTILE_SECRET_KEY`                                  | **GCP Secret Manager** | Server-only         | Cloudflare Turnstile secret key (required only if Turnstile is enabled).              |
-| `TRUSTED_PROXY_HOPS`                                    | Cloud Run env var      | Server-only         | Must match exact LB + Cloud Run hop count for `extractClientIp()` in `rate-limit.ts`. |
+### Classification Legend
+
+- `SECRET`: Sensitive credential; **must** be stored in GCP Secret Manager and injected at runtime (never in `NEXT_PUBLIC_*`, `Dockerfile` `ENV`, `--build-arg`, or Git).
+- `PUBLIC_CONFIG`: Non-sensitive configuration safe for browser bundles (`NEXT_PUBLIC_*`) or public client initialization.
+- `SERVER_ONLY_CONFIG`: Non-secret server runtime configuration; not exposed to browser bundles.
+- `OPTIONAL`: Not required for baseline calculator or core persistence; gracefully skipped or defaulted when unset.
+- `DEV_ONLY`: Value/behavior specific to local development (never used in Staging/Production).
+
+| Variable                         | Classification                   | Storage / Secret Manager Mapping                                                                  | Default / Local (`DEV_ONLY`)                                                         | Production / Staging Behavior                                                                         |
+| :------------------------------- | :------------------------------- | :------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                   | `SECRET`                         | **GCP Secret Manager** (`projects/<GCP_PROJECT_ID>/secrets/DATABASE_URL/versions/latest`)         | Optional in `DEV_ONLY` calculator-only mode; local PostgreSQL 17 URI in `.env.local` | **Required** server-only PostgreSQL URI (`?sslmode=require` or Cloud SQL Unix socket).                |
+| `JAS_API_SECRET`                 | `SECRET`, `OPTIONAL`             | **GCP Secret Manager** (`projects/<GCP_PROJECT_ID>/secrets/JAS_API_SECRET/versions/latest`)       | Unset (`DEV_ONLY` / deferred)                                                        | Unset until JAS Connect sync is owner-approved; server-only.                                          |
+| `TURNSTILE_SECRET_KEY`           | `SECRET`, `OPTIONAL`             | **GCP Secret Manager** (`projects/<GCP_PROJECT_ID>/secrets/TURNSTILE_SECRET_KEY/versions/latest`) | Unset (graceful skip)                                                                | Required only if Cloudflare Turnstile is enabled; server-only.                                        |
+| `NODE_ENV`                       | `SERVER_ONLY_CONFIG`             | Cloud Run env var / `Dockerfile` `ENV`                                                            | `development` (`test` in Vitest)                                                     | Must be `production`.                                                                                 |
+| `PORT`                           | `SERVER_ONLY_CONFIG`             | `Dockerfile` `ENV` (`8080`) / Cloud Run                                                           | `3000` (`next dev`), `8080` (container)                                              | `8080`.                                                                                               |
+| `HOSTNAME`                       | `SERVER_ONLY_CONFIG`             | `Dockerfile` `ENV` (`0.0.0.0`)                                                                    | `localhost` / `0.0.0.0`                                                              | `0.0.0.0`.                                                                                            |
+| `NEXT_TELEMETRY_DISABLED`        | `SERVER_ONLY_CONFIG`             | `Dockerfile` `ENV` (`1`)                                                                          | Optional                                                                             | `1` in container builds/runtime.                                                                      |
+| `PRIVACY_NOTICE_VERSION`         | `SERVER_ONLY_CONFIG`             | Cloud Run env var                                                                                 | `1.0`                                                                                | Approved privacy notice version (e.g., `1.0`) recorded with consents.                                 |
+| `DATABASE_POOL_MAX`              | `SERVER_ONLY_CONFIG`, `OPTIONAL` | Cloud Run env var                                                                                 | Unset (driver default)                                                               | Cap per-instance `pg` pool (e.g., `5`–`10`) so `max-instances * DATABASE_POOL_MAX < max_connections`. |
+| `TRUSTED_PROXY_HOPS`             | `SERVER_ONLY_CONFIG`             | Cloud Run env var                                                                                 | `0` or unset (`DEV_ONLY` fallback)                                                   | Must match exact External HTTPS LB + Cloud Run hop count for `extractClientIp()`.                     |
+| `JAS_API_BASE_URL`               | `SERVER_ONLY_CONFIG`, `OPTIONAL` | Cloud Run env var                                                                                 | Unset (deferred)                                                                     | Validated URL when JAS Connect sync is enabled; unset otherwise.                                      |
+| `NEXT_PUBLIC_APP_URL`            | `PUBLIC_CONFIG`                  | Build / Cloud Run env var                                                                         | `http://localhost:3000`                                                              | `https://tools.jasconnect.co.in` in Production; `https://<STAGING_DOMAIN>` in Staging.                |
+| `NEXT_PUBLIC_JAS_WEBSITE_URL`    | `PUBLIC_CONFIG`                  | Build / Cloud Run env var                                                                         | `https://www.jasconnect.co.in`                                                       | `https://www.jasconnect.co.in`.                                                                       |
+| `NEXT_PUBLIC_JAS_COMMUNITY_URL`  | `PUBLIC_CONFIG`                  | Build / Cloud Run env var                                                                         | `https://www.jasconnect.co.in/community`                                             | `https://www.jasconnect.co.in/community`.                                                             |
+| `NEXT_PUBLIC_ALLOW_INDEXING`     | `PUBLIC_CONFIG`, `OPTIONAL`      | Build / Cloud Run env var                                                                         | `false` or unset (`DEV_ONLY`)                                                        | **`false` mandatory** in Staging & pre-cutover; `true` only after explicit owner release approval.    |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `PUBLIC_CONFIG`, `OPTIONAL`      | Build / Cloud Run env var                                                                         | Unset (graceful skip)                                                                | Public Turnstile site key if Turnstile is enabled.                                                    |
+| `TURNSTILE_SITE_KEY`             | `PUBLIC_CONFIG`, `OPTIONAL`      | Cloud Run env var (mirrors site key in `serverEnvSchema`)                                         | Unset (graceful skip)                                                                | Optional server-side site key reference if Turnstile is enabled.                                      |
 
 ---
 
@@ -143,10 +156,60 @@ Variables prefixed with `NEXT_PUBLIC_` are bundled into client JavaScript. All o
 
 ---
 
-## 11. Launch Blockers (`UNVERIFIED` / `PENDING OWNER APPROVAL`)
+## 11. Cost & Capacity Estimate (`ESTIMATE — UNVERIFIED PENDING REGION & BILLING/CREDIT VERIFICATION`)
 
-1. **Docker & GCP CLI Verification:** `docker` and `gcloud` are unavailable in the current workspace; container build, Artifact Registry push, and Cloud Run deployment remain unexecuted.
-2. **Owner Infrastructure Decisions:** Confirm GCP Project ID, Region, Artifact Registry repository, PostgreSQL hosting option (A, B, or C), Cloud SQL instance connection name, and Cloud Armor policy.
+> **Important:** All figures below are **illustrative public GCP list-pricing estimates (USD)** for capacity planning only. Actual charges depend on the owner-approved `<GCP_REGION>`, exact Cloud SQL machine tier, traffic volume, log ingestion, and active GCP billing/credit terms (`UNVERIFIED` until confirmed in the GCP Billing Console).
+
+### Profile Comparison: Low-Traffic MVP vs. Scaling Configuration
+
+| Component                                                                    | Low-Traffic MVP Profile                                                                                   | Scaling Profile                                                                                     | Cost Type                                                                                                                                                                         | Credit-Eligible / Potentially Payable                                                         |
+| :--------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| **Cloud Run** (`jas-funnel`)                                                 | `min-instances=0`, `max-instances=3`, `1 vCPU / 512 MiB`, concurrency `80` (~10k–50k req/mo)              | `min-instances=1` (eliminates cold starts), `max-instances=10`, `1 vCPU / 1 GiB`                    | **Usage-Based** (vCPU-sec, GiB-sec, requests; free tier applies to first 180k vCPU-sec / 360k GiB-sec / 2M req per month; `min-instances=1` adds fixed idle baseline ~$15–$25/mo) | **Credit-Eligible**; **Potentially Payable** once free tier / credits are exhausted           |
+| **Database — Option A: Dedicated Cloud SQL (PostgreSQL 17)**                 | `db-f1-micro` or `db-custom-1-3840` (shared/1 vCPU), `10 GB` SSD + automated backups                      | `db-custom-2-7680` (2 vCPU / 7.5 GiB), `20–50 GB` SSD, HA (regional) optional (~2x compute/storage) | **Fixed Monthly** (instance uptime + provisioned SSD + backup storage: ~$10–$15/mo micro, ~$50–$70/mo 1 vCPU, ~$110–$140/mo 2 vCPU; HA ~2x)                                       | **Credit-Eligible**; **Potentially Payable** (always-on fixed charge even at zero traffic)    |
+| **Database — Option B: Dedicated Logical DB on Existing Approved Cloud SQL** | Logical DB + isolated role on existing instance (must enforce `AGENTS.md` schema/credential isolation)    | Same, subject to shared instance CPU/IO and `max_connections` budget                                | **Fixed Monthly** (incremental storage ~$0.17/GB-mo; zero new instance charge if capacity exists)                                                                                 | **Credit-Eligible** on existing billing account                                               |
+| **Artifact Registry**                                                        | `< 2 GB` container images (immutable SHA tags + cleanup policy)                                           | `< 10 GB` retained release images                                                                   | **Usage-Based** ($0.10/GB-mo after 0.5 GB free tier)                                                                                                                              | **Credit-Eligible** (negligible, ~$0–$1/mo)                                                   |
+| **Secret Manager**                                                           | `3` secret versions (`DATABASE_URL`, optional `TURNSTILE_SECRET_KEY`, deferred `JAS_API_SECRET`)          | `3–5` secret versions + periodic rotation                                                           | **Fixed Monthly + Usage-Based** ($0.06/active secret version/mo after 6 free versions; $0.03/10k access ops)                                                                      | **Credit-Eligible** (~$0–$1/mo)                                                               |
+| **Cloud Logging & Monitoring**                                               | Structured JSON logs (`logApiEvent`/`logApiError`, zero PII), 1 uptime check                              | Higher request log volume + alert policies                                                          | **Usage-Based** ($0.50/GiB after 50 GiB/mo free tier)                                                                                                                             | **Credit-Eligible**; **Potentially Payable** if verbose access logs exceed 50 GiB/mo          |
+| **Networking (Egress & Cloud SQL Proxy)**                                    | Built-in Cloud SQL Auth Proxy Unix socket (no Serverless VPC Connector needed), low egress (`< 10 GB/mo`) | Serverless VPC Access (if private IP chosen: ~$7–$15/mo/instance) + higher egress                   | **Usage-Based** (egress ~$0.085–$0.12/GB after free tier; VPC connector fixed if used)                                                                                            | **Credit-Eligible**; **Potentially Payable** for cross-region/internet egress                 |
+| **Optional: External HTTPS Load Balancer + Cloud Armor**                     | Cloud Run managed domain mapping ($0 LB fee, no Cloud Armor) OR External HTTPS LB + Cloud Armor Standard  | **Required for Production:** External HTTPS LB + Serverless NEG + Cloud Armor edge rate-limiting    | **Fixed Monthly + Usage-Based** (LB forwarding rule ~$18/mo + $0.008–$0.012/GB; Cloud Armor Standard ~$5/policy/mo + $1/rule/mo + $0.75/1M req)                                   | **Credit-Eligible**; **Potentially Payable** (~$25–$35/mo fixed baseline even at low traffic) |
+
+### Cost Summary (Estimated Monthly Ranges — `UNVERIFIED`)
+
+| Cost Category           | Low-Traffic MVP (Option A Micro + LB/Cloud Armor)                                                | Low-Traffic MVP (Option B Shared + LB/Cloud Armor) | Scaling Configuration (Option A 1–2 vCPU + `min-instances=1` + LB/Cloud Armor) |
+| :---------------------- | :----------------------------------------------------------------------------------------------- | :------------------------------------------------- | :----------------------------------------------------------------------------- |
+| **Fixed Monthly**       | ~$33–$40/mo (Micro Cloud SQL + LB + Cloud Armor)                                                 | ~$23–$25/mo (LB + Cloud Armor; DB incremental)     | ~$85–$190/mo (Cloud SQL + Cloud Run `min=1` + LB + Cloud Armor)                |
+| **Usage-Based**         | ~$0–$5/mo (within Cloud Run / Logging free tiers)                                                | ~$0–$5/mo                                          | ~$10–$40/mo (compute, egress, Cloud Armor requests)                            |
+| **Credit-Eligible**     | All GCP-billed Cloud Run, Cloud SQL, LB, Cloud Armor, Secret Manager, Artifact Registry, Logging | Same on existing GCP billing account               | Same                                                                           |
+| **Potentially Payable** | Domain registrar/DNS fees (external), any spend exceeding GCP credits or outside credit scope    | Same                                               | Same                                                                           |
+
+---
+
+## 12. 17-Step Controlled Deployment Sequence
+
+1. **Pre-Deploy Quality & Gate Check:** Confirm `RELEASE_READINESS_MATRIX.md` gates are satisfied and run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+2. **Local Container Build & Smoke Test (`BLOCKED` until Docker Desktop starts):** Start Docker Desktop, build the image (`docker build -t jas-funnel:local .`), and run a local container smoke test against port `8080`.
+3. **GCP CLI, Auth, Billing & IAM Verification (`BLOCKED` until `gcloud` is installed):** Install `gcloud`, authenticate (`gcloud auth login`), and verify `<GCP_PROJECT_ID>`, billing/credit status, enabled APIs, and deployer IAM roles.
+4. **Artifact Registry Setup:** Confirm or create `<ARTIFACT_REPO>` in `<GCP_REGION>` and enforce immutable commit-SHA tagging (`$(git rev-parse --short HEAD)`).
+5. **Isolated PostgreSQL Provisioning:** Provision or verify the isolated Cloud SQL PostgreSQL 17 instance (Option A recommended, or approved Option B) with automated daily backups and PITR enabled.
+6. **Secret Manager Provisioning:** Store `DATABASE_URL` (and optional `TURNSTILE_SECRET_KEY`, deferred `JAS_API_SECRET`) in GCP Secret Manager and grant `roles/secretmanager.secretAccessor` to `<RUNTIME_SERVICE_ACCOUNT>`.
+7. **Pre-Deploy Database Backup:** Trigger an on-demand Cloud SQL backup (`gcloud sql backups create`) before any schema changes.
+8. **Pre-Migration Strict Check:** Run `pnpm db:check:strict` and `pnpm db:status` against the target database via Cloud SQL Auth Proxy or a single-run Cloud Run Job.
+9. **Apply Additive Migrations (`0001`–`0003`):** Run `pnpm db:migrate` to apply `0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, and `0003_phase6_rate_limit_buckets.sql`, then verify with `pnpm db:status`.
+10. **Build & Push Immutable Release Image:** Build and push `<GCP_REGION>-docker.pkg.dev/<GCP_PROJECT_ID>/<ARTIFACT_REPO>/jas-funnel:$(git rev-parse --short HEAD)` without baking secrets into build args.
+11. **Deploy Cloud Run Revision (`--no-traffic`):** Deploy `<CLOUD_RUN_SERVICE>` with `--no-traffic`, `NEXT_PUBLIC_ALLOW_INDEXING=false`, Secret Manager secret bindings, and `--add-cloudsql-instances`.
+12. **Verify Unrouted Revision:** Confirm `GET /api/health` returns `200 OK` (`database: "connected"`, `schemaReady: true`, `submissionsOperational: true`) and `GET /robots.txt` returns `Disallow: /`.
+13. **Configure Load Balancer, Cloud Armor & Proxy Hops:** Verify External HTTPS Load Balancer, Serverless NEG, Google-managed TLS certificate, Cloud Armor rate-limiting rules, and exact `TRUSTED_PROXY_HOPS` in Staging.
+14. **DNS Cutover (`tools.jasconnect.co.in`):** Configure the exact provisioned Load Balancer DNS target at the DNS provider with low TTL and verify TLS/HSTS.
+15. **Shift 100% Traffic:** Route 100% traffic to the verified Cloud Run revision (`gcloud run services update-traffic --to-latest`).
+16. **Post-Deployment Smoke Test & Log Audit:** Run `node scripts/smoke-test.mjs --base-url https://tools.jasconnect.co.in` (and controlled `--with-write` + cleanup) and verify Cloud Logging shows zero PII, calculator inputs, or secrets.
+17. **Owner Indexing Approval & Launch Monitoring:** Only after explicit Product Owner sign-off, set `NEXT_PUBLIC_ALLOW_INDEXING=true`, verify `/robots.txt` and `/sitemap.xml`, and monitor Cloud Monitoring alerts.
+
+---
+
+## 13. Launch Blockers (`UNVERIFIED` / `PENDING OWNER APPROVAL`)
+
+1. **Docker Daemon & `gcloud` CLI Verification:** `docker` CLI `29.8.0` is installed, but the Docker daemon is not running (container build/smoke test `BLOCKED` until Docker Desktop starts). `gcloud` CLI is not installed (`BLOCKED` on CLI install + GCP auth/billing/IAM verification).
+2. **Owner Infrastructure Decisions:** Confirm `<GCP_PROJECT_ID>`, `<GCP_REGION>`, `<ARTIFACT_REPO>`, PostgreSQL hosting option (A, B, or C), Cloud SQL instance connection name, billing/credit status, and Cloud Armor policy.
 3. **Proxy Hop Verification:** Confirm exact `TRUSTED_PROXY_HOPS` value in Staging behind the External HTTPS Load Balancer before Production cutover.
 4. **DNS & Indexing Sign-Off:** Complete `tools.jasconnect.co.in` DNS cutover and keep `NEXT_PUBLIC_ALLOW_INDEXING=false` until explicit Product Owner release approval.
 5. **Release Gates:** Resolve `PENDING_STITCH_UI` and all remaining gates in `RELEASE_READINESS_MATRIX.md`.

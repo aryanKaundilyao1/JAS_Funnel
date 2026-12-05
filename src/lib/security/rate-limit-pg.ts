@@ -64,3 +64,26 @@ export async function checkPostgresRateLimit(
     resetAtMs,
   };
 }
+
+/**
+ * Deletes expired rate-limit buckets (`reset_at < now`) to bound table storage growth.
+ * Returns the number of deleted rows, or `0` when PostgreSQL is unconfigured.
+ */
+export async function pruneExpiredRateLimitBuckets(
+  nowMs: number = Date.now(),
+  dbClient?: DatabaseClient | null
+): Promise<number> {
+  const db = dbClient === undefined ? getDb() : dbClient;
+  if (!db) {
+    return 0;
+  }
+
+  const nowIso = new Date(nowMs).toISOString();
+  const result = await db.execute<{ bucket_key: string }>(sql`
+    DELETE FROM rate_limit_buckets
+    WHERE reset_at < ${nowIso}::timestamptz
+    RETURNING bucket_key
+  `);
+
+  return result.rows.length;
+}

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "@/lib/database/client";
 import { rateLimitBuckets } from "@/lib/database/schema";
 import { checkRateLimitDistributed } from "@/lib/security/rate-limit";
-import { checkPostgresRateLimit } from "@/lib/security/rate-limit-pg";
+import { checkPostgresRateLimit, pruneExpiredRateLimitBuckets } from "@/lib/security/rate-limit-pg";
 
 const execFileAsync = promisify(execFile);
 
@@ -99,5 +99,43 @@ describe.skipIf(!hasDatabaseUrl)("PostgreSQL Integration — Distributed Rate Li
       .where(eq(rateLimitBuckets.bucketKey, bucketKey));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.requestCount).toBe(1);
+  });
+
+  it("pruneExpiredRateLimitBuckets removes expired buckets without deleting active buckets", async () => {
+    const db = getDb();
+    expect(db).not.toBeNull();
+    if (!db) return;
+
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const expiredKey = `test-pg-rl-prune-expired-${suffix}`;
+    const activeKey = `test-pg-rl-prune-active-${suffix}`;
+    createdBucketKeys.push(expiredKey, activeKey);
+
+    const nowMs = Date.now();
+    await checkPostgresRateLimit(
+      expiredKey,
+      { maxRequests: 5, windowMs: 10_000 },
+      nowMs - 30_000,
+      db
+    );
+    await checkPostgresRateLimit(activeKey, { maxRequests: 5, windowMs: 60_000 }, nowMs, db);
+
+    const unconfiguredCount = await pruneExpiredRateLimitBuckets(nowMs, null);
+    expect(unconfiguredCount).toBe(0);
+
+    const deletedCount = await pruneExpiredRateLimitBuckets(nowMs, db);
+    expect(deletedCount).toBeGreaterThanOrEqual(1);
+
+    const expiredRows = await db
+      .select()
+      .from(rateLimitBuckets)
+      .where(eq(rateLimitBuckets.bucketKey, expiredKey));
+    expect(expiredRows).toHaveLength(0);
+
+    const activeRows = await db
+      .select()
+      .from(rateLimitBuckets)
+      .where(eq(rateLimitBuckets.bucketKey, activeKey));
+    expect(activeRows).toHaveLength(1);
   });
 });

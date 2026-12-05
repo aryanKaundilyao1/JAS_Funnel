@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
-const BASE_ORIGIN = "http://localhost:3100";
+const BASE_ORIGIN = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3100";
 const SCREENSHOT_DIR = path.resolve(process.cwd(), ".playwright-qa/screenshots");
 
 const PUBLIC_ROUTES = [
