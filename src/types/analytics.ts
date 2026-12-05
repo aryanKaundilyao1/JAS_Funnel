@@ -72,7 +72,7 @@ export interface AnalyticsEventMetadata {
   hasDiagnostics?: boolean;
   changedField?: string;
   exportType?: "copy" | "print";
-  entryPoint?: "calculator" | "direct";
+  entryPoint?: "calculator" | "direct" | "quick_enquiry";
   category?: string;
   diagnosticAttached?: boolean;
   sourceRoute?: string;

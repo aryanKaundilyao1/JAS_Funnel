@@ -179,3 +179,55 @@ export function clearDiagnosticHandoff(): void {
     }
   }
 }
+
+export interface QuickEnquiryHandoffContext {
+  fullName?: string;
+  email?: string;
+  companyName?: string;
+  requirementCategory?: string;
+  requirementDescription?: string;
+  createdAt: string;
+}
+
+const QUICK_ENQUIRY_HANDOFF_KEY = "jas_funnel_quick_enquiry_handoff_v1";
+let inMemoryQuickEnquiryHandoff: QuickEnquiryHandoffContext | null = null;
+
+export function saveQuickEnquiryHandoff(handoff: QuickEnquiryHandoffContext): void {
+  inMemoryQuickEnquiryHandoff = handoff;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(QUICK_ENQUIRY_HANDOFF_KEY, JSON.stringify(handoff));
+    } catch {
+      // Fallback to memory.
+    }
+  }
+}
+
+export function readQuickEnquiryHandoff(): QuickEnquiryHandoffContext | null {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(QUICK_ENQUIRY_HANDOFF_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<QuickEnquiryHandoffContext>;
+        if (parsed && typeof parsed === "object") {
+          inMemoryQuickEnquiryHandoff = parsed as QuickEnquiryHandoffContext;
+          return inMemoryQuickEnquiryHandoff;
+        }
+      }
+    } catch {
+      // Fallback to memory.
+    }
+  }
+  return inMemoryQuickEnquiryHandoff;
+}
+
+export function clearQuickEnquiryHandoff(): void {
+  inMemoryQuickEnquiryHandoff = null;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.removeItem(QUICK_ENQUIRY_HANDOFF_KEY);
+    } catch {
+      // Ignore.
+    }
+  }
+}

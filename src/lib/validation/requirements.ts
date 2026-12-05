@@ -67,11 +67,8 @@ export const requirementSubmissionSchema = z
     companySize: z.string().trim().max(64).optional(),
 
     requirementCategory: z.enum(REQUIREMENT_CATEGORIES),
-    requirementDescription: z
-      .string()
-      .trim()
-      .min(10, "Please describe your requirement (at least 10 characters)")
-      .max(4000),
+    requirementDescription: z.string().trim().max(4000).optional().default(""),
+    submissionEntryPoint: z.enum(["detailed_form", "quick_enquiry"]).optional(),
     productsServices: z.string().trim().max(1000).optional(),
     targetCustomers: z.string().trim().max(1000).optional(),
     targetMarkets: z.string().trim().max(1000).optional(),
@@ -94,6 +91,16 @@ export const requirementSubmissionSchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
+    if (
+      (data.submissionEntryPoint ?? "detailed_form") !== "quick_enquiry" &&
+      data.requirementDescription.length < 10
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["requirementDescription"],
+        message: "Please describe your requirement (at least 10 characters)",
+      });
+    }
     if (data.diagnosticSummary && !data.consents.diagnosticAttachment) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

@@ -11,7 +11,9 @@ import { useRequirementForm } from "@/hooks/use-requirement-form";
 import { TOOL_ID, type SafeDiagnosticSummary } from "@/lib/calculator";
 import {
   clearDiagnosticHandoff,
+  clearQuickEnquiryHandoff,
   readDiagnosticHandoff,
+  readQuickEnquiryHandoff,
   saveConfirmationContext,
   type DiagnosticHandoffContext,
 } from "@/lib/client/a11y";
@@ -169,13 +171,40 @@ export function RequirementStepperForm() {
       }
     }
 
+    const quickEnquiry = readQuickEnquiryHandoff();
+    if (quickEnquiry) {
+      clearQuickEnquiryHandoff();
+      if (quickEnquiry.fullName) {
+        setFieldValue("fullName", quickEnquiry.fullName);
+      }
+      if (quickEnquiry.email) {
+        setFieldValue("email", quickEnquiry.email);
+      }
+      if (quickEnquiry.companyName) {
+        setFieldValue("companyName", quickEnquiry.companyName);
+      }
+      if (quickEnquiry.requirementDescription) {
+        setFieldValue("requirementDescription", quickEnquiry.requirementDescription);
+      }
+      if (
+        quickEnquiry.requirementCategory &&
+        VALID_CATEGORY_SET.has(quickEnquiry.requirementCategory)
+      ) {
+        hasPreselectedCategoryRef.current = true;
+        setFieldValue(
+          "requirementCategory",
+          quickEnquiry.requirementCategory as RequirementCategory
+        );
+      }
+    }
+
     if (!hasTrackedStartRef.current) {
       hasTrackedStartRef.current = true;
       void trackToolEvent({
         toolId: TOOL_ID,
         eventName: "requirement_form_started",
         metadata: {
-          entryPoint: loaded ? "calculator" : "direct",
+          entryPoint: quickEnquiry ? "quick_enquiry" : loaded ? "calculator" : "direct",
           sourceRoute: "/requirements",
         },
       });

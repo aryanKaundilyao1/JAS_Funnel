@@ -36,6 +36,7 @@ import { DiagnosticsActionPlanPanel } from "./DiagnosticsActionPlanPanel";
 import { EconomicsCapacityPanel } from "./EconomicsCapacityPanel";
 import { KpiSummaryCards } from "./KpiSummaryCards";
 import { PrintableReportView } from "./PrintableReportView";
+import { QuickEnquirySidebar } from "./QuickEnquirySidebar";
 import { ResearchContributionCard } from "./ResearchContributionCard";
 import { ScenarioSimulatorPanel } from "./ScenarioSimulatorPanel";
 import { SettingsDrawer } from "./SettingsDrawer";
@@ -560,6 +561,9 @@ export function CalculatorWorkspace() {
                     </div>
                   ) : null}
                 </div>
+
+                {/* Quick Business Enquiry */}
+                <QuickEnquirySidebar getDiagnosticHandoff={getDiagnosticHandoff} />
 
                 {/* Persistent Commercial CTA Panel */}
                 <div className="p-7 rounded-[12px] bg-[#1F3B8F] text-white flex flex-col md:flex-row md:items-center justify-between gap-6 no-print">

@@ -57,7 +57,7 @@ export const analyticsMetadataSchema = z
     hasDiagnostics: z.boolean().optional(),
     changedField: z.string().trim().max(64).optional(),
     exportType: z.enum(["copy", "print"]).optional(),
-    entryPoint: z.enum(["calculator", "direct"]).optional(),
+    entryPoint: z.enum(["calculator", "direct", "quick_enquiry"]).optional(),
     category: z.string().trim().max(64).optional(),
     diagnosticAttached: z.boolean().optional(),
     sourceRoute: z.string().trim().max(120).optional(),

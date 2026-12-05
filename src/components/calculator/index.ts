@@ -7,6 +7,7 @@ export {
 export { EconomicsCapacityPanel, type EconomicsCapacityPanelProps } from "./EconomicsCapacityPanel";
 export { KpiSummaryCards, type KpiSummaryCardsProps } from "./KpiSummaryCards";
 export { PrintableReportView, type PrintableReportViewProps } from "./PrintableReportView";
+export { QuickEnquirySidebar, type QuickEnquirySidebarProps } from "./QuickEnquirySidebar";
 export {
   ResearchContributionCard,
   type ResearchContributionCardProps,
