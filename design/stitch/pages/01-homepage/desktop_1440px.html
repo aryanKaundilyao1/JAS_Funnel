@@ -1,0 +1,812 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JAS Tools — Free Business Utilities by JAS Connect</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surf-the-web': '#1F3B8F',
+        'ethereal-green': '#D8ECD6',
+        'ethereal-green-tint': '#F2F8F1',
+        'ethereal-green-ink': '#1E3A1D',
+        'success': '#2E6B34',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B00',
+        'warning-container': '#FEF3C7',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'light-primary': '#1F3B8F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#002374',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2C4A2B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8ECD6',
+        'light-on-secondary-container': '#1A361C',
+        'light-background': '#FAF9FC',
+        'light-on-background': '#1A1B21',
+        'light-surface': '#FAF9FC',
+        'light-on-surface': '#1A1B21',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F8',
+        'light-surface-container': '#EEEDF4',
+        'light-surface-container-high': '#E5E4EC',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#6E707D',
+        'light-outline-variant': '#D5D6E0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'section-sm': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['68px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background text-light-on-background font-body antialiased selection:bg-ethereal-green selection:text-ethereal-green-ink" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Navigation -->
+  <header class="sticky top-0 z-40 w-full bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-[1280px] mx-auto px-gutter-xl min-h-[76px] flex items-center justify-between gap-gutter-lg">
+      <!-- Brand Identity -->
+      <a href="/" class="inline-flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" aria-label="JAS Tools Home">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary font-display text-title-md tracking-tight" data-design-text-token="title-md">JAS</span>
+        <span class="font-display text-title-lg text-light-on-surface" data-design-text-token="title-lg">JAS</span>
+        <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm" data-design-text-token="label-sm">Tools</span>
+      </a>
+
+      <!-- Desktop Center Nav -->
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+        <a href="/" aria-current="page" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-primary border-b-2 border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Tools</a>
+        <a href="/funnel" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Sales Funnel Calculator</a>
+        <a href="/requirements" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Submit a Requirement</a>
+        <a href="/network" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Network</a>
+        <a href="/about" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">About</a>
+      </nav>
+
+      <!-- Right Action & Mobile Trigger -->
+      <div class="flex items-center gap-gutter-md">
+        <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="label-lg">Visit JAS Connect</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+        </a>
+        <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-xl py-gutter-lg">
+      <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-xs">
+        <a href="/" aria-current="page" class="flex items-center min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low font-label text-label-lg text-light-primary" data-design-text-token="label-lg">Tools</a>
+        <a href="/funnel" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Sales Funnel Calculator</a>
+        <a href="/requirements" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Submit a Requirement</a>
+        <a href="/network" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Network</a>
+        <a href="/about" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">About</a>
+        <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" class="mt-gutter-sm flex items-center justify-between min-h-[44px] px-gutter-md rounded border border-light-outline-variant font-label text-label-lg text-light-primary" data-design-text-token="label-lg">
+          <span>Visit JAS Connect</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="py-section border-b border-light-outline-variant bg-light-background">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+          <!-- Left Column (~48% / 6 cols) -->
+          <div class="lg:col-span-6 flex flex-col items-start gap-gutter-lg">
+            <span class="font-label text-label-sm uppercase text-light-outline" data-design-text-token="label-sm">FREE BUSINESS UTILITIES BY JAS CONNECT</span>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-light-primary"><span class="block">Better decisions.</span><span class="block">Better business.</span></h1>
+
+            <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Free, practical business tools to understand your performance, plan your growth and discover your next opportunity.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="#toolkit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="group inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Explore free tools</span>
+                <span class="material-symbols-outlined text-[18px] transition-transform duration-state-change group-hover:translate-y-0.5" aria-hidden="true">arrow_downward</span>
+              </a>
+
+              <a href="/requirements" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Submit a requirement</span>
+              </a>
+            </div>
+
+            <!-- Compact Trust Row -->
+            <ul class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm pt-gutter-sm text-light-on-surface-variant">
+              <li class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">Free to use.</span>
+              </li>
+              <li class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">No sign-up required.</span>
+              </li>
+              <li class="inline-flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">lock</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">Private calculations by default.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right Column (~52% / 6 cols): Hero Product Preview -->
+          <div class="lg:col-span-6">
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-[0_12px_32px_rgba(26,27,33,0.06)] overflow-hidden">
+              <!-- Window Chrome -->
+              <div class="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+                <div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">JAS Funnel</span>
+                    <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Illustrative example</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Sales Funnel &amp; Revenue Gap Calculator</p>
+                </div>
+
+                <!-- Visualization Switcher -->
+                <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant" role="tablist" aria-label="Preview chart views">
+                  <button type="button" role="tab" aria-selected="true" data-preview-tab="funnel" title="Funnel chart" aria-label="Funnel chart" class="preview-tab-btn inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-primary text-light-on-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt</span>
+                  </button>
+                  <button type="button" role="tab" aria-selected="false" data-preview-tab="bar" title="Bar chart" aria-label="Bar chart" class="preview-tab-btn inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+                  </button>
+                  <button type="button" role="tab" aria-selected="false" data-preview-tab="circular" title="Circular chart" aria-label="Circular chart" class="preview-tab-btn inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">donut_large</span>
+                  </button>
+                  <button type="button" role="tab" aria-selected="false" data-preview-tab="pictorial" title="Pictorial chart" aria-label="Pictorial chart" class="preview-tab-btn inline-flex items-center justify-center w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preview Body -->
+              <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+                <!-- 3 Headline Metrics -->
+                <div class="grid grid-cols-3 gap-gutter-md">
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-surface-container-high">
+                    <p class="font-body text-body-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="body-sm">Revenue target</p>
+                    <p class="font-display text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">$100,000</p>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-surface-container-high">
+                    <p class="font-body text-body-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="body-sm">Revenue gap</p>
+                    <p class="font-display text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">$60,000</p>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-surface-container-high">
+                    <p class="font-body text-body-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="body-sm">Additional booked meetings</p>
+                    <p class="font-display text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">150</p>
+                  </div>
+                </div>
+
+                <!-- Funnel + Circular Progress Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center">
+                  <!-- Miniature Sales Funnel -->
+                  <div class="sm:col-span-7 flex flex-col gap-gutter-sm">
+                    <div class="flex items-center justify-between mb-gutter-xs">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Incremental pipeline required</span>
+                      <span class="font-mono text-mono-md text-light-outline" data-design-text-token="mono-md">Example data</span>
+                    </div>
+
+                    <div class="flex flex-col gap-gutter-xs">
+                      <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="font-body text-body-sm text-light-on-surface-variant w-36 shrink-0" data-design-text-token="body-sm">Prospects</span>
+                        <div class="flex-1 h-3 rounded-sm bg-light-surface-container overflow-hidden">
+                          <div class="h-full w-full bg-light-primary rounded-sm"></div>
+                        </div>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums w-14 text-right" data-design-text-token="mono-md">1,500</span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="font-body text-body-sm text-light-on-surface-variant w-36 shrink-0" data-design-text-token="body-sm">Booked meetings</span>
+                        <div class="flex-1 h-3 rounded-sm bg-light-surface-container overflow-hidden">
+                          <div class="h-full w-[68%] bg-light-primary opacity-85 rounded-sm"></div>
+                        </div>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums w-14 text-right" data-design-text-token="mono-md">150</span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="font-body text-body-sm text-light-on-surface-variant w-36 shrink-0" data-design-text-token="body-sm">Attended meetings</span>
+                        <div class="flex-1 h-3 rounded-sm bg-light-surface-container overflow-hidden">
+                          <div class="h-full w-[54%] bg-light-primary opacity-70 rounded-sm"></div>
+                        </div>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums w-14 text-right" data-design-text-token="mono-md">120</span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="font-body text-body-sm text-light-on-surface-variant w-36 shrink-0" data-design-text-token="body-sm">Qualified opportunities</span>
+                        <div class="flex-1 h-3 rounded-sm bg-light-surface-container overflow-hidden">
+                          <div class="h-full w-[34%] bg-light-secondary rounded-sm"></div>
+                        </div>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums w-14 text-right" data-design-text-token="mono-md">30</span>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-gutter-sm">
+                        <span class="font-body text-body-sm text-light-on-surface-variant w-36 shrink-0" data-design-text-token="body-sm">Closed deals</span>
+                        <div class="flex-1 h-3 rounded-sm bg-light-surface-container overflow-hidden">
+                          <div class="h-full w-[18%] bg-ethereal-green-ink rounded-sm"></div>
+                        </div>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums w-14 text-right" data-design-text-token="mono-md">6</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Compact Circular Revenue Progress Chart -->
+                  <div class="sm:col-span-5 flex flex-col items-center p-gutter-md rounded bg-light-surface-container-low border border-light-surface-container-high">
+                    <div class="relative w-32 h-32 flex items-center justify-center mb-gutter-sm">
+                      <svg viewBox="0 0 120 120" class="w-32 h-32 -rotate-90" role="img" aria-label="Expected target attainment 40 percent">
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="#D8ECD6" stroke-width="14"></circle>
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="#1F3B8F" stroke-width="14" stroke-dasharray="301.59" stroke-dashoffset="180.95" stroke-linecap="butt"></circle>
+                      </svg>
+                      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span class="font-display text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">40%</span>
+                        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Attainment</span>
+                      </div>
+                    </div>
+                    <div class="w-full flex flex-col gap-gutter-xs text-body-sm">
+                      <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant" data-design-text-token="body-sm">
+                          <span class="w-2.5 h-2.5 rounded-sm bg-light-primary" aria-hidden="true"></span>
+                          Expected revenue
+                        </span>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">$40,000</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant" data-design-text-token="body-sm">
+                          <span class="w-2.5 h-2.5 rounded-sm bg-ethereal-green border border-light-outline-variant" aria-hidden="true"></span>
+                          Remaining gap
+                        </span>
+                        <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">$60,000</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Preview Footer -->
+                <div class="pt-gutter-md border-t border-light-surface-container-high flex items-center justify-between gap-gutter-md">
+                  <span class="font-body text-body-sm text-light-outline" data-design-text-token="body-sm">Example data — interactive calculations run in JAS Funnel</span>
+                  <a href="/funnel" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-md">
+                    <span>Open full calculator</span>
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool Directory Section -->
+    <section id="toolkit" class="py-section bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <span class="block font-label text-label-sm uppercase text-light-outline mb-gutter-sm" data-design-text-token="label-sm">THE TOOLKIT</span>
+          <h2 class="font-headline text-headline-lg text-light-on-surface mb-gutter-sm" data-design-text-token="headline-lg">Built for your next move.</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Practical, free-to-use utilities designed around real business challenges.
+          </p>
+        </div>
+
+        <!-- Featured Tool Card: JAS Funnel -->
+        <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="mb-gutter-xl p-gutter-xl rounded-md bg-ethereal-green-tint border border-ethereal-green transition-colors duration-card-hover ease-card-hover hover:border-ethereal-green-ink">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-7 flex flex-col items-start gap-gutter-md">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-ethereal-green text-ethereal-green-ink">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">filter_alt</span>
+                </span>
+                <span class="font-label text-label-md text-ethereal-green-ink" data-design-text-token="label-md">Sales &amp; Growth</span>
+                <span data-component-id="badge-status-free" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Free to use</span>
+                </span>
+              </div>
+
+              <div>
+                <h3 class="font-headline text-headline-md text-ethereal-green-ink mb-gutter-xs" data-design-text-token="headline-md">JAS Funnel</h3>
+                <p class="font-title text-title-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="title-md">Sales Funnel &amp; Revenue Gap Calculator</p>
+                <p class="font-label text-label-lg text-light-secondary" data-design-text-token="label-lg">Know your gap. Plan your growth.</p>
+              </div>
+
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+                Calculate the prospects, meetings, qualified opportunities and deals needed to achieve your revenue goals. Identify gaps, test scenarios and build a practical sales plan.
+              </p>
+
+              <ul class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-sm text-ethereal-green-ink">
+                <li class="inline-flex items-center gap-gutter-xs font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+                  <span>Revenue gap analysis</span>
+                </li>
+                <li class="inline-flex items-center gap-gutter-xs font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+                  <span>Interactive sales visualizations</span>
+                </li>
+                <li class="inline-flex items-center gap-gutter-xs font-label text-label-md" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+                  <span>Scenario planning</span>
+                </li>
+              </ul>
+
+              <a href="/funnel" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="group mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Launch calculator</span>
+                <span class="material-symbols-outlined text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- Miniature Product Visualization -->
+            <div class="lg:col-span-5">
+              <div class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-ethereal-green">
+                <div class="flex items-center justify-between mb-gutter-md">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Pipeline breakdown</span>
+                  <span class="font-mono text-mono-md text-light-outline" data-design-text-token="mono-md">Example</span>
+                </div>
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low">
+                    <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Target attainment</span>
+                    <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">40% ($40k / $100k)</span>
+                  </div>
+                  <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low">
+                    <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Required meetings</span>
+                    <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">150 booked</span>
+                  </div>
+                  <div class="flex items-center justify-between p-gutter-sm rounded bg-light-surface-container-low">
+                    <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Required deals</span>
+                    <span class="font-mono text-mono-md text-ethereal-green-ink tabular-nums" data-design-text-token="mono-md">6 closed</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Upcoming Tool Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col justify-between p-gutter-lg rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calculate</span>
+                </span>
+                <span data-component-id="badge-status-soon" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Coming Soon</span>
+                </span>
+              </div>
+              <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">Lead Generation Cost Planner</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Understand and plan your customer acquisition costs.</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col justify-between p-gutter-lg rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">request_quote</span>
+                </span>
+                <span data-component-id="badge-status-soon" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Coming Soon</span>
+                </span>
+              </div>
+              <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">RFQ Generator</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Create structured purchasing requirements and supplier requests.</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col justify-between p-gutter-lg rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <div>
+              <div class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+                </span>
+                <span data-component-id="badge-status-soon" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Coming Soon</span>
+                </span>
+              </div>
+              <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">Software Development RFP Generator</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Define project requirements and prepare clear vendor briefs.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How JAS Tools Works -->
+    <section class="py-section bg-light-background border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">From a question to a clear next step.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">01</span>
+              <span class="material-symbols-outlined text-[22px] text-light-outline" aria-hidden="true">explore</span>
+            </div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Explore a tool.</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Choose a free utility that solves a relevant business problem.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">02</span>
+              <span class="material-symbols-outlined text-[22px] text-light-outline" aria-hidden="true">insights</span>
+            </div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Get practical insights.</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Understand your requirements using transparent calculations and actionable information.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-headline-md text-light-primary tabular-nums" data-design-text-token="headline-md">03</span>
+              <span class="material-symbols-outlined text-[22px] text-light-outline" aria-hidden="true">arrow_forward</span>
+            </div>
+            <h3 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Take the next step.</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Submit a business requirement or explore relevant connections when you need additional support.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Requirement Generation Section -->
+    <section class="py-section bg-light-primary text-light-on-primary">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col items-start gap-gutter-md">
+            <span class="font-label text-label-sm uppercase text-ethereal-green" data-design-text-token="label-sm">FROM PLANNING TO ACTION</span>
+            <h2 class="font-headline text-headline-md text-light-on-primary" data-design-text-token="headline-md">Your next opportunity starts here.</h2>
+            <p class="font-body text-body-lg text-ethereal-green text-pretty max-w-prose" data-design-text-token="body-lg">
+              Looking for new customers, qualified sales meetings, suppliers, technology partners or professional services? Tell JAS what your business needs.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm">
+              <a href="/requirements" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-ethereal-green text-ethereal-green-ink font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Submit a business requirement</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-lg text-light-on-primary underline underline-offset-4 hover:text-ethereal-green transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="label-lg">
+                <span>How JAS Connect works</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+
+            <p class="font-body text-body-sm text-ethereal-green pt-gutter-xs" data-design-text-token="body-sm">
+              Your information is shared with JAS only when you choose to submit a requirement.
+            </p>
+          </div>
+
+          <!-- Right Editorial Visualization: Commercial Requirement Categories -->
+          <div class="lg:col-span-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="p-gutter-md rounded bg-light-primary-container border border-ethereal-green/30 flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ethereal-green shrink-0" aria-hidden="true">person_add</span>
+                <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Customer acquisition</span>
+              </div>
+              <div class="p-gutter-md rounded bg-light-primary-container border border-ethereal-green/30 flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ethereal-green shrink-0" aria-hidden="true">inventory_2</span>
+                <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Suppliers and procurement</span>
+              </div>
+              <div class="p-gutter-md rounded bg-light-primary-container border border-ethereal-green/30 flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ethereal-green shrink-0" aria-hidden="true">terminal</span>
+                <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Technology services</span>
+              </div>
+              <div class="p-gutter-md rounded bg-light-primary-container border border-ethereal-green/30 flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ethereal-green shrink-0" aria-hidden="true">event_available</span>
+                <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Qualified meetings</span>
+              </div>
+              <div class="p-gutter-md rounded bg-light-primary-container border border-ethereal-green/30 flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ethereal-green shrink-0" aria-hidden="true">handshake</span>
+                <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Partnerships</span>
+              </div>
+              <div class="p-gutter-md rounded bg-light-primary-container border border-ethereal-green/30 flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-ethereal-green shrink-0" aria-hidden="true">business_center</span>
+                <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Business consulting</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community and Contributor Network -->
+    <section class="py-section bg-ethereal-green-tint border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 class="font-headline text-headline-lg text-light-on-surface mb-gutter-sm" data-design-text-token="headline-lg">Business is better, connected.</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            Become part of a growing ecosystem of businesses, founders, professionals and industry contributors.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Card 1: JAS Community -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant transition-colors duration-card-hover ease-card-hover hover:border-light-primary">
+            <div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-ethereal-green text-ethereal-green-ink mb-gutter-md">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+              </span>
+              <h3 class="font-title text-title-lg text-light-on-surface mb-gutter-xs" data-design-text-token="title-lg">JAS Community</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-sm" data-design-text-token="body-md">
+                Connect with founders, businesses and industry professionals. Explore conversations, collaborations, events and resources.
+              </p>
+              <p class="font-body text-body-sm text-light-outline mb-gutter-lg" data-design-text-token="body-sm">
+                Onboarding happens through the existing JAS Community.
+              </p>
+            </div>
+            <footer class="pt-gutter-md border-t border-light-surface-container-high">
+              <a href="https://www.jasconnect.co.in/community" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+                <span data-design-text-token="label-lg">Explore JAS Community</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Card 2: Contributor Network -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant transition-colors duration-card-hover ease-card-hover hover:border-light-primary">
+            <div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-ethereal-green text-ethereal-green-ink mb-gutter-md">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">share</span>
+              </span>
+              <h3 class="font-title text-title-lg text-light-on-surface mb-gutter-xs" data-design-text-token="title-lg">Contributor Network</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg" data-design-text-token="body-md">
+                Register your interest in contributing relevant market insights and authorized commercial opportunities.
+              </p>
+            </div>
+            <footer class="pt-gutter-md border-t border-light-surface-container-high">
+              <a href="/network" class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+                <span data-design-text-token="label-lg">Become a contributor</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Card 3: Business & Service-Provider Network -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant transition-colors duration-card-hover ease-card-hover hover:border-light-primary">
+            <div>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-ethereal-green text-ethereal-green-ink mb-gutter-md">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+              </span>
+              <h3 class="font-title text-title-lg text-light-on-surface mb-gutter-xs" data-design-text-token="title-lg">Business &amp; Service-Provider Network</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg" data-design-text-token="body-md">
+                Tell JAS what your business offers, which industries you serve and the types of opportunities you are interested in.
+              </p>
+            </div>
+            <footer class="pt-gutter-md border-t border-light-surface-container-high">
+              <a href="/network" class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+                <span data-design-text-token="label-lg">Register your business</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust and Privacy Section -->
+    <section class="py-section bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Built to be useful. Designed to respect your data.</h2>
+          <a href="/privacy" class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0" data-design-text-token="label-lg">
+            <span>Learn how we handle information</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl pt-gutter-lg border-t border-light-outline-variant">
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">No mandatory sign-up</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Use the core tools without creating an account.</p>
+          </div>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">Browser-side calculations</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Exact calculator inputs stay in the browser by default.</p>
+          </div>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface mb-gutter-xs" data-design-text-token="title-md">You choose what to share</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Business requirements and research contributions are voluntary and purpose-specific.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section class="py-section bg-light-background">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+        <h2 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Make your next move count.</h2>
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose" data-design-text-token="body-lg">
+          Start with a free tool. Understand your business. Take action when you are ready.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-sm">
+          <a href="/funnel" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Try JAS Funnel</span>
+          </a>
+          <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Explore JAS Connect</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="bg-light-primary-container text-light-on-primary-container py-section-sm">
+    <div class="max-w-[1280px] mx-auto px-gutter-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-ethereal-green/20">
+        <!-- Col 1: Brand -->
+        <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-ethereal-green text-ethereal-green-ink font-display text-title-md" data-design-text-token="title-md">JAS</span>
+            <span class="font-display text-title-lg text-light-on-primary-container" data-design-text-token="title-lg">JAS Tools</span>
+          </div>
+          <p class="font-body text-body-md text-ethereal-green max-w-sm" data-design-text-token="body-md">
+            Free business utilities by JAS Connect, built for better commercial decisions.
+          </p>
+        </div>
+
+        <!-- Col 2: Tools -->
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green" data-design-text-token="label-sm">Tools</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="/funnel" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">JAS Funnel</a></li>
+            <li><a href="/" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">All tools</a></li>
+            <li><a href="/requirements" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">Submit a requirement</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Network -->
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green" data-design-text-token="label-sm">Network</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="https://www.jasconnect.co.in/community" target="_blank" rel="noopener noreferrer" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">JAS Community</a></li>
+            <li><a href="/network" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">Contributor network</a></li>
+            <li><a href="/network" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">Service-provider registration</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Company -->
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green" data-design-text-token="label-sm">Company</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="/about" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">About JAS Tools</a></li>
+            <li><a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">JAS Connect</a></li>
+            <li><a href="/privacy" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">Privacy</a></li>
+            <li><a href="/terms" class="font-body text-body-sm text-light-on-primary-container hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ethereal-green rounded-sm" data-design-text-token="body-sm">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+        <p class="font-body text-body-sm text-ethereal-green" data-design-text-token="body-sm">© 2026 JAS Connect. Made for builders.</p>
+        <p class="font-body text-body-sm text-ethereal-green" data-design-text-token="body-sm">Calculations are planning estimates and do not guarantee business outcomes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-open');
+      var drawer = document.getElementById('mobile-drawer');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', function () {
+          var expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+          menuBtn.setAttribute('aria-expanded', String(!expanded));
+          drawer.classList.toggle('hidden');
+        });
+      }
+
+      var tabBtns = document.querySelectorAll('.preview-tab-btn');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabBtns.forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-light-primary', 'text-light-on-primary');
+            b.classList.add('text-light-on-surface-variant');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('bg-light-primary', 'text-light-on-primary');
+          btn.classList.remove('text-light-on-surface-variant');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

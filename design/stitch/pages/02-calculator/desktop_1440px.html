@@ -1,0 +1,1224 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JAS Funnel — Sales Funnel &amp; Revenue Gap Calculator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surf-the-web': '#1F3B8F',
+        'ethereal-green': '#D8ECD6',
+        'ethereal-green-tint': '#F2F8F1',
+        'ethereal-green-ink': '#1E3A1D',
+        'success': '#2E6B34',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B00',
+        'warning-container': '#FEF3C7',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'light-primary': '#1F3B8F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#002374',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2C4A2B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8ECD6',
+        'light-on-secondary-container': '#1A361C',
+        'light-background': '#FAF9FC',
+        'light-on-background': '#1A1B21',
+        'light-surface': '#FAF9FC',
+        'light-on-surface': '#1A1B21',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F8',
+        'light-surface-container': '#EEEDF4',
+        'light-surface-container-high': '#E5E4EC',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#6E707D',
+        'light-outline-variant': '#D5D6E0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'section-sm': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['68px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    input[type="range"].jas-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 4px;
+      background: #E5E4EC;
+      outline: none;
+    }
+    input[type="range"].jas-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #1F3B8F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(26, 27, 33, 0.25);
+      cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media print {
+      header, footer, aside, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background text-light-on-background font-body antialiased selection:bg-ethereal-green selection:text-ethereal-green-ink" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Navigation (Reused verbatim from Homepage, active route: Sales Funnel Calculator) -->
+  <header class="sticky top-0 z-40 w-full bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-[1340px] mx-auto px-gutter-xl min-h-[76px] flex items-center justify-between gap-gutter-lg">
+      <a href="/" class="inline-flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" aria-label="JAS Tools Home">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary font-display text-title-md tracking-tight" data-design-text-token="title-md">JAS</span>
+        <span class="font-display text-title-lg text-light-on-surface" data-design-text-token="title-lg">JAS</span>
+        <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm" data-design-text-token="label-sm">Tools</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+        <a href="/" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Tools</a>
+        <a href="/funnel" aria-current="page" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-primary border-b-2 border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Sales Funnel Calculator</a>
+        <a href="/requirements" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Submit a Requirement</a>
+        <a href="/network" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Network</a>
+        <a href="/about" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">About</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="label-lg">Visit JAS Connect</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+        </a>
+        <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-xl py-gutter-lg">
+      <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-xs">
+        <a href="/" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Tools</a>
+        <a href="/funnel" aria-current="page" class="flex items-center min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low font-label text-label-lg text-light-primary" data-design-text-token="label-lg">Sales Funnel Calculator</a>
+        <a href="/requirements" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Submit a Requirement</a>
+        <a href="/network" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">Network</a>
+        <a href="/about" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container-low" data-design-text-token="label-lg">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Compact Calculator Page Header -->
+    <section class="bg-light-surface-container-lowest border-b border-light-outline-variant py-gutter-lg">
+      <div class="max-w-[1340px] mx-auto px-gutter-xl">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-light-outline mb-gutter-sm">
+          <a href="/" class="font-body text-body-sm hover:text-light-primary" data-design-text-token="body-sm">JAS Tools</a>
+          <span aria-hidden="true">/</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Sales &amp; Growth</span>
+          <span aria-hidden="true">/</span>
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">JAS Funnel</span>
+        </nav>
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-baseline gap-gutter-md">
+              <h1 class="font-headline text-headline-lg text-light-primary" data-design-text-token="headline-lg">JAS Funnel</h1>
+              <span class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">Sales Funnel &amp; Revenue Gap Calculator</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm" data-design-text-token="label-sm">Know your gap. Plan your growth.</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-2xl" data-design-text-token="body-md">
+              Understand the prospects, meetings, qualified opportunities and deals your business needs to achieve its revenue goals.
+            </p>
+            <ul class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs text-light-on-surface-variant">
+              <li class="inline-flex items-center gap-gutter-xs font-body text-body-sm" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">check_circle</span>
+                <span>Free to use.</span>
+              </li>
+              <li class="inline-flex items-center gap-gutter-xs font-body text-body-sm" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">check_circle</span>
+                <span>No sign-up.</span>
+              </li>
+              <li class="inline-flex items-center gap-gutter-xs font-body text-body-sm" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">lock</span>
+                <span>Browser-side calculations.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right-side Header Controls -->
+          <div class="flex flex-wrap items-center gap-gutter-sm no-print">
+            <button id="btn-reset-calc" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+              <span data-design-text-token="label-md">Reset calculator</span>
+            </button>
+            <button id="btn-load-example" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-ethereal-green-tint border border-ethereal-green font-label text-label-md text-ethereal-green-ink hover:bg-ethereal-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_fix_high</span>
+              <span data-design-text-token="label-md">Load example</span>
+            </button>
+            <button id="btn-open-settings" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+              <span data-design-text-token="label-md">Calculator settings</span>
+            </button>
+            <button id="btn-export-report" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Export report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Responsive Workspace -->
+    <section class="py-gutter-xl border-b border-light-outline-variant">
+      <div class="max-w-[1340px] mx-auto px-gutter-xl">
+        <div class="flex flex-col lg:flex-row items-start gap-gutter-xl">
+
+          <!-- LEFT PANEL (400px): All User Inputs -->
+          <aside aria-label="Calculator inputs" class="w-full lg:w-[400px] shrink-0 flex flex-col gap-gutter-md">
+
+            <!-- 8. Configuration -->
+            <div class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Configuration</h2>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div>
+                  <label for="input-currency" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Currency</label>
+                  <select id="input-currency" class="w-full min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="USD" selected>USD ($)</option>
+                    <option value="INR">INR (₹)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="AED">AED</option>
+                    <option value="CAD">CAD ($)</option>
+                    <option value="AUD">AUD ($)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-period" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Reporting period</label>
+                  <select id="input-period" class="w-full min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="Monthly">Monthly</option>
+                    <option value="Quarterly" selected>Quarterly</option>
+                    <option value="Annual">Annual</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="input-measurement" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">Revenue measurement</label>
+                <select id="input-measurement" class="w-full min-h-[40px] rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="New contract value" selected>New contract value</option>
+                  <option value="New monthly recurring revenue">New monthly recurring revenue</option>
+                  <option value="Other new-sales measurement">Other new-sales measurement</option>
+                </select>
+              </div>
+              <p class="font-body text-body-sm text-light-outline" data-design-text-token="body-sm">
+                Currency changes update the denomination label only, not exchange rates.
+              </p>
+            </div>
+
+            <!-- 9. Revenue Targets -->
+            <div class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Revenue targets</h2>
+                <span id="example-badge" class="px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm" data-design-text-token="label-sm">Example data</span>
+              </div>
+
+              <div>
+                <label for="input-target-rev" class="flex items-center justify-between font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">
+                  <span>Target revenue</span>
+                  <span class="material-symbols-outlined text-[16px] text-light-outline cursor-help" title="Total new revenue goal for the selected reporting period" aria-hidden="true">info</span>
+                </label>
+                <div class="relative flex items-center">
+                  <span class="currency-prefix absolute left-3 font-mono text-mono-md text-light-outline">$</span>
+                  <input id="input-target-rev" type="number" min="0" step="1000" value="100000" class="w-full min-h-10 pl-7 pr-3 rounded border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </div>
+              </div>
+
+              <div>
+                <label for="input-expected-rev" class="flex items-center justify-between font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">
+                  <span>Current expected revenue</span>
+                  <span class="material-symbols-outlined text-[16px] text-light-outline cursor-help" title="Revenue already expected from closed or committed pipeline" aria-hidden="true">info</span>
+                </label>
+                <div class="relative flex items-center">
+                  <span class="currency-prefix absolute left-3 font-mono text-mono-md text-light-outline">$</span>
+                  <input id="input-expected-rev" type="number" min="0" step="1000" value="40000" class="w-full min-h-10 pl-7 pr-3 rounded border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </div>
+              </div>
+
+              <div>
+                <label for="input-deal-value" class="flex items-center justify-between font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">
+                  <span>Average deal value</span>
+                  <span class="material-symbols-outlined text-[16px] text-light-outline cursor-help" title="Typical contract or deal value per closed-won opportunity" aria-hidden="true">info</span>
+                </label>
+                <div class="relative flex items-center">
+                  <span class="currency-prefix absolute left-3 font-mono text-mono-md text-light-outline">$</span>
+                  <input id="input-deal-value" type="number" min="0" step="500" value="10000" class="w-full min-h-10 pl-7 pr-3 rounded border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </div>
+                <p id="deal-value-error" class="hidden mt-gutter-xs font-body text-body-sm text-error" data-design-text-token="body-sm">A positive average deal value is required to calculate required deals.</p>
+              </div>
+
+              <div>
+                <label for="input-sales-cycle" class="flex items-center justify-between font-label text-label-md text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-md">
+                  <span>Average sales cycle in days (optional)</span>
+                  <span class="material-symbols-outlined text-[16px] text-light-outline cursor-help" title="Average days from initial prospect outreach to closed-won deal" aria-hidden="true">info</span>
+                </label>
+                <input id="input-sales-cycle" type="number" min="0" placeholder="e.g. 45" value="45" class="w-full min-h-[40px] px-3 rounded border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+            </div>
+
+            <!-- 11. Conversion Assumptions -->
+            <div class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Conversion assumptions</h2>
+                <span class="font-label text-label-sm text-light-outline" data-design-text-token="label-sm">Example assumptions</span>
+              </div>
+
+              <div id="impossible-warning" class="hidden p-gutter-sm rounded bg-error-container border border-error text-error font-body text-body-sm" role="alert">
+                Target cannot be achieved under current assumptions because one or more conversion rates are 0%.
+              </div>
+
+              <!-- Slider 1: Contact-to-booking -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <label for="rate-booking-num" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Contact-to-booking rate</label>
+                  <div class="flex items-center gap-gutter-xs">
+                    <input id="rate-booking-num" type="number" min="0" max="100" value="10" class="w-16 min-h-8 px-2 text-right rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                    <span class="font-mono text-mono-md text-light-outline">%</span>
+                  </div>
+                </div>
+                <input id="rate-booking" type="range" min="0" max="100" value="10" aria-label="Contact-to-booking rate slider" class="jas-slider w-full">
+              </div>
+
+              <!-- Slider 2: Meeting attendance -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <label for="rate-attendance-num" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Meeting attendance rate</label>
+                  <div class="flex items-center gap-gutter-xs">
+                    <input id="rate-attendance-num" type="number" min="0" max="100" value="80" class="w-16 min-h-8 px-2 text-right rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                    <span class="font-mono text-mono-md text-light-outline">%</span>
+                  </div>
+                </div>
+                <input id="rate-attendance" type="range" min="0" max="100" value="80" aria-label="Meeting attendance rate slider" class="jas-slider w-full">
+              </div>
+
+              <!-- Slider 3: Qualification -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <label for="rate-qualification-num" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Qualification rate</label>
+                  <div class="flex items-center gap-gutter-xs">
+                    <input id="rate-qualification-num" type="number" min="0" max="100" value="25" class="w-16 min-h-8 px-2 text-right rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                    <span class="font-mono text-mono-md text-light-outline">%</span>
+                  </div>
+                </div>
+                <input id="rate-qualification" type="range" min="0" max="100" value="25" aria-label="Qualification rate slider" class="jas-slider w-full">
+              </div>
+
+              <!-- Slider 4: Opportunity win -->
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <label for="rate-win-num" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Opportunity win rate</label>
+                  <div class="flex items-center gap-gutter-xs">
+                    <input id="rate-win-num" type="number" min="0" max="100" value="20" class="w-16 min-h-8 px-2 text-right rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                    <span class="font-mono text-mono-md text-light-outline">%</span>
+                  </div>
+                </div>
+                <input id="rate-win" type="range" min="0" max="100" value="20" aria-label="Opportunity win rate slider" class="jas-slider w-full">
+              </div>
+            </div>
+
+            <!-- 10. Current Funnel Performance (Collapsible Optional) -->
+            <details class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <summary class="p-gutter-lg cursor-pointer flex items-center justify-between list-none">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface block" data-design-text-token="title-md">Current funnel performance</span>
+                  <span class="font-body text-body-sm text-light-outline" data-design-text-token="body-sm">Optional — compare historical activity</span>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex flex-col gap-gutter-sm">
+                <p class="font-body text-body-sm text-light-outline" data-design-text-token="body-sm">
+                  Use compatible reporting periods and definitions. Missing values remain unavailable rather than defaulting to zero.
+                </p>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <label for="hist-prospects" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Prospects contacted</label>
+                    <input id="hist-prospects" type="number" min="0" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                  <div>
+                    <label for="hist-booked" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Meetings booked</label>
+                    <input id="hist-booked" type="number" min="0" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                  <div>
+                    <label for="hist-attended" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Meetings attended</label>
+                    <input id="hist-attended" type="number" min="0" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                  <div>
+                    <label for="hist-qualified" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Qualified opps</label>
+                    <input id="hist-qualified" type="number" min="0" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                  <div class="col-span-2">
+                    <label for="hist-deals" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Deals won</label>
+                    <input id="hist-deals" type="number" min="0" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- 13. Acquisition Economics (Collapsible Optional) -->
+            <details id="accordion-economics" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <summary class="p-gutter-lg cursor-pointer flex items-center justify-between list-none">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface block" data-design-text-token="title-md">Acquisition economics</span>
+                  <span class="font-body text-body-sm text-light-outline" data-design-text-token="body-sm">Optional — unlock CAC &amp; capacity metrics</span>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex flex-col gap-gutter-sm">
+                <div>
+                  <label for="econ-spend" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Sales &amp; marketing expenditure</label>
+                  <input id="econ-spend" type="number" min="0" placeholder="Not supplied" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                </div>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <label for="econ-margin" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Gross margin (%)</label>
+                    <input id="econ-margin" type="number" min="0" max="100" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                  <div>
+                    <label for="econ-reps" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Sales reps</label>
+                    <input id="econ-reps" type="number" min="1" placeholder="—" class="w-full min-h-10 px-2 rounded border border-light-outline-variant font-mono text-mono-md tabular-nums">
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- 12. About Your Business (Collapsed Optional) -->
+            <details class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <summary class="p-gutter-lg cursor-pointer flex items-center justify-between list-none">
+                <div>
+                  <span class="font-title text-title-md text-light-on-surface block" data-design-text-token="title-md">About your business</span>
+                  <span class="font-body text-body-sm text-light-outline" data-design-text-token="body-sm">Optional context (stays in browser)</span>
+                </div>
+                <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-surface-container-high flex flex-col gap-gutter-sm">
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <label for="ctx-industry" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Industry</label>
+                    <select id="ctx-industry" class="w-full min-h-10 rounded border border-light-outline-variant font-body text-body-sm">
+                      <option value>Select</option>
+                      <option>B2B SaaS</option>
+                      <option>Professional Services</option>
+                      <option>Manufacturing &amp; Supply</option>
+                      <option>Agency / Consulting</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="ctx-size" class="block font-label text-label-sm text-light-on-surface-variant mb-gutter-xs">Company size</label>
+                    <select id="ctx-size" class="w-full min-h-10 rounded border border-light-outline-variant font-body text-body-sm">
+                      <option value>Select</option>
+                      <option>1–10</option>
+                      <option>11–50</option>
+                      <option>51–200</option>
+                      <option>201+</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </aside>
+
+          <!-- RIGHT PANEL: Live Results & Analytical Workspace -->
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-lg">
+
+            <!-- 14. Revenue Summary + Planning Mode Toggle -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Results summary</h2>
+
+                <!-- Planning Mode Segmented Control -->
+                <div class="inline-flex items-center p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant" role="group" aria-label="Planning mode">
+                  <button type="button" data-mode="gap" aria-pressed="true" class="mode-btn px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm">
+                    Remaining revenue gap
+                  </button>
+                  <button type="button" data-mode="total" aria-pressed="false" class="mode-btn px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface">
+                    Total revenue target
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4 Compact Metric Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-gutter-md">
+                <div class="p-gutter-md rounded-md bg-ethereal-green-tint border border-ethereal-green">
+                  <p class="font-label text-label-sm text-ethereal-green-ink mb-gutter-xs" data-design-text-token="label-sm">Revenue gap</p>
+                  <p id="kpi-gap" class="font-display text-headline-sm text-ethereal-green-ink tabular-nums" data-design-text-token="headline-sm">$60,000</p>
+                  <p class="font-body text-body-sm text-light-secondary mt-gutter-xs" data-design-text-token="body-sm">Remaining target revenue</p>
+                </div>
+
+                <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+                  <p class="font-label text-label-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Target attainment</p>
+                  <p id="kpi-attainment" class="font-display text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">40%</p>
+                  <div class="w-full h-2 rounded-full bg-light-surface-container mt-gutter-sm overflow-hidden">
+                    <div id="kpi-attainment-bar" class="h-full bg-light-primary rounded-full" style="width: 40%;"></div>
+                  </div>
+                </div>
+
+                <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+                  <p class="font-label text-label-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Required nominal pipeline</p>
+                  <p id="kpi-pipeline" class="font-display text-headline-sm text-light-on-surface tabular-nums" data-design-text-token="headline-sm">$300,000</p>
+                  <p id="kpi-pipeline-sub" class="font-body text-body-sm text-light-outline mt-gutter-xs" data-design-text-token="body-sm">Incremental-gap mode</p>
+                </div>
+
+                <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+                  <p class="font-label text-label-sm text-light-on-surface-variant mb-gutter-xs" data-design-text-token="label-sm">Required deals</p>
+                  <p id="kpi-deals" class="font-display text-headline-sm text-light-on-surface tabular-nums" data-design-text-token="headline-sm">6</p>
+                  <p id="kpi-deals-sub" class="font-body text-body-sm text-light-outline mt-gutter-xs" data-design-text-token="body-sm">Additional deals</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 15. Results Workspace Tabs -->
+            <div class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+              <div class="px-gutter-lg border-b border-light-outline-variant flex items-center gap-gutter-lg overflow-x-auto" role="tablist" aria-label="Analytical views">
+                <button type="button" role="tab" aria-selected="true" data-tab="overview" class="ws-tab inline-flex items-center gap-gutter-xs min-h-[48px] border-b-2 border-light-primary text-light-primary font-label text-label-lg whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+                  <span>Overview</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="funnel" class="ws-tab inline-flex items-center gap-gutter-xs min-h-[48px] border-b-2 border-transparent text-light-on-surface-variant hover:text-light-primary font-label text-label-lg whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt</span>
+                  <span>Funnel</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="scenarios" class="ws-tab inline-flex items-center gap-gutter-xs min-h-[48px] border-b-2 border-transparent text-light-on-surface-variant hover:text-light-primary font-label text-label-lg whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+                  <span>Scenarios</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="economics" class="ws-tab inline-flex items-center gap-gutter-xs min-h-[48px] border-b-2 border-transparent text-light-on-surface-variant hover:text-light-primary font-label text-label-lg whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+                  <span>Economics</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="action-plan" class="ws-tab inline-flex items-center gap-gutter-xs min-h-[48px] border-b-2 border-transparent text-light-on-surface-variant hover:text-light-primary font-label text-label-lg whitespace-nowrap">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">checklist</span>
+                  <span>Action Plan</span>
+                </button>
+              </div>
+
+              <!-- TAB 1: OVERVIEW -->
+              <div id="panel-overview" role="tabpanel" class="ws-panel p-gutter-lg flex flex-col gap-gutter-lg">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+                  <!-- Revenue Progress Doughnut -->
+                  <div class="md:col-span-5 p-gutter-lg rounded-md bg-light-surface-container-low border border-light-surface-container-high flex flex-col items-center">
+                    <div class="relative w-44 h-44 flex items-center justify-center mb-gutter-md">
+                      <svg viewBox="0 0 120 120" class="w-44 h-44 -rotate-90" role="img" aria-label="Revenue attainment doughnut chart">
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="#D8ECD6" stroke-width="14"></circle>
+                        <circle id="overview-ring" cx="60" cy="60" r="48" fill="none" stroke="#1F3B8F" stroke-width="14" stroke-dasharray="301.59" stroke-dashoffset="180.95"></circle>
+                      </svg>
+                      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span id="overview-pct" class="font-display text-headline-md text-light-primary tabular-nums">40%</span>
+                        <span class="font-label text-label-sm text-light-on-surface-variant">Attainment</span>
+                      </div>
+                    </div>
+                    <div class="w-full flex flex-col gap-gutter-xs text-body-sm">
+                      <div class="flex justify-between">
+                        <span class="text-light-on-surface-variant">Target revenue</span>
+                        <span id="ov-target" class="font-mono text-mono-md text-light-on-surface tabular-nums">$100,000</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-sm bg-light-primary"></span>Expected revenue</span>
+                        <span id="ov-expected" class="font-mono text-mono-md text-light-on-surface tabular-nums">$40,000</span>
+                      </div>
+                      <div class="flex justify-between">
+                        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant"><span class="w-2.5 h-2.5 rounded-sm bg-ethereal-green border border-light-outline-variant"></span>Remaining gap</span>
+                        <span id="ov-gap" class="font-mono text-mono-md text-light-on-surface tabular-nums">$60,000</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Required Activity Summary -->
+                  <div class="md:col-span-7 flex flex-col gap-gutter-sm">
+                    <div class="flex items-center justify-between">
+                      <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Required activity summary</h3>
+                      <span class="font-label text-label-sm text-light-outline">Planning estimates</span>
+                    </div>
+                    <div class="divide-y divide-light-surface-container-high border border-light-outline-variant rounded-md">
+                      <div class="px-gutter-md py-gutter-sm flex items-center justify-between">
+                        <span class="font-body text-body-md text-light-on-surface-variant">Prospects required</span>
+                        <span id="act-prospects" class="font-mono text-mono-md text-light-primary tabular-nums font-bold">1,500</span>
+                      </div>
+                      <div class="px-gutter-md py-gutter-sm flex items-center justify-between">
+                        <span class="font-body text-body-md text-light-on-surface-variant">Booked meetings required</span>
+                        <span id="act-booked" class="font-mono text-mono-md text-light-primary tabular-nums font-bold">150</span>
+                      </div>
+                      <div class="px-gutter-md py-gutter-sm flex items-center justify-between">
+                        <span class="font-body text-body-md text-light-on-surface-variant">Attended meetings required</span>
+                        <span id="act-attended" class="font-mono text-mono-md text-light-primary tabular-nums font-bold">120</span>
+                      </div>
+                      <div class="px-gutter-md py-gutter-sm flex items-center justify-between">
+                        <span class="font-body text-body-md text-light-on-surface-variant">Qualified opportunities required</span>
+                        <span id="act-qualified" class="font-mono text-mono-md text-light-primary tabular-nums font-bold">30</span>
+                      </div>
+                      <div class="px-gutter-md py-gutter-sm flex items-center justify-between bg-ethereal-green-tint">
+                        <span class="font-label text-label-lg text-ethereal-green-ink">Closed deals required</span>
+                        <span id="act-deals" class="font-mono text-mono-md text-ethereal-green-ink tabular-nums font-bold">6</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Key Insight & Timing Note -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">lightbulb</span>
+                    <div>
+                      <p class="font-label text-label-md text-light-on-surface mb-gutter-xs">Key insight</p>
+                      <p id="overview-insight" class="font-body text-body-sm text-light-on-surface-variant">
+                        Under your current assumptions, generating the remaining $60,000 requires approximately 150 booked meetings.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-start gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px] text-light-outline shrink-0 mt-0.5" aria-hidden="true">schedule</span>
+                    <div>
+                      <p class="font-label text-label-md text-light-on-surface mb-gutter-xs">Sales-cycle timing note</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">
+                        With a 45-day average sales cycle in a Quarterly period, newly sourced prospects in the second half of the quarter may close in the next period.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: FUNNEL (Interchangeable Visualizations) -->
+              <div id="panel-funnel" role="tabpanel" class="ws-panel hidden p-gutter-lg flex flex-col gap-gutter-lg">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-surface-container-high">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface">Required sales pipeline</h3>
+                    <p class="font-body text-body-sm text-light-outline">Switch chart representations without altering underlying calculations.</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant" role="group" aria-label="Chart type selector">
+                      <button type="button" data-chart="funnel" class="chart-type-btn px-2.5 py-1.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm inline-flex items-center gap-1" title="Funnel chart">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_alt</span>
+                        <span>Funnel</span>
+                      </button>
+                      <button type="button" data-chart="hbar" class="chart-type-btn px-2.5 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm inline-flex items-center gap-1" title="Horizontal bar chart">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">align_horizontal_left</span>
+                        <span>H-Bar</span>
+                      </button>
+                      <button type="button" data-chart="vbar" class="chart-type-btn px-2.5 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm inline-flex items-center gap-1" title="Vertical bar chart">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bar_chart</span>
+                        <span>V-Bar</span>
+                      </button>
+                      <button type="button" data-chart="pictorial" class="chart-type-btn px-2.5 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm inline-flex items-center gap-1" title="Pictorial chart">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">grid_view</span>
+                        <span>Pictorial</span>
+                      </button>
+                      <button type="button" data-chart="table" class="chart-type-btn px-2.5 py-1.5 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container font-label text-label-sm inline-flex items-center gap-1" title="Accessible data table">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_rows</span>
+                        <span>Table</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Chart Stage Container -->
+                <div id="chart-stage" class="min-h-[300px]">
+                  <!-- Rendered dynamically by JS (default: Funnel) -->
+                </div>
+              </div>
+
+              <!-- TAB 3: SCENARIOS & SENSITIVITY -->
+              <div id="panel-scenarios" role="tabpanel" class="ws-panel hidden p-gutter-lg flex flex-col gap-gutter-lg">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface">What if your sales performance improves?</h3>
+                    <p class="font-body text-body-sm text-light-outline">Illustrative scenario modeling — does not alter your baseline assumptions.</p>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <select id="scenario-preset" class="min-h-10 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">
+                      <option value="improved">Improved qualification (25% → 40%)</option>
+                      <option value="outreach">Improved booking (10% → 15%)</option>
+                      <option value="deal">Higher deal value (+25%)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto border border-light-outline-variant rounded-md">
+                  <table class="w-full text-left border-collapse">
+                    <thead class="bg-light-surface-container-low border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                      <tr>
+                        <th class="p-gutter-md">Pipeline metric</th>
+                        <th class="p-gutter-md text-right">Baseline</th>
+                        <th class="p-gutter-md text-right">Scenario</th>
+                        <th class="p-gutter-md text-right">Difference</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-light-surface-container-high font-body text-body-sm">
+                      <tr>
+                        <td class="p-gutter-md font-label text-light-on-surface">Required prospects</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums">1,500</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-light-primary font-bold">938</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-ethereal-green-ink">-562 (-37.5%)</td>
+                      </tr>
+                      <tr>
+                        <td class="p-gutter-md font-label text-light-on-surface">Required booked meetings</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums">150</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-light-primary font-bold">94</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-ethereal-green-ink">-56 (-37.3%)</td>
+                      </tr>
+                      <tr>
+                        <td class="p-gutter-md font-label text-light-on-surface">Required qualified opportunities</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums">30</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-light-primary font-bold">30</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-light-outline">0 (0.0%)</td>
+                      </tr>
+                      <tr>
+                        <td class="p-gutter-md font-label text-light-on-surface">Required deals</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums">6</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-light-primary font-bold">6</td>
+                        <td class="p-gutter-md text-right font-mono tabular-nums text-light-outline">0 (0.0%)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Sensitivity Analysis Line Chart -->
+                <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-md">
+                    <div>
+                      <h4 class="font-label text-label-lg text-light-on-surface">How conversion changes your pipeline requirements</h4>
+                      <p class="font-body text-body-sm text-light-outline">Mathematical sensitivity curve (Qualification rate vs. Required booked meetings)</p>
+                    </div>
+                    <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-primary">Baseline: 25%</span>
+                  </div>
+                  <svg viewBox="0 0 600 180" class="w-full h-44" role="img" aria-label="Sensitivity curve showing required meetings decreasing as qualification rate increases">
+                    <line x1="48" y1="20" x2="48" y2="150" stroke="#D5D6E0" stroke-width="1"></line>
+                    <line x1="48" y1="150" x2="580" y2="150" stroke="#D5D6E0" stroke-width="1"></line>
+                    <path d="M 70 32 Q 160 75, 250 105 T 550 138" fill="none" stroke="#1F3B8F" stroke-width="3"></path>
+                    <circle cx="215" cy="95" r="5" fill="#1F3B8F" stroke="#FFFFFF" stroke-width="2"></circle>
+                    <text x="225" y="90" font-size="11" fill="#1A1B21" font-family="Lato, sans-serif">25% → 150 meetings</text>
+                    <text x="48" y="168" font-size="11" fill="#6E707D" font-family="Lato, sans-serif">10%</text>
+                    <text x="210" y="168" font-size="11" fill="#6E707D" font-family="Lato, sans-serif">25%</text>
+                    <text x="380" y="168" font-size="11" fill="#6E707D" font-family="Lato, sans-serif">40%</text>
+                    <text x="540" y="168" font-size="11" fill="#6E707D" font-family="Lato, sans-serif">60%</text>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- TAB 4: ECONOMICS -->
+              <div id="panel-economics" role="tabpanel" class="ws-panel hidden p-gutter-lg flex flex-col gap-gutter-lg">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface">Understand your acquisition economics</h3>
+                    <p class="font-body text-body-sm text-light-outline">Calculated strictly from user-supplied expenditure, margin, and rep capacity inputs.</p>
+                  </div>
+                  <button type="button" id="btn-jump-econ" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded bg-ethereal-green-tint border border-ethereal-green font-label text-label-md text-ethereal-green-ink hover:bg-ethereal-green">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+                    <span>Add acquisition inputs</span>
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                    <p class="font-label text-label-sm text-light-outline mb-gutter-xs">Customer acquisition cost</p>
+                    <p id="econ-out-cac" class="font-title text-title-md text-light-on-surface-variant">Additional input required</p>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                    <p class="font-label text-label-sm text-light-outline mb-gutter-xs">Cost per booked meeting</p>
+                    <p id="econ-out-cpm" class="font-title text-title-md text-light-on-surface-variant">Additional input required</p>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                    <p class="font-label text-label-sm text-light-outline mb-gutter-xs">Gross profit per deal</p>
+                    <p id="econ-out-gp" class="font-title text-title-md text-light-on-surface-variant">Additional input required</p>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+                    <p class="font-label text-label-sm text-light-outline mb-gutter-xs">Meetings per representative</p>
+                    <p id="econ-out-mpr" class="font-title text-title-md text-light-on-surface-variant">Additional input required</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 5: ACTION PLAN -->
+              <div id="panel-action-plan" role="tabpanel" class="ws-panel hidden p-gutter-lg flex flex-col gap-gutter-md">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface">Your sales action plan</h3>
+                  <p class="font-body text-body-sm text-light-outline">Deterministic priorities derived from your funnel inputs.</p>
+                </div>
+
+                <div class="flex flex-col gap-gutter-md">
+                  <article class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm">Priority 1</span>
+                      <span class="font-mono text-mono-md text-light-outline">1,500 prospects</span>
+                    </div>
+                    <h4 class="font-title text-title-md text-light-on-surface">Increase relevant prospect coverage</h4>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">
+                      Closing the $60,000 gap at a 10% booking rate requires contacting 1,500 targeted prospects within the period.
+                    </p>
+                    <p class="font-label text-label-sm text-light-primary">Next action: Segment target accounts by deal size and verify contact coverage.</p>
+                  </article>
+
+                  <article class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm">Priority 2</span>
+                      <span class="font-mono text-mono-md text-light-outline">25% qualification</span>
+                    </div>
+                    <h4 class="font-title text-title-md text-light-on-surface">Refine prospect qualification criteria</h4>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">
+                      Sensitivity modeling shows qualification rate improvements yield substantial reductions in required booked meetings.
+                    </p>
+                    <p class="font-label text-label-sm text-light-primary">Next action: Align discovery questions with budget, authority, and timeline.</p>
+                  </article>
+                </div>
+              </div>
+            </div>
+
+            <!-- 25. Persistent Commercial CTA Panel -->
+            <div class="p-gutter-xl rounded-md bg-light-primary text-light-on-primary flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs max-w-xl">
+                <span class="font-label text-label-sm uppercase text-ethereal-green" data-design-text-token="label-sm">FROM INSIGHT TO ACTION</span>
+                <h3 class="font-headline text-headline-sm text-light-on-primary" data-design-text-token="headline-sm">Turn your sales plan into action.</h3>
+                <p class="font-body text-body-md text-ethereal-green" data-design-text-token="body-md">
+                  Need help generating qualified meetings, acquiring customers or finding relevant business partners? Tell JAS what your business needs.
+                </p>
+                <div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-container font-label text-label-sm text-ethereal-green">Customer acquisition</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-container font-label text-label-sm text-ethereal-green">Qualified meeting generation</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-container font-label text-label-sm text-ethereal-green">Sales consulting</span>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-sm shrink-0">
+                <a href="/requirements" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-lg rounded bg-ethereal-green text-ethereal-green-ink font-label text-label-lg hover:bg-light-surface-container-lowest">
+                  <span>Submit your business requirement</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-gutter-xs min-h-[36px] font-label text-label-md text-light-on-primary underline underline-offset-4">
+                  <span>Learn how JAS Connect works</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- 26. Optional Research Contribution -->
+            <div class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Help us understand business sales challenges</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                Voluntarily contribute broad business and sales metric ranges (industry category, company size band, deal value range, conversion-rate ranges) to help JAS understand common growth challenges. No names, emails, or company identifiers are collected.
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+                <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                  <input type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-sm text-light-on-surface">I consent to sharing broad metric bands for research.</span>
+                </label>
+                <button type="button" class="inline-flex items-center justify-center min-h-[40px] px-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container">
+                  Contribute to research
+                </button>
+              </div>
+            </div>
+
+            <!-- 27. Community Invitation -->
+            <div class="p-gutter-lg rounded-md bg-ethereal-green-tint border border-ethereal-green flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-ethereal-green-ink" data-design-text-token="title-md">Grow with the JAS network</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Connect with founders in JAS Community or register interest as a contributor.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm shrink-0">
+                <a href="https://www.jasconnect.co.in/community" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-primary">
+                  <span>Explore JAS Community</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                </a>
+                <a href="/network" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-md">
+                  <span>Become a contributor</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 30. Educational Content & FAQs -->
+    <section class="py-section-sm bg-light-surface-container-lowest">
+      <div class="max-w-[1340px] mx-auto px-gutter-xl">
+        <div class="max-w-3xl mb-gutter-xl">
+          <h2 class="font-headline text-headline-md text-light-on-surface mb-gutter-sm" data-design-text-token="headline-md">How the sales funnel calculator works</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            JAS Funnel works backward from your revenue gap and average deal value to determine required closed deals, then divides by each stage conversion rate (win rate, qualification rate, attendance rate, and contact-to-booking rate).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">What is a sales funnel gap?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">It is the difference between your target revenue for the period and the revenue you already expect to close from current pipeline.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">Does JAS store my calculator information?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">No. All calculations run locally in your browser by default unless you explicitly choose to submit a requirement or contribute broad metric bands.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">What is the difference between total target and remaining gap?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">Remaining gap calculates only the additional pipeline needed beyond expected revenue, whereas total target models the entire revenue goal from scratch.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">Can I export my sales plan for free?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">Yes. You can copy your sales plan, print or save as PDF, and export charts without registration or payment.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="bg-light-primary-container text-light-on-primary-container py-section-sm">
+    <div class="max-w-[1340px] mx-auto px-gutter-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-ethereal-green/20">
+        <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-ethereal-green text-ethereal-green-ink font-display text-title-md">JAS</span>
+            <span class="font-display text-title-lg text-light-on-primary-container">JAS Tools</span>
+          </div>
+          <p class="font-body text-body-md text-ethereal-green max-w-sm">
+            Free business utilities by JAS Connect, built for better commercial decisions.
+          </p>
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green">Tools</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="/funnel" class="font-body text-body-sm text-light-on-primary-container hover:underline">JAS Funnel</a></li>
+            <li><a href="/" class="font-body text-body-sm text-light-on-primary-container hover:underline">All tools</a></li>
+            <li><a href="/requirements" class="font-body text-body-sm text-light-on-primary-container hover:underline">Submit a requirement</a></li>
+          </ul>
+        </div>
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green">Network</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="https://www.jasconnect.co.in/community" target="_blank" rel="noopener noreferrer" class="font-body text-body-sm text-light-on-primary-container hover:underline">JAS Community</a></li>
+            <li><a href="/network" class="font-body text-body-sm text-light-on-primary-container hover:underline">Contributor network</a></li>
+            <li><a href="/network" class="font-body text-body-sm text-light-on-primary-container hover:underline">Service-provider registration</a></li>
+          </ul>
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green">Company</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="/about" class="font-body text-body-sm text-light-on-primary-container hover:underline">About JAS Tools</a></li>
+            <li><a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" class="font-body text-body-sm text-light-on-primary-container hover:underline">JAS Connect</a></li>
+            <li><a href="/privacy" class="font-body text-body-sm text-light-on-primary-container hover:underline">Privacy</a></li>
+            <li><a href="/terms" class="font-body text-body-sm text-light-on-primary-container hover:underline">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+        <p class="font-body text-body-sm text-ethereal-green">© 2026 JAS Connect. Made for builders.</p>
+        <p class="font-body text-body-sm text-ethereal-green">Calculations are planning estimates and do not guarantee business outcomes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Calculator Settings Drawer -->
+  <div id="settings-drawer" class="hidden fixed inset-0 z-50 flex justify-end bg-light-on-background/30" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="w-full max-w-md bg-light-surface-container-lowest h-full p-gutter-xl border-l border-light-outline-variant flex flex-col justify-between overflow-y-auto">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+          <h2 id="settings-title" class="font-title text-title-lg text-light-on-surface">Calculator settings</h2>
+          <button id="btn-close-settings" type="button" aria-label="Close settings" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Calculator inputs stay in your browser by default.</p>
+        <label class="flex items-center justify-between p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant cursor-pointer">
+          <span class="font-label text-label-md text-light-on-surface">Remember inputs on this device</span>
+          <input type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+        </label>
+      </div>
+      <button id="btn-close-settings-2" type="button" class="w-full min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg">Done</button>
+    </div>
+  </div>
+
+  <!-- Export Toast -->
+  <div id="export-toast" class="hidden fixed bottom-6 right-6 z-50 px-gutter-lg py-gutter-md rounded-md bg-light-primary-container text-light-on-primary-container shadow-lg font-label text-label-md">
+    Sales plan summary copied to clipboard.
+  </div>
+
+  <script>
+    (function () {
+      var symbols = { USD: '$', INR: '₹', EUR: '€', GBP: '£', AED: 'AED ', CAD: '$', AUD: '$' };
+      var state = { mode: 'gap', chart: 'funnel' };
+
+      function fmtMoney(val, sym) {
+        return sym + Math.round(val).toLocaleString('en-US');
+      }
+
+      function compute() {
+        var cur = document.getElementById('input-currency').value;
+        var sym = symbols[cur] || '$';
+        document.querySelectorAll('.currency-prefix').forEach(function (el) { el.textContent = sym.trim(); });
+
+        var target = Math.max(0, Number(document.getElementById('input-target-rev').value) || 0);
+        var expected = Math.max(0, Number(document.getElementById('input-expected-rev').value) || 0);
+        var dealVal = Math.max(0, Number(document.getElementById('input-deal-value').value) || 0);
+
+        var rBook = Math.max(0, Math.min(100, Number(document.getElementById('rate-booking-num').value) || 0)) / 100;
+        var rAtt = Math.max(0, Math.min(100, Number(document.getElementById('rate-attendance-num').value) || 0)) / 100;
+        var rQual = Math.max(0, Math.min(100, Number(document.getElementById('rate-qualification-num').value) || 0)) / 100;
+        var rWin = Math.max(0, Math.min(100, Number(document.getElementById('rate-win-num').value) || 0)) / 100;
+
+        var gap = Math.max(0, target - expected);
+        var planRev = state.mode === 'gap' ? gap : target;
+        var attainment = target > 0 ? Math.min(100, Math.round((expected / target) * 100)) : 0;
+
+        document.getElementById('deal-value-error').classList.toggle('hidden', !(planRev > 0 && dealVal <= 0));
+        var zeroRate = planRev > 0 && (rBook === 0 || rAtt === 0 || rQual === 0 || rWin === 0);
+        document.getElementById('impossible-warning').classList.toggle('hidden', !zeroRate);
+
+        var deals = (dealVal > 0 && !zeroRate) ? Math.ceil(planRev / dealVal) : 0;
+        var opps = (!zeroRate && rWin > 0) ? Math.ceil(deals / rWin) : 0;
+        var attended = (!zeroRate && rQual > 0) ? Math.ceil(opps / rQual) : 0;
+        var booked = (!zeroRate && rAtt > 0) ? Math.ceil(attended / rAtt) : 0;
+        var prospects = (!zeroRate && rBook > 0) ? Math.ceil(booked / rBook) : 0;
+        var pipelineVal = (!zeroRate && rWin > 0) ? (deals * dealVal) / rWin : 0;
+
+        document.getElementById('kpi-gap').textContent = fmtMoney(gap, sym);
+        document.getElementById('kpi-attainment').textContent = attainment + '%';
+        document.getElementById('kpi-attainment-bar').style.width = attainment + '%';
+        document.getElementById('kpi-pipeline').textContent = fmtMoney(pipelineVal, sym);
+        document.getElementById('kpi-pipeline-sub').textContent = state.mode === 'gap' ? 'Incremental-gap mode' : 'Total-target mode';
+        document.getElementById('kpi-deals').textContent = deals.toLocaleString('en-US');
+        document.getElementById('kpi-deals-sub').textContent = state.mode === 'gap' ? 'Additional deals' : 'Total deals';
+
+        document.getElementById('overview-pct').textContent = attainment + '%';
+        document.getElementById('overview-ring').setAttribute('stroke-dashoffset', String(301.59 * (1 - attainment / 100)));
+        document.getElementById('ov-target').textContent = fmtMoney(target, sym);
+        document.getElementById('ov-expected').textContent = fmtMoney(expected, sym);
+        document.getElementById('ov-gap').textContent = fmtMoney(gap, sym);
+
+        document.getElementById('act-prospects').textContent = prospects.toLocaleString('en-US');
+        document.getElementById('act-booked').textContent = booked.toLocaleString('en-US');
+        document.getElementById('act-attended').textContent = attended.toLocaleString('en-US');
+        document.getElementById('act-qualified').textContent = opps.toLocaleString('en-US');
+        document.getElementById('act-deals').textContent = deals.toLocaleString('en-US');
+        document.getElementById('overview-insight').textContent = 'Under your current assumptions, generating ' + fmtMoney(planRev, sym) + ' requires approximately ' + booked.toLocaleString('en-US') + ' booked meetings.';
+
+        renderChart({ prospects: prospects, booked: booked, attended: attended, opps: opps, deals: deals, rBook: rBook, rAtt: rAtt, rQual: rQual, rWin: rWin });
+      }
+
+      function renderChart(d) {
+        var el = document.getElementById('chart-stage');
+        var rows = [
+          { name: 'Prospects', val: d.prospects, rate: Math.round(d.rBook * 100) + '% to book', w: '100%', bg: 'bg-light-primary' },
+          { name: 'Booked meetings', val: d.booked, rate: Math.round(d.rAtt * 100) + '% attend', w: '72%', bg: 'bg-light-primary opacity-85' },
+          { name: 'Attended meetings', val: d.attended, rate: Math.round(d.rQual * 100) + '% qualify', w: '56%', bg: 'bg-light-primary opacity-70' },
+          { name: 'Qualified opportunities', val: d.opps, rate: Math.round(d.rWin * 100) + '% win', w: '36%', bg: 'bg-light-secondary' },
+          { name: 'Closed deals', val: d.deals, rate: '—', w: '20%', bg: 'bg-ethereal-green-ink' }
+        ];
+
+        if (state.chart === 'table') {
+          var trs = rows.map(function (r) {
+            return '<tr><td class="p-gutter-md font-label text-light-on-surface">' + r.name + '</td><td class="p-gutter-md text-right font-mono tabular-nums">' + r.val.toLocaleString('en-US') + '</td><td class="p-gutter-md text-right font-mono text-light-outline">—</td><td class="p-gutter-md text-right font-mono text-light-outline">' + r.rate + '</td></tr>';
+          }).join('');
+          el.innerHTML = '<div class="overflow-x-auto border border-light-outline-variant rounded-md"><table class="w-full text-left border-collapse"><thead class="bg-light-surface-container-low border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant"><tr><th class="p-gutter-md">Funnel stage</th><th class="p-gutter-md text-right">Required activity</th><th class="p-gutter-md text-right">Current activity</th><th class="p-gutter-md text-right">Conversion</th></tr></thead><tbody class="divide-y divide-light-surface-container-high font-body text-body-sm">' + trs + '</tbody></table></div>';
+          return;
+        }
+
+        if (state.chart === 'pictorial') {
+          var items = rows.map(function (r) {
+            return '<div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between"><span class="font-label text-label-md text-light-on-surface">' + r.name + '</span><span class="font-mono text-mono-md text-light-primary font-bold tabular-nums">' + r.val.toLocaleString('en-US') + '</span></div>';
+          }).join('');
+          el.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">' + items + '</div><p class="mt-gutter-sm font-body text-body-sm text-light-outline">Exact stage totals shown with proportional scale.</p>';
+          return;
+        }
+
+        if (state.chart === 'vbar') {
+          var bars = rows.map(function (r, idx) {
+            var h = [220, 140, 115, 65, 36][idx];
+            return '<div class="flex flex-col items-center gap-gutter-xs flex-1"><span class="font-mono text-mono-md text-light-on-surface tabular-nums">' + r.val.toLocaleString('en-US') + '</span><div class="w-full max-w-[64px] rounded-t ' + r.bg + '" style="height:' + h + 'px"></div><span class="font-label text-label-sm text-light-on-surface-variant text-center">' + r.name + '</span></div>';
+          }).join('');
+          el.innerHTML = '<div class="h-[280px] flex items-end justify-between gap-gutter-md pt-gutter-lg border-b border-light-outline-variant">' + bars + '</div>';
+          return;
+        }
+
+        // Default: Funnel or H-Bar
+        var html = rows.map(function (r) {
+          var align = state.chart === 'funnel' ? 'mx-auto' : '';
+          return '<div class="flex items-center gap-gutter-md"><span class="w-40 font-label text-label-md text-light-on-surface shrink-0">' + r.name + '</span><div class="flex-1 bg-light-surface-container-low rounded p-1"><div class="h-8 rounded-sm ' + r.bg + ' ' + align + ' flex items-center justify-end px-3" style="width:' + r.w + '"><span class="font-mono text-mono-md text-light-on-primary tabular-nums">' + r.val.toLocaleString('en-US') + '</span></div></div><span class="w-28 text-right font-body text-body-sm text-light-outline shrink-0">' + r.rate + '</span></div>';
+        }).join('');
+        el.innerHTML = '<div class="flex flex-col gap-gutter-sm">' + html + '</div><p class="mt-gutter-md font-body text-body-sm text-light-outline">Note: Funnel stage widths are illustrative to preserve legibility across large order-of-magnitude differences.</p>';
+      }
+
+      // Sync sliders and number inputs
+      [['rate-booking', 'rate-booking-num'], ['rate-attendance', 'rate-attendance-num'], ['rate-qualification', 'rate-qualification-num'], ['rate-win', 'rate-win-num']].forEach(function (pair) {
+        var r = document.getElementById(pair[0]), n = document.getElementById(pair[1]);
+        r.addEventListener('input', function () { n.value = r.value; compute(); });
+        n.addEventListener('input', function () { r.value = n.value; compute(); });
+      });
+
+      ['input-currency', 'input-target-rev', 'input-expected-rev', 'input-deal-value'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', compute);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mode = btn.getAttribute('data-mode');
+          document.querySelectorAll('.mode-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-light-surface-container-lowest', 'text-light-primary', 'shadow-sm');
+            b.classList.add('text-light-on-surface-variant');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.add('bg-light-surface-container-lowest', 'text-light-primary', 'shadow-sm');
+          btn.classList.remove('text-light-on-surface-variant');
+          compute();
+        });
+      });
+
+      document.querySelectorAll('.ws-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-tab');
+          document.querySelectorAll('.ws-tab').forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('border-light-primary', 'text-light-primary');
+            t.classList.add('border-transparent', 'text-light-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('border-light-primary', 'text-light-primary');
+          tab.classList.remove('border-transparent', 'text-light-on-surface-variant');
+          document.querySelectorAll('.ws-panel').forEach(function (p) { p.classList.add('hidden'); });
+          document.getElementById('panel-' + target).classList.remove('hidden');
+        });
+      });
+
+      document.querySelectorAll('.chart-type-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.chart = btn.getAttribute('data-chart');
+          document.querySelectorAll('.chart-type-btn').forEach(function (b) {
+            b.classList.remove('bg-light-primary', 'text-light-on-primary');
+            b.classList.add('text-light-on-surface-variant');
+          });
+          btn.classList.add('bg-light-primary', 'text-light-on-primary');
+          btn.classList.remove('text-light-on-surface-variant');
+          compute();
+        });
+      });
+
+      document.getElementById('btn-load-example').addEventListener('click', function () {
+        document.getElementById('input-target-rev').value = 100000;
+        document.getElementById('input-expected-rev').value = 40000;
+        document.getElementById('input-deal-value').value = 10000;
+        document.getElementById('rate-booking').value = document.getElementById('rate-booking-num').value = 10;
+        document.getElementById('rate-attendance').value = document.getElementById('rate-attendance-num').value = 80;
+        document.getElementById('rate-qualification').value = document.getElementById('rate-qualification-num').value = 25;
+        document.getElementById('rate-win').value = document.getElementById('rate-win-num').value = 20;
+        compute();
+      });
+
+      document.getElementById('btn-reset-calc').addEventListener('click', function () {
+        document.getElementById('input-target-rev').value = 0;
+        document.getElementById('input-expected-rev').value = 0;
+        document.getElementById('input-deal-value').value = 0;
+        compute();
+      });
+
+      var drawer = document.getElementById('settings-drawer');
+      document.getElementById('btn-open-settings').addEventListener('click', function () { drawer.classList.remove('hidden'); });
+      document.getElementById('btn-close-settings').addEventListener('click', function () { drawer.classList.add('hidden'); });
+      document.getElementById('btn-close-settings-2').addEventListener('click', function () { drawer.classList.add('hidden'); });
+
+      document.getElementById('btn-export-report').addEventListener('click', function () {
+        var toast = document.getElementById('export-toast');
+        toast.classList.remove('hidden');
+        setTimeout(function () { toast.classList.add('hidden'); }, 2500);
+      });
+
+      document.getElementById('btn-jump-econ').addEventListener('click', function () {
+        var acc = document.getElementById('accordion-economics');
+        acc.open = true;
+        acc.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      compute();
+    })();
+  </script>
+
+
+</body></html>

@@ -8,8 +8,8 @@ Related: [IMPLEMENTATION_PLAN.md](../05-engineering/IMPLEMENTATION_PLAN.md) | [O
 
 ## 2. Current Phase Summary
 
-- **Active Phase:** Phase 6 — Local PostgreSQL & Distributed Rate-Limit Verification Complete / Public Stitch UI & GCP Provisioning Pending
-- **Status:** `PHASE 6 LOCAL POSTGRESQL, PG RATE LIMITING & HTTP SMOKE TEST VERIFIED — PUBLIC STITCH UI, CONTAINER RUNTIME & GCP DEPLOYMENT PENDING`
+- **Active Phase:** Stitch Design Import & Audit Complete — Ready for Owner Review Before Frontend Implementation
+- **Status:** `STITCH DESIGNS IMPORTED (7 PAGES / 14 HTML FILES) — AUDIT & IMPLEMENTATION PLAN READY FOR OWNER REVIEW`
 - **Application Foundation:** Next.js (`15.5.29`), React (`^19.1.0`), TypeScript (`^5.8.3`), Tailwind CSS (`^4.1.8`), Zod (`^3.25.46`), Drizzle ORM (`0.45.4`, patched `GHSA-gpj5-g38j-94v9`) + `pg` (`^8.16.0`), Vitest (`3.2.7`).
 - **Implemented & Verified (Unit + Live Local PostgreSQL 17.12):**
   - Pure-TS calculation engine (`src/lib/calculator/`, `src/lib/requirements/category-suggestions.ts`, `src/lib/requirements/diagnostic-summary.ts`, `src/lib/research/normalization.ts`).
@@ -20,22 +20,23 @@ Related: [IMPLEMENTATION_PLAN.md](../05-engineering/IMPLEMENTATION_PLAN.md) | [O
   - Phase 5 & Phase 6 hardening, distributed rate limiting, SEO & release readiness: `Dockerfile` (`PORT=8080`, `output: "standalone"` in `next.config.ts`), `.dockerignore`, CSP/HSTS/security headers, `isAllowedOrigin` & `verifyTurnstileToken` (`src/lib/security/origin.ts`), `TRUSTED_PROXY_HOPS` & PostgreSQL-backed `checkRateLimitDistributed` (`src/lib/security/{rate-limit,rate-limit-pg}.ts`, `0003_phase6_rate_limit_buckets.sql`), structured logging (`src/lib/monitoring/logger.ts`), `robots.ts` / `sitemap.ts` / `src/lib/seo/metadata.ts`, neutral `error.tsx` / `not-found.tsx` boundaries, schema readiness probe in `GET /api/health`, [INFRASTRUCTURE_CONFIGURATION.md](../06-launch/INFRASTRUCTURE_CONFIGURATION.md), and `scripts/smoke-test.mjs`.
   - **Live Local PostgreSQL 17.12 (`jas_funnel_dev` via gitignored `.env.local`):** Migrations `0001`, `0002`, `0003` applied cleanly; all `5` PostgreSQL integration test suites (`analytics-db`, `network-db`, `rate-limit-db`, `requirements-db`, `research-db` — `11` integration tests) passed; live HTTP smoke test (`node scripts/smoke-test.mjs --base-url http://localhost:3100 --with-write`) passed (`GET /api/health` -> `200`, `POST /api/requirements` -> `201 REQ-2026-09A51A`, `CLI list-pending` verified, synthetic row cleaned up). `pnpm build`: standalone output `.next/standalone/server.js` verified.
 - **Blocked / Deferred:**
-  - Public UI pages (`/`, `/funnel`, `/requirements`, `/network`, `/about`, `/privacy`, `/terms`, `/thank-you`, `/sales-funnel-calculator` redirect) and browser E2E/a11y/responsive checks (`PENDING_STITCH_UI` — awaiting owner-approved `STITCH-01` – `STITCH-06` & brand hex tokens).
+  - Public UI pages (`/`, `/funnel`, `/requirements`, `/about`, `/privacy`, `/terms`, `/thank-you`, `/sales-funnel-calculator` redirect) and browser E2E/a11y/responsive checks (`STITCH_IMPORTED_AWAITING_REVIEW` — 7 pages / 14 HTML files imported into `design/stitch/pages/`; brand logo SVGs & audit discrepancy approvals pending; no `/network` page per confirmed 7-page architecture).
   - Container image build/runtime verification & live GCP provisioning (`docker` and `gcloud` CLIs are not installed locally; Cloud Run/Cloud SQL/Secret Manager/Cloud Armor/Turnstile/DNS remain `UNVERIFIED`).
   - WorkOS / JAS staff SSO authentication (`UNVERIFIED`), `/api/admin/*` HTTP routes (zero public admin routes exist), legal retention policy (`PENDING_LEGAL_POLICY`), and main JAS Connect production sync (`jas-adapter.ts`).
 
 ## 3. Milestone Tracker
 
-| Phase        | Description                                                                                                                                   | Status                                                            |
-| :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
-| **Phase 1**  | Complete Project Documentation + Technical Foundation (`src/`, DDL, `GET /api/health`, Vitest unit tests)                                     | `COMPLETED (DB CONNECTIVITY UNVERIFIED)`                          |
-| **Phase 2**  | Pure TS calculation engine, diagnostics, scenarios, privacy-safe summary/research helpers & unit tests                                        | `COMPLETED (UNIT-VERIFIED)`                                       |
-| **Phase 3A** | Backend APIs (`/api/requirements`, `/api/network/interests`, `/api/research`, `/api/events`, `/api/tools`), DDL 0002                          | `COMPLETED (UNIT-VERIFIED / LIVE DB UNVERIFIED)`                  |
-| **Phase 3B** | Design-independent browser clients (`src/lib/client/`), React hooks (`src/hooks/`), `COMPONENT_INVENTORY.md` & client tests                   | `COMPLETED (UNIT-VERIFIED / UI NOT IMPLEMENTED)`                  |
-| **Phase 3C** | Owner-authorized visualization builders (`src/lib/visualization/`), `useVisualization`, `VISUALIZATION_SPECIFICATION.md` & QA                 | `COMPLETED (UNIT-VERIFIED / UI NOT IMPLEMENTED)`                  |
-| **Phase 4**  | Backend internal management, qualification/routing, exports & doc sync (`DONE (UNIT-VERIFIED)`); Public Stitch UI (`STITCH-01` – `STITCH-06`) | `BACKEND DONE / PUBLIC UI NOT IMPLEMENTED (PENDING OWNER STITCH)` |
-| **Phase 5**  | Production hardening (`Dockerfile`, security headers, origin/Turnstile, SEO, logging), QA report, release matrix & launch runbooks            | `COMPLETED (UNIT & BUILD-VERIFIED / DB & STITCH UI PENDING)`      |
-| **Phase 6**  | Local PostgreSQL 17.12 verification, PG rate limiting (`0003`), HTTP smoke test; Stitch UI & GCP Cloud Run deployment pending                 | `LOCAL DB & SMOKE VERIFIED / STITCH UI, DOCKER & GCP PENDING`     |
+| Phase             | Description                                                                                                                                   | Status                                                            |
+| :---------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| **Phase 1**       | Complete Project Documentation + Technical Foundation (`src/`, DDL, `GET /api/health`, Vitest unit tests)                                     | `COMPLETED (DB CONNECTIVITY UNVERIFIED)`                          |
+| **Phase 2**       | Pure TS calculation engine, diagnostics, scenarios, privacy-safe summary/research helpers & unit tests                                        | `COMPLETED (UNIT-VERIFIED)`                                       |
+| **Phase 3A**      | Backend APIs (`/api/requirements`, `/api/network/interests`, `/api/research`, `/api/events`, `/api/tools`), DDL 0002                          | `COMPLETED (UNIT-VERIFIED / LIVE DB UNVERIFIED)`                  |
+| **Phase 3B**      | Design-independent browser clients (`src/lib/client/`), React hooks (`src/hooks/`), `COMPONENT_INVENTORY.md` & client tests                   | `COMPLETED (UNIT-VERIFIED / UI NOT IMPLEMENTED)`                  |
+| **Phase 3C**      | Owner-authorized visualization builders (`src/lib/visualization/`), `useVisualization`, `VISUALIZATION_SPECIFICATION.md` & QA                 | `COMPLETED (UNIT-VERIFIED / UI NOT IMPLEMENTED)`                  |
+| **Phase 4**       | Backend internal management, qualification/routing, exports & doc sync (`DONE (UNIT-VERIFIED)`); Public Stitch UI (`STITCH-01` – `STITCH-06`) | `BACKEND DONE / PUBLIC UI NOT IMPLEMENTED (PENDING OWNER STITCH)` |
+| **Phase 5**       | Production hardening (`Dockerfile`, security headers, origin/Turnstile, SEO, logging), QA report, release matrix & launch runbooks            | `COMPLETED (UNIT & BUILD-VERIFIED / DB & STITCH UI PENDING)`      |
+| **Phase 6**       | Local PostgreSQL 17.12 verification, PG rate limiting (`0003`), HTTP smoke test; container & GCP Cloud Run deployment pending                 | `LOCAL DB & SMOKE VERIFIED / DOCKER & GCP PENDING`                |
+| **Stitch Import** | Imported & audited 7-page Stitch export (`14` HTML files, `design-system.md`), `MANIFEST.md`, component mapping & implementation plan         | `COMPLETED — AWAITING OWNER AUDIT REVIEW BEFORE UI BUILD`         |
 
 ## 4. Active Blockers / Dependencies
 

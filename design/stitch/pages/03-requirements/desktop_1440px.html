@@ -1,0 +1,847 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit a Business Requirement — JAS Tools</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surf-the-web': '#1F3B8F',
+        'ethereal-green': '#D8ECD6',
+        'ethereal-green-tint': '#F2F8F1',
+        'ethereal-green-ink': '#1E3A1D',
+        'success': '#2E6B34',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B00',
+        'warning-container': '#FEF3C7',
+        'error': '#B91C1C',
+        'error-container': '#FEE2E2',
+        'light-primary': '#1F3B8F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#002374',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2C4A2B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D8ECD6',
+        'light-on-secondary-container': '#1A361C',
+        'light-background': '#FAF9FC',
+        'light-on-background': '#1A1B21',
+        'light-surface': '#FAF9FC',
+        'light-on-surface': '#1A1B21',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F8',
+        'light-surface-container': '#EEEDF4',
+        'light-surface-container-high': '#E5E4EC',
+        'light-on-surface-variant': '#444651',
+        'light-outline': '#6E707D',
+        'light-outline-variant': '#D5D6E0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'section-sm': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['68px', { lineHeight: '74px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-background text-light-on-background font-body antialiased selection:bg-ethereal-green selection:text-ethereal-green-ink" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Shared Navigation (Active route: Submit a Requirement) -->
+  <header class="sticky top-0 z-40 w-full bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-[1200px] mx-auto px-gutter-xl min-h-[76px] flex items-center justify-between gap-gutter-lg">
+      <a href="/" class="inline-flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" aria-label="JAS Tools Home">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary font-display text-title-md tracking-tight" data-design-text-token="title-md">JAS</span>
+        <span class="font-display text-title-lg text-light-on-surface" data-design-text-token="title-lg">JAS</span>
+        <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-ethereal-green text-ethereal-green-ink font-label text-label-sm" data-design-text-token="label-sm">Tools</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-xl">
+        <a href="/" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Tools</a>
+        <a href="/funnel" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Sales Funnel Calculator</a>
+        <a href="/requirements" aria-current="page" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-primary border-b-2 border-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Submit a Requirement</a>
+        <a href="/network" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">Network</a>
+        <a href="/about" class="inline-flex items-center min-h-[44px] font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" data-design-text-token="label-lg">About</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container-low hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="label-lg">Visit JAS Connect</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+        </a>
+        <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-drawer" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="hidden lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-xl py-gutter-lg">
+      <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-xs">
+        <a href="/" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant">Tools</a>
+        <a href="/funnel" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant">Sales Funnel Calculator</a>
+        <a href="/requirements" aria-current="page" class="flex items-center min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low font-label text-label-lg text-light-primary">Submit a Requirement</a>
+        <a href="/network" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant">Network</a>
+        <a href="/about" class="flex items-center min-h-[44px] px-gutter-sm rounded font-label text-label-lg text-light-on-surface-variant">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Concise Page Introduction -->
+    <section class="bg-light-surface-container-lowest border-b border-light-outline-variant py-gutter-xl">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-light-outline mb-gutter-sm">
+          <a href="/" class="font-body text-body-sm hover:text-light-primary" data-design-text-token="body-sm">JAS Tools</a>
+          <span aria-hidden="true">/</span>
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Business Requirements</span>
+        </nav>
+
+        <span class="block font-label text-label-sm uppercase text-light-outline mb-gutter-xs" data-design-text-token="label-sm">FROM INSIGHT TO ACTION</span>
+        <h1 class="font-headline text-headline-lg text-light-primary mb-gutter-sm" data-design-text-token="headline-lg">Tell us what your business needs.</h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl mb-gutter-md text-pretty" data-design-text-token="body-lg">
+          Looking for new customers, qualified meetings, suppliers, technology partners or business services? Tell JAS what your business needs so we can review your requirement and explore appropriate next steps.
+        </p>
+
+        <ul class="flex flex-wrap items-center gap-gutter-lg text-light-on-surface-variant">
+          <li class="inline-flex items-center gap-gutter-xs font-body text-body-sm" data-design-text-token="body-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+            <span>No account required.</span>
+          </li>
+          <li class="inline-flex items-center gap-gutter-xs font-body text-body-sm" data-design-text-token="body-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+            <span>Voluntary submission.</span>
+          </li>
+          <li class="inline-flex items-center gap-gutter-xs font-body text-body-sm" data-design-text-token="body-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">lock</span>
+            <span>Clear contact permissions.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Form Workspace -->
+    <section class="py-gutter-xl border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- LEFT COLUMN (~65-70% / 8 cols, max-w-[760px]) -->
+          <div class="lg:col-span-8 max-w-[760px] w-full">
+            <div class="p-gutter-xl rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+
+              <!-- 9. Three-Step Horizontal Progress Indicator -->
+              <div class="mb-gutter-xl">
+                <div class="grid grid-cols-3 gap-gutter-md mb-gutter-sm">
+                  <button type="button" data-step-nav="1" class="step-pill text-left pt-gutter-sm border-t-2 border-light-primary">
+                    <span class="block font-label text-label-md text-light-primary">1. Your requirement</span>
+                  </button>
+                  <button type="button" data-step-nav="2" class="step-pill text-left pt-gutter-sm border-t-2 border-light-outline-variant">
+                    <span class="block font-label text-label-md text-light-outline">2. Your business</span>
+                  </button>
+                  <button type="button" data-step-nav="3" class="step-pill text-left pt-gutter-sm border-t-2 border-light-outline-variant">
+                    <span class="block font-label text-label-md text-light-outline">3. Review and submit</span>
+                  </button>
+                </div>
+                <p id="step-counter" class="font-label text-label-sm uppercase text-light-outline" data-design-text-token="label-sm">Step 1 of 3</p>
+              </div>
+
+              <!-- Validation Error Summary Banner -->
+              <div id="validation-summary" class="hidden mb-gutter-lg p-gutter-md rounded bg-error-container border border-error text-error" role="alert">
+                <p class="font-label text-label-md mb-gutter-xs">Please check the following before continuing:</p>
+                <ul id="validation-list" class="list-disc pl-5 font-body text-body-sm"></ul>
+              </div>
+
+              <!-- API Error Banner (Simulated state switcher available for review) -->
+              <div id="api-error-banner" class="hidden mb-gutter-lg p-gutter-md rounded bg-warning-container border border-warning text-light-on-surface flex items-start justify-between gap-gutter-md" role="alert">
+                <div>
+                  <p class="font-label text-label-md text-warning">Temporary service issue</p>
+                  <p id="api-error-msg" class="font-body text-body-sm text-light-on-surface-variant">We couldn&#39;t submit your requirement right now. Your details are still here, and you can try again.</p>
+                </div>
+                <button type="button" id="btn-retry-submit" class="shrink-0 min-h-10 px-gutter-md rounded bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface">Try again</button>
+              </div>
+
+              <!-- STEP 1: YOUR REQUIREMENT -->
+              <div id="step-1" class="form-step flex flex-col gap-gutter-lg">
+                <div>
+                  <h2 class="font-headline text-headline-md text-light-primary mb-gutter-xs" data-design-text-token="headline-md">What does your business need?</h2>
+                  <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Choose the category that best describes your current business requirement.</p>
+                </div>
+
+                <!-- 12 Selectable Category Cards -->
+                <div id="category-grid" role="radiogroup" aria-label="Requirement category" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-sm">
+                  <!-- Populated cleanly in markup for accessibility -->
+                  <button type="button" role="radio" aria-checked="false" data-cat="Customer acquisition" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">person_add</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Customer acquisition</span>
+                    <span class="font-body text-body-sm text-light-outline">New customers or expansion</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Lead generation" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">track_changes</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Lead generation</span>
+                    <span class="font-body text-body-sm text-light-outline">Relevant prospect discovery</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="true" data-cat="Qualified meeting generation" class="cat-card text-left p-gutter-md rounded border-2 border-light-primary bg-ethereal-green-tint transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">event_available</span>
+                      <span class="cat-check material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Qualified meeting generation</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">Conversations with buyers</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Marketing services" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">campaign</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Marketing services</span>
+                    <span class="font-body text-body-sm text-light-outline">Campaign or growth support</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="CRM and sales software" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">apps</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">CRM and sales software</span>
+                    <span class="font-body text-body-sm text-light-outline">Sales technology evaluation</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Software development" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">code</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Software development</span>
+                    <span class="font-body text-body-sm text-light-outline">Application or tech services</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Recruitment" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">badge</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Recruitment</span>
+                    <span class="font-body text-body-sm text-light-outline">Talent or hiring partners</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Suppliers and procurement" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">inventory_2</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Suppliers and procurement</span>
+                    <span class="font-body text-body-sm text-light-outline">Products, materials, vendors</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Business partnerships" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">handshake</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Business partnerships</span>
+                    <span class="font-body text-body-sm text-light-outline">Commercial collaboration</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Business consulting" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">business_center</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Business consulting</span>
+                    <span class="font-body text-body-sm text-light-outline">Advisory or specialist help</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Funding connections" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">account_balance</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Funding connections</span>
+                    <span class="font-body text-body-sm text-light-outline">Relevant capital exploration</span>
+                  </button>
+
+                  <button type="button" role="radio" aria-checked="false" data-cat="Other" class="cat-card text-left p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors duration-state-change flex flex-col gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                    <div class="flex items-center justify-between w-full">
+                      <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">more_horiz</span>
+                      <span class="cat-check hidden material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                    </div>
+                    <span class="font-label text-label-md text-light-on-surface">Other</span>
+                    <span class="font-body text-body-sm text-light-outline">Other commercial need</span>
+                  </button>
+                </div>
+
+                <!-- Requirement Description -->
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <label for="req-desc" class="font-label text-label-lg text-light-on-surface">Describe your business requirement <span class="text-error">*</span></label>
+                    <span id="req-char-count" class="font-mono text-mono-md text-light-outline">0 / 2000</span>
+                  </div>
+                  <textarea id="req-desc" rows="4" maxlength="2000" placeholder="Tell us what you are looking for, what problem you are trying to solve and what a successful outcome would look like." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">
+                    <span class="font-label text-label-sm uppercase text-light-outline">Illustrative example:</span> We are a software development company looking to generate qualified meetings with mid-sized businesses in the United States.
+                  </p>
+                  <p class="font-body text-body-sm text-light-outline">
+                    Please avoid sharing passwords, confidential documents or personal information about other people.
+                  </p>
+                </div>
+
+                <!-- 12. Optional Commercial Context Accordion -->
+                <details class="rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                  <summary class="p-gutter-md cursor-pointer flex items-center justify-between list-none">
+                    <div>
+                      <span class="font-title text-title-md text-light-on-surface block">Add more details to your requirement</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">Optional — outcome, target markets, budget, and timeline</span>
+                    </div>
+                    <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">expand_more</span>
+                  </summary>
+                  <div class="p-gutter-md pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-md">
+                    <div>
+                      <label for="req-outcome" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Desired outcome (optional)</label>
+                      <input id="req-outcome" type="text" placeholder="e.g. Generate qualified sales meetings with relevant decision-makers." class="w-full min-h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                    </div>
+                    <div>
+                      <label for="req-markets" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Target markets (optional)</label>
+                      <input id="req-markets" type="text" placeholder="e.g. North America, India, UK" class="w-full min-h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                      <div>
+                        <label for="req-currency" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Currency</label>
+                        <select id="req-currency" class="w-full min-h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                          <option value="USD">USD</option>
+                          <option value="INR">INR</option>
+                          <option value="EUR">EUR</option>
+                          <option value="GBP">GBP</option>
+                          <option value="AED">AED</option>
+                          <option value="CAD">CAD</option>
+                          <option value="AUD">AUD</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="req-budget" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Estimated budget</label>
+                        <input id="req-budget" type="text" placeholder="Not decided" class="w-full min-h-10 px-3 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                      </div>
+                      <div>
+                        <label for="req-timeline" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Purchasing timeline</label>
+                        <select id="req-timeline" class="w-full min-h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+                          <option value>Not decided</option>
+                          <option>Immediately</option>
+                          <option>Within 30 days</option>
+                          <option>Within 1–3 months</option>
+                          <option>Within 3–6 months</option>
+                          <option>More than 6 months</option>
+                          <option>Currently exploring</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+                <!-- Step 1 Navigation -->
+                <div class="pt-gutter-md border-t border-light-surface-container-high flex flex-wrap items-center justify-between gap-gutter-md">
+                  <a href="/funnel" class="inline-flex items-center gap-gutter-xs min-h-[44px] font-label text-label-md text-light-on-surface-variant hover:text-light-primary">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                    <span>Return to JAS Funnel</span>
+                  </a>
+                  <button type="button" id="btn-to-step-2" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                    <span>Continue to business details</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 2: YOUR BUSINESS -->
+              <div id="step-2" class="form-step hidden flex flex-col gap-gutter-lg">
+                <div>
+                  <h2 class="font-headline text-headline-md text-light-primary mb-gutter-xs">Tell us about your business.</h2>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Help JAS understand the organization behind this requirement and who we may contact regarding it.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  <div>
+                    <label for="biz-name" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Full name <span class="text-error">*</span></label>
+                    <input id="biz-name" type="text" placeholder="Your full name" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-body text-body-md">
+                  </div>
+                  <div>
+                    <label for="biz-email" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Email address <span class="text-error">*</span></label>
+                    <input id="biz-email" type="email" placeholder="you@company.com" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-body text-body-md">
+                  </div>
+                  <div>
+                    <label for="biz-company" class="block font-label text-label-md text-light-on-surface mb-gutter-xs">Company name <span class="text-error">*</span></label>
+                    <input id="biz-company" type="text" placeholder="Your organization" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-body text-body-md">
+                  </div>
+                  <div>
+                    <label for="biz-role" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Designation or role (optional)</label>
+                    <input id="biz-role" type="text" placeholder="e.g. Founder, Sales Manager" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-body text-body-md">
+                  </div>
+                  <div>
+                    <label for="biz-website" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Company website (optional)</label>
+                    <input id="biz-website" type="url" placeholder="https://" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-body text-body-md">
+                  </div>
+                  <div>
+                    <label for="biz-phone" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Phone number (optional)</label>
+                    <input id="biz-phone" type="tel" placeholder="+1 555 0100" class="w-full min-h-10 px-3 rounded border border-light-outline-variant font-body text-body-md">
+                  </div>
+                  <div>
+                    <label for="biz-industry" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Industry (optional)</label>
+                    <select id="biz-industry" class="w-full min-h-10 rounded border border-light-outline-variant font-body text-body-md">
+                      <option value>Select industry</option>
+                      <option>Software and SaaS</option>
+                      <option>IT services and consulting</option>
+                      <option>Manufacturing</option>
+                      <option>Retail and e-commerce</option>
+                      <option>Marketing and advertising</option>
+                      <option>Financial services</option>
+                      <option>Healthcare</option>
+                      <option>Professional services</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="biz-size" class="block font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Company size (optional)</label>
+                    <select id="biz-size" class="w-full min-h-10 rounded border border-light-outline-variant font-body text-body-md">
+                      <option value>Prefer not to specify</option>
+                      <option>Individual or independent professional</option>
+                      <option>1–10 employees</option>
+                      <option>11–50 employees</option>
+                      <option>51–200 employees</option>
+                      <option>201–500 employees</option>
+                      <option>501–1,000 employees</option>
+                      <option>More than 1,000 employees</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="pt-gutter-md border-t border-light-surface-container-high flex items-center justify-between gap-gutter-md">
+                  <button type="button" id="btn-back-1" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                    <span>Back</span>
+                  </button>
+                  <button type="button" id="btn-to-step-3" class="inline-flex items-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+                    <span>Review requirement</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- STEP 3: REVIEW AND SUBMIT -->
+              <div id="step-3" class="form-step hidden flex flex-col gap-gutter-lg">
+                <div>
+                  <h2 class="font-headline text-headline-md text-light-primary mb-gutter-xs">Review your business requirement.</h2>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Confirm the information you want to share with JAS Connect.</p>
+                </div>
+
+                <!-- 18. Conditional Calculator Diagnostic Attachment -->
+                <div class="p-gutter-md rounded-md bg-ethereal-green-tint border border-ethereal-green flex flex-col gap-gutter-sm">
+                  <div class="flex items-start justify-between gap-gutter-md">
+                    <div>
+                      <h3 class="font-title text-title-md text-ethereal-green-ink">Include your JAS Funnel insights</h3>
+                      <p class="font-body text-body-sm text-light-on-surface-variant">You can optionally share a limited summary of your calculator analysis to help JAS understand your requirement.</p>
+                    </div>
+                  </div>
+                  <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                    <input id="attach-diag" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-md text-ethereal-green-ink">Include a summary of my calculator results.</span>
+                  </label>
+                  <details class="text-body-sm">
+                    <summary class="font-label text-label-sm text-light-primary cursor-pointer">View information to be shared</summary>
+                    <ul class="mt-gutter-xs pl-4 list-disc font-body text-body-sm text-light-on-surface-variant">
+                      <li>Source tool: JAS Funnel (Quarterly, USD, Incremental-gap mode)</li>
+                      <li>Revenue gap band &amp; meeting requirement range (exact inputs are omitted)</li>
+                    </ul>
+                  </details>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between pb-gutter-xs border-b border-light-outline-variant">
+                    <h3 class="font-title text-title-md text-light-on-surface">Requirement summary</h3>
+                    <button type="button" data-edit-step="1" class="font-label text-label-md text-light-primary hover:underline">Edit</button>
+                  </div>
+                  <p class="font-body text-body-sm"><span class="text-light-outline">Category:</span> <strong id="rev-cat" class="text-light-on-surface">Qualified meeting generation</strong></p>
+                  <p class="font-body text-body-sm"><span class="text-light-outline">Description:</span> <span id="rev-desc" class="text-light-on-surface">Not provided</span></p>
+                </div>
+
+                <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between pb-gutter-xs border-b border-light-outline-variant">
+                    <h3 class="font-title text-title-md text-light-on-surface">Business summary</h3>
+                    <button type="button" data-edit-step="2" class="font-label text-label-md text-light-primary hover:underline">Edit</button>
+                  </div>
+                  <p class="font-body text-body-sm"><span class="text-light-outline">Contact:</span> <span id="rev-contact" class="text-light-on-surface">Not provided</span></p>
+                  <p class="font-body text-body-sm"><span class="text-light-outline">Organization:</span> <span id="rev-org" class="text-light-on-surface">Not provided</span></p>
+                </div>
+
+                <!-- 20. Required Contact Authorization -->
+                <div class="p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs">
+                  <h3 class="font-title text-title-md text-light-on-surface">Permission to contact you</h3>
+                  <label class="inline-flex items-start gap-gutter-sm cursor-pointer pt-gutter-xs">
+                    <input id="auth-contact" type="checkbox" class="mt-1 rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                    <span class="font-label text-label-md text-light-on-surface">I authorize JAS Connect to contact me regarding this business requirement. <span class="text-error">*</span></span>
+                  </label>
+                  <p class="font-body text-body-sm text-light-outline pl-6">
+                    This permission applies to reviewing and following up on the requirement you are submitting. <a href="/privacy" class="text-light-primary underline">Read our privacy notice</a>.
+                  </p>
+                </div>
+
+                <!-- 21. Optional JAS Ecosystem Participation -->
+                <div class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+                  <div>
+                    <h3 class="font-title text-title-md text-light-on-surface">Explore more of the JAS ecosystem</h3>
+                    <p class="font-body text-body-sm text-light-outline">You can also express interest in participating in the JAS business network. These selections are optional.</p>
+                  </div>
+                  <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+                    <input type="checkbox" class="mt-1 rounded border-light-outline-variant text-light-primary">
+                    <span class="font-body text-body-sm text-light-on-surface"><strong>JAS Community:</strong> I&#39;m interested in learning more about JAS Community.</span>
+                  </label>
+                  <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+                    <input type="checkbox" class="mt-1 rounded border-light-outline-variant text-light-primary">
+                    <span class="font-body text-body-sm text-light-on-surface"><strong>Contributor network:</strong> I&#39;m interested in becoming a JAS contributor.</span>
+                  </label>
+                  <label class="inline-flex items-start gap-gutter-sm cursor-pointer">
+                    <input type="checkbox" class="mt-1 rounded border-light-outline-variant text-light-primary">
+                    <span class="font-body text-body-sm text-light-on-surface"><strong>Service-provider network:</strong> I&#39;m interested in registering my business as a service provider.</span>
+                  </label>
+                </div>
+
+                <!-- Final Submission Action -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-md">
+                    <button type="button" id="btn-back-2" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-md rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                      <span>Back</span>
+                    </button>
+                    <button type="button" id="btn-submit-req" class="flex-1 inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                      <span id="submit-label">Submit business requirement</span>
+                    </button>
+                  </div>
+                  <p class="font-body text-body-sm text-light-outline text-center">
+                    Your requirement will be submitted to JAS Connect for review. <a href="/privacy" class="underline hover:text-light-primary">Privacy policy</a> · <a href="/terms" class="underline hover:text-light-primary">Terms of use</a>.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (~30-35% / 4 cols): Supporting Context -->
+          <aside class="lg:col-span-4 flex flex-col gap-gutter-lg lg:sticky lg:top-24">
+            <!-- 23. Supporting Right-Side Panel -->
+            <div class="p-gutter-lg rounded-md bg-ethereal-green-tint border border-ethereal-green flex flex-col gap-gutter-md">
+              <h2 class="font-title text-title-lg text-ethereal-green-ink" data-design-text-token="title-lg">From a requirement to a relevant next step.</h2>
+
+              <div class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary font-bold">01</span>
+                <div>
+                  <h3 class="font-label text-label-lg text-ethereal-green-ink">Requirement review</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">JAS reviews the business requirement you submit.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary font-bold">02</span>
+                <div>
+                  <h3 class="font-label text-label-lg text-ethereal-green-ink">Business clarification</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Where appropriate, JAS may contact you to better understand your objectives and purchasing requirements.</p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary font-bold">03</span>
+                <div>
+                  <h3 class="font-label text-label-lg text-ethereal-green-ink">Relevant next steps</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Depending on your requirement, explore appropriate JAS services or potential authorized business connections.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 24. Supported Commercial Requirements Panel -->
+            <div class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-sm">
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Businesses can use this for</h3>
+              <ul class="grid grid-cols-1 gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+                <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">person_add</span>Finding new customers</li>
+                <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">event_available</span>Generating qualified meetings</li>
+                <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">inventory_2</span>Sourcing suppliers</li>
+                <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">code</span>Evaluating software services</li>
+                <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">campaign</span>Finding marketing partners</li>
+                <li class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">handshake</span>Exploring strategic partnerships</li>
+              </ul>
+            </div>
+
+            <!-- 25. Privacy and Trust Panel -->
+            <div class="p-gutter-lg rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface">You control what you share.</h3>
+              <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+                <li>• No account required.</li>
+                <li>• Your calculator results are not attached automatically.</li>
+                <li>• Optional participation permissions remain separate.</li>
+                <li>• Your requirement is reviewed before being treated as a verified opportunity.</li>
+              </ul>
+              <a href="/privacy" class="mt-gutter-xs font-label text-label-md text-light-primary hover:underline">Read our privacy policy</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 26. Optional Help Section (FAQs) -->
+    <section class="py-section-sm bg-light-surface-container-lowest">
+      <div class="max-w-[1200px] mx-auto px-gutter-xl">
+        <h2 class="font-headline text-headline-md text-light-on-surface mb-gutter-lg" data-design-text-token="headline-md">Before you submit</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">Can I submit a requirement without using JAS Funnel?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">Yes. This page works independently for any commercial, procurement, technology, or partnership requirement.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">Are business introductions guaranteed?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">No. Submitting a requirement allows JAS Connect to review your needs and explore relevant next steps without guaranteed outcomes.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">Will my calculator inputs be shared automatically?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">No. Exact calculator inputs stay in your browser unless you explicitly opt in to attach a safe diagnostic summary.</p>
+          </details>
+          <details class="p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+            <summary class="font-label text-label-lg text-light-on-surface cursor-pointer">Do I need to provide a budget?</summary>
+            <p class="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">No. Budget and timeline fields are optional and help provide context if you already have ranges in mind.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Footer -->
+  <footer class="bg-light-primary-container text-light-on-primary-container py-section-sm">
+    <div class="max-w-[1200px] mx-auto px-gutter-xl">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-ethereal-green/20">
+        <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-ethereal-green text-ethereal-green-ink font-display text-title-md">JAS</span>
+            <span class="font-display text-title-lg text-light-on-primary-container">JAS Tools</span>
+          </div>
+          <p class="font-body text-body-md text-ethereal-green max-w-sm">
+            Free business utilities by JAS Connect, built for better commercial decisions.
+          </p>
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green">Tools</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="/funnel" class="font-body text-body-sm text-light-on-primary-container hover:underline">JAS Funnel</a></li>
+            <li><a href="/" class="font-body text-body-sm text-light-on-primary-container hover:underline">All tools</a></li>
+            <li><a href="/requirements" class="font-body text-body-sm text-light-on-primary-container hover:underline">Submit a requirement</a></li>
+          </ul>
+        </div>
+        <div class="md:col-span-3 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green">Network</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="https://www.jasconnect.co.in/community" target="_blank" rel="noopener noreferrer" class="font-body text-body-sm text-light-on-primary-container hover:underline">JAS Community</a></li>
+            <li><a href="/network" class="font-body text-body-sm text-light-on-primary-container hover:underline">Contributor network</a></li>
+            <li><a href="/network" class="font-body text-body-sm text-light-on-primary-container hover:underline">Service-provider registration</a></li>
+          </ul>
+        </div>
+        <div class="md:col-span-2 flex flex-col gap-gutter-sm">
+          <h3 class="font-label text-label-sm uppercase text-ethereal-green">Company</h3>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li><a href="/about" class="font-body text-body-sm text-light-on-primary-container hover:underline">About JAS Tools</a></li>
+            <li><a href="https://www.jasconnect.co.in" target="_blank" rel="noopener noreferrer" class="font-body text-body-sm text-light-on-primary-container hover:underline">JAS Connect</a></li>
+            <li><a href="/privacy" class="font-body text-body-sm text-light-on-primary-container hover:underline">Privacy</a></li>
+            <li><a href="/terms" class="font-body text-body-sm text-light-on-primary-container hover:underline">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+        <p class="font-body text-body-sm text-ethereal-green">© 2026 JAS Connect. Made for builders.</p>
+        <p class="font-body text-body-sm text-ethereal-green">Calculations are planning estimates and do not guarantee business outcomes.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var selectedCat = 'Qualified meeting generation';
+
+      function goToStep(n) {
+        document.querySelectorAll('.form-step').forEach(function (s) { s.classList.add('hidden'); });
+        document.getElementById('step-' + n).classList.remove('hidden');
+        document.getElementById('step-counter').textContent = 'Step ' + n + ' of 3';
+        document.getElementById('validation-summary').classList.add('hidden');
+
+        document.querySelectorAll('.step-pill').forEach(function (pill, idx) {
+          var stepNum = idx + 1;
+          var label = pill.querySelector('span');
+          if (stepNum <= n) {
+            pill.classList.add('border-light-primary');
+            pill.classList.remove('border-light-outline-variant');
+            label.classList.add('text-light-primary');
+            label.classList.remove('text-light-outline');
+          } else {
+            pill.classList.remove('border-light-primary');
+            pill.classList.add('border-light-outline-variant');
+            label.classList.remove('text-light-primary');
+            label.classList.add('text-light-outline');
+          }
+        });
+
+        if (n === 3) {
+          document.getElementById('rev-cat').textContent = selectedCat;
+          document.getElementById('rev-desc').textContent = document.getElementById('req-desc').value.trim() || 'Not provided';
+          var name = document.getElementById('biz-name').value.trim();
+          var email = document.getElementById('biz-email').value.trim();
+          document.getElementById('rev-contact').textContent = (name || email) ? (name + ' (' + email + ')') : 'Not provided';
+          document.getElementById('rev-org').textContent = document.getElementById('biz-company').value.trim() || 'Not provided';
+        }
+      }
+
+      document.querySelectorAll('.cat-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          selectedCat = card.getAttribute('data-cat');
+          document.querySelectorAll('.cat-card').forEach(function (c) {
+            c.setAttribute('aria-checked', 'false');
+            c.classList.remove('border-2', 'border-light-primary', 'bg-ethereal-green-tint');
+            c.classList.add('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
+            c.querySelector('.cat-check').classList.add('hidden');
+          });
+          card.setAttribute('aria-checked', 'true');
+          card.classList.add('border-2', 'border-light-primary', 'bg-ethereal-green-tint');
+          card.classList.remove('border', 'border-light-outline-variant', 'bg-light-surface-container-lowest');
+          card.querySelector('.cat-check').classList.remove('hidden');
+        });
+      });
+
+      var desc = document.getElementById('req-desc');
+      desc.addEventListener('input', function () {
+        document.getElementById('req-char-count').textContent = desc.value.length + ' / 2000';
+      });
+
+      document.getElementById('btn-to-step-2').addEventListener('click', function () {
+        if (!desc.value.trim()) {
+          document.getElementById('validation-list').innerHTML = '<li>Please describe your business requirement before continuing.</li>';
+          document.getElementById('validation-summary').classList.remove('hidden');
+          desc.focus();
+          return;
+        }
+        goToStep(2);
+      });
+
+      document.getElementById('btn-back-1').addEventListener('click', function () { goToStep(1); });
+      document.getElementById('btn-back-2').addEventListener('click', function () { goToStep(2); });
+
+      document.getElementById('btn-to-step-3').addEventListener('click', function () {
+        var errs = [];
+        if (!document.getElementById('biz-name').value.trim()) errs.push('Full name is required.');
+        if (!document.getElementById('biz-email').value.trim()) errs.push('Email address is required.');
+        if (!document.getElementById('biz-company').value.trim()) errs.push('Company name is required.');
+        if (errs.length) {
+          document.getElementById('validation-list').innerHTML = errs.map(function (e) { return '<li>' + e + '</li>'; }).join('');
+          document.getElementById('validation-summary').classList.remove('hidden');
+          return;
+        }
+        goToStep(3);
+      });
+
+      document.querySelectorAll('[data-edit-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () { goToStep(Number(btn.getAttribute('data-edit-step'))); });
+      });
+
+      document.getElementById('btn-submit-req').addEventListener('click', function () {
+        if (!document.getElementById('auth-contact').checked) {
+          document.getElementById('validation-list').innerHTML = '<li>Please authorize JAS Connect to contact you regarding this business requirement.</li>';
+          document.getElementById('validation-summary').classList.remove('hidden');
+          return;
+        }
+        var btn = document.getElementById('btn-submit-req');
+        btn.disabled = true;
+        document.getElementById('submit-label').textContent = 'Submitting requirement…';
+      });
+    })();
+  </script>
+
+
+</body></html>

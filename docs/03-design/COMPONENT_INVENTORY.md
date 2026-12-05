@@ -68,52 +68,45 @@ Related: [COMPONENT_SPECIFICATION.md](COMPONENT_SPECIFICATION.md) | [FRONTEND_IN
 | `<DiagnosticAttachmentPreview />` | `NOT IMPLEMENTED` | `useRequirementForm` (`use-requirement-form.ts`), `useCalculator` | —                                                                                                                                                                 | `STITCH-03`   |
 | `<ConsentChecklist />`            | `NOT IMPLEMENTED` | `useRequirementForm` (`use-requirement-form.ts`)                  | `buildFieldErrorId`, `buildFieldDescriptionId` (`a11y.ts`)                                                                                                        | `STITCH-03`   |
 
-### 2.4 `/network` — Community, Contributor & Service Provider Interest
-
-| Component                 | Status            | Hooks (`src/hooks/`)                                      | Client Modules (`src/lib/client/`)                                                                                                                               | Stitch Design |
-| :------------------------ | :---------------- | :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------ |
-| `<NetworkInterestTabs />` | `NOT IMPLEMENTED` | `useNetworkForm` (`use-network-form.ts`)                  | —                                                                                                                                                                | `STITCH-04`   |
-| `<NetworkInterestForm />` | `NOT IMPLEMENTED` | `useNetworkForm` (`use-network-form.ts`), `useSubmission` | `submitNetworkInterest` (`network.ts`), `saveConfirmationContext`, `buildFieldErrorId`, `buildFieldDescriptionId` (`a11y.ts`), `trackToolEvent` (`analytics.ts`) | `STITCH-04`   |
-
-### 2.5 `/about` — About JAS Tools & Methodology
+### 2.4 `/about` — About JAS Tools & Methodology (`STITCH-04`)
 
 | Component                 | Status            | Hooks (`src/hooks/`) | Client Modules (`src/lib/client/`) | Stitch Design |
 | :------------------------ | :---------------- | :------------------- | :--------------------------------- | :------------ |
-| `<AboutPageContent />`    | `NOT IMPLEMENTED` | —                    | `trackToolEvent` (`analytics.ts`)  | `STITCH-05`   |
-| `<MethodologyOverview />` | `NOT IMPLEMENTED` | —                    | —                                  | `STITCH-05`   |
+| `<AboutPageContent />`    | `NOT IMPLEMENTED` | —                    | `trackToolEvent` (`analytics.ts`)  | `STITCH-04`   |
+| `<MethodologyOverview />` | `NOT IMPLEMENTED` | —                    | —                                  | `STITCH-04`   |
 
-### 2.6 `/privacy` — Privacy Notice & Data Boundaries
+### 2.5 `/privacy` — Privacy Notice & Data Boundaries (`STITCH-05`)
 
 | Component                  | Status            | Hooks (`src/hooks/`)                | Client Modules (`src/lib/client/`) | Stitch Design |
 | :------------------------- | :---------------- | :---------------------------------- | :--------------------------------- | :------------ |
-| `<PrivacyPolicyContent />` | `NOT IMPLEMENTED` | —                                   | —                                  | `STITCH-06`   |
-| `<DeviceDataControls />`   | `NOT IMPLEMENTED` | `useCalculator` (`clearStoredData`) | —                                  | `STITCH-06`   |
+| `<PrivacyPolicyContent />` | `NOT IMPLEMENTED` | —                                   | —                                  | `STITCH-05`   |
+| `<DeviceDataControls />`   | `NOT IMPLEMENTED` | `useCalculator` (`clearStoredData`) | —                                  | `STITCH-05`   |
 
-### 2.7 `/terms` — Terms of Use & Planning Disclaimer
+### 2.6 `/terms` — Terms of Use & Planning Disclaimer (`STITCH-06`)
 
 | Component               | Status            | Hooks (`src/hooks/`) | Client Modules (`src/lib/client/`) | Stitch Design |
 | :---------------------- | :---------------- | :------------------- | :--------------------------------- | :------------ |
 | `<TermsOfUseContent />` | `NOT IMPLEMENTED` | —                    | —                                  | `STITCH-06`   |
 
-### 2.8 `/thank-you` — Genuine Submission Confirmation
+### 2.7 `/thank-you` — Genuine Submission Confirmation (`STITCH-07`)
 
 | Component                         | Status            | Hooks (`src/hooks/`) | Client Modules (`src/lib/client/`)                                | Stitch Design |
 | :-------------------------------- | :---------------- | :------------------- | :---------------------------------------------------------------- | :------------ |
-| `<SubmissionConfirmationCard />`  | `NOT IMPLEMENTED` | —                    | `readConfirmationContext`, `clearConfirmationContext` (`a11y.ts`) | `STITCH-06`   |
-| `<MissingConfirmationFallback />` | `NOT IMPLEMENTED` | —                    | `readConfirmationContext` (`a11y.ts`)                             | `STITCH-06`   |
+| `<SubmissionConfirmationCard />`  | `NOT IMPLEMENTED` | —                    | `readConfirmationContext`, `clearConfirmationContext` (`a11y.ts`) | `STITCH-07`   |
+| `<MissingConfirmationFallback />` | `NOT IMPLEMENTED` | —                    | `readConfirmationContext` (`a11y.ts`)                             | `STITCH-07`   |
 
 ---
 
-## 3. Required Owner Deliverables Before Phase 4 UI Implementation
+## 3. Stitch Export Import Status (7-Page Architecture)
 
-1. **Google Stitch Design Exports (All 6 Required):**
-   - `STITCH-01`: JAS Tools Homepage (`/`)
+1. **Google Stitch Exports Imported (`design/stitch/pages/` — 7 Pages, 14 HTML Files):**
+   - `STITCH-01`: Homepage (`/`)
    - `STITCH-02`: JAS Funnel Calculator (`/funnel`)
-   - `STITCH-03`: Business Requirement Submission (`/requirements`)
-   - `STITCH-04`: Community & Contributor Network (`/network`)
-   - `STITCH-05`: About Page (`/about`)
-   - `STITCH-06`: Shared Navigation, Footer & Supporting Pages (`/privacy`, `/terms`, `/thank-you`)
-2. **JAS Brand Assets (`UNVERIFIED`):**
-   - Exact hex codes for _Pantone Surf the Web_ blue and _Ethereal Green_ (plus semantic surface/border/text tokens).
-   - Approved typography / Google Font or self-hosted font family names.
-   - Official JAS Connect / JAS Tools SVG logo marks and favicon set.
+   - `STITCH-03`: Business Requirement Submission (`/requirements`) — includes optional Community/Contributor/Service-Provider checkboxes (no separate `/network` route)
+   - `STITCH-04`: About JAS Tools (`/about`)
+   - `STITCH-05`: Privacy Policy (`/privacy`)
+   - `STITCH-06`: Terms of Use (`/terms`)
+   - `STITCH-07`: Submission Confirmation (`/thank-you`)
+     See [STITCH_DESIGN_INVENTORY.md](STITCH_DESIGN_INVENTORY.md), [STITCH_COMPONENT_MAPPING.md](STITCH_COMPONENT_MAPPING.md), and [FRONTEND_IMPLEMENTATION_PLAN.md](FRONTEND_IMPLEMENTATION_PLAN.md).
+2. **JAS Brand Assets (`UNVERIFIED` / Provisional in `design/stitch/shared/design-system.md`):**
+   - Provisional hex tokens (`#1F3B8F` Surf the Web blue, `#D8ECD6` / `#2C4A2B` Ethereal Green) and Google Fonts (`Archivo`, `Lato`, `Source Code Pro`) extracted from Stitch; official JAS Connect SVG logo marks remain missing.

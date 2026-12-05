@@ -19,3 +19,8 @@ coverage/
 # OS & Editor
 .DS_Store
 *.tsbuildinfo
+
+# Stitch raw exports & large reference binaries (organized pages/manifests stay tracked)
+design/stitch/raw/
+design/stitch/extracted/
+design/stitch/shared/references/
