@@ -9,12 +9,7 @@ export interface TooltipProps {
   className?: string;
 }
 
-export function Tooltip({
-  content,
-  children,
-  position = "top",
-  className = "",
-}: TooltipProps) {
+export function Tooltip({ content, children, position = "top", className = "" }: TooltipProps) {
   const [visible, setVisible] = useState(false);
   const tooltipId = useId();
 

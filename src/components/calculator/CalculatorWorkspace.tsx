@@ -1,0 +1,736 @@
+"use client";
+
+import {
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCopy,
+  Clock,
+  Download,
+  ExternalLink,
+  Filter,
+  LayoutDashboard,
+  Lightbulb,
+  ListChecks,
+  Lock,
+  Printer,
+  RotateCcw,
+  Settings,
+  SlidersHorizontal,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { RevenueDonutChart, VisualizationWorkspace } from "@/components/visualizations";
+import { DEFAULT_CALCULATOR_INPUT, useCalculator } from "@/hooks/use-calculator";
+import { useScenarios } from "@/hooks/use-scenarios";
+import { useVisualization } from "@/hooks/use-visualization";
+import { TOOL_ID, formatCurrency, formatInteger } from "@/lib/calculator";
+import { saveDiagnosticHandoff } from "@/lib/client/a11y";
+import { trackToolEvent } from "@/lib/client/analytics";
+import { formatSalesPlanText } from "@/lib/client/report-export";
+import { buildRevenueProgressData } from "@/lib/visualization";
+import { CalculatorInputPanel } from "./CalculatorInputPanel";
+import { DiagnosticsActionPlanPanel } from "./DiagnosticsActionPlanPanel";
+import { EconomicsCapacityPanel } from "./EconomicsCapacityPanel";
+import { KpiSummaryCards } from "./KpiSummaryCards";
+import { PrintableReportView } from "./PrintableReportView";
+import { ResearchContributionCard } from "./ResearchContributionCard";
+import { ScenarioSimulatorPanel } from "./ScenarioSimulatorPanel";
+import { SettingsDrawer } from "./SettingsDrawer";
+
+type WorkspaceTabId = "overview" | "funnel" | "scenarios" | "economics" | "action-plan";
+
+const WORKSPACE_TABS: Array<{
+  id: WorkspaceTabId;
+  label: string;
+  icon: typeof LayoutDashboard;
+}> = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "funnel", label: "Funnel", icon: Filter },
+  { id: "scenarios", label: "Scenarios", icon: SlidersHorizontal },
+  { id: "economics", label: "Economics", icon: Wallet },
+  { id: "action-plan", label: "Action Plan", icon: ListChecks },
+];
+
+/**
+ * Top-level JAS Funnel workspace matching Stitch `02-calculator`
+ * (`desktop_1440px.html` & `mobile_390px.html`).
+ */
+export function CalculatorWorkspace() {
+  const router = useRouter();
+  const {
+    input,
+    setInput,
+    updateInput,
+    analysis,
+    mode,
+    setMode,
+    saveLocallyEnabled,
+    setSaveLocallyEnabled,
+    clearStoredData,
+    resetCalculator,
+    getDiagnosticHandoff,
+  } = useCalculator();
+
+  const { baselineResult, scenarioResults, resetScenarios, previewScenario } = useScenarios(input);
+
+  const {
+    preferences,
+    setShowLabels,
+    setShowConversions,
+    emitVisualizationChanged,
+    emitScenarioComparisonViewed,
+  } = useVisualization(analysis, scenarioResults);
+
+  const [activeTab, setActiveTab] = useState<WorkspaceTabId>("overview");
+  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isExampleActive, setIsExampleActive] = useState<boolean>(true);
+  const hasTrackedStartRef = useRef<boolean>(false);
+  const economicsAccordionRef = useRef<HTMLDetailsElement | null>(null);
+
+  useEffect(() => {
+    void trackToolEvent({
+      toolId: TOOL_ID,
+      eventName: "tool_viewed",
+      metadata: {
+        sourceRoute: "/funnel",
+        reportingPeriod: input.planningPeriod,
+        currency: input.currency,
+        mode: input.mode,
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const revenueProgressDataset = useMemo(() => buildRevenueProgressData(analysis), [analysis]);
+
+  const activeResult = mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;
+
+  function showToast(message: string) {
+    setToastMessage(message);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === message ? null : prev));
+    }, 3200);
+  }
+
+  function handleFieldChanged(fieldName: string) {
+    setIsExampleActive(false);
+    if (!hasTrackedStartRef.current) {
+      hasTrackedStartRef.current = true;
+      void trackToolEvent({
+        toolId: TOOL_ID,
+        eventName: "calculator_started",
+        metadata: {
+          changedField: fieldName,
+          reportingPeriod: input.planningPeriod,
+          currency: input.currency,
+          mode: input.mode,
+        },
+      });
+    }
+  }
+
+  function handleLoadExample() {
+    setInput(DEFAULT_CALCULATOR_INPUT);
+    setIsExampleActive(true);
+    showToast("Reference example ($100k target / $40k expected / $10k deal) loaded.");
+  }
+
+  function handleReset() {
+    resetCalculator();
+    resetScenarios();
+    setIsExampleActive(true);
+    showToast("Calculator reset to default baseline.");
+  }
+
+  async function handleCopyReport() {
+    const text = formatSalesPlanText(analysis, input);
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Sales plan summary copied to clipboard.");
+      void trackToolEvent({
+        toolId: TOOL_ID,
+        eventName: "report_exported",
+        metadata: {
+          exportType: "copy",
+          reportingPeriod: input.planningPeriod,
+          currency: input.currency,
+          mode: input.mode,
+        },
+      });
+    } catch {
+      showToast("Unable to copy automatically — please use Print / Save PDF.");
+    }
+  }
+
+  function handlePrintReport() {
+    void trackToolEvent({
+      toolId: TOOL_ID,
+      eventName: "report_exported",
+      metadata: {
+        exportType: "print",
+        reportingPeriod: input.planningPeriod,
+        currency: input.currency,
+        mode: input.mode,
+      },
+    });
+    window.print();
+  }
+
+  function handleTabChange(nextTab: WorkspaceTabId) {
+    setActiveTab(nextTab);
+    if (nextTab === "scenarios") {
+      emitScenarioComparisonViewed();
+    }
+  }
+
+  function handleJumpToEconomics() {
+    const details = economicsAccordionRef.current;
+    if (details) {
+      details.open = true;
+      details.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function handleCtaRequirement() {
+    const handoff = getDiagnosticHandoff();
+    saveDiagnosticHandoff({
+      suggestedCategories: handoff.suggestedCategories.map((c) => c.category),
+      safeSummary: { ...handoff.safeSummary },
+      createdAt: new Date().toISOString(),
+    });
+    router.push("/requirements");
+  }
+
+  return (
+    <>
+      <div className="print:hidden">
+        {/* Compact Calculator Page Header */}
+        <section className="bg-white border-b border-[#D5D6E0] py-6">
+          <div className="max-w-[1340px] mx-auto px-5 lg:px-8">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[#6E707D] mb-2">
+              <Link href="/" className="text-[14px] hover:text-[#1F3B8F]">
+                JAS Tools
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-[14px]">Sales &amp; Growth</span>
+              <span aria-hidden="true">/</span>
+              <span className="font-sans text-[13px] font-bold text-[#1A1B21]">JAS Funnel</span>
+            </nav>
+
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <h1 className="font-display text-[32px] lg:text-[40px] leading-[38px] lg:leading-[46px] font-bold tracking-[-0.5px] text-[#1F3B8F]">
+                    JAS Funnel
+                  </h1>
+                  <span className="font-display text-[18px] font-bold text-[#444651]">
+                    Sales Funnel &amp; Revenue Gap Calculator
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-[4px] bg-[#D8ECD6] text-[#2C4A2B] font-sans text-[12px] font-bold">
+                    Know your gap. Plan your growth.
+                  </span>
+                </div>
+                <p className="text-[16px] leading-[24px] text-[#444651] max-w-2xl">
+                  Understand the prospects, meetings, qualified opportunities and deals your
+                  business needs to achieve its revenue goals.
+                </p>
+                <ul className="flex flex-wrap items-center gap-4 pt-1 text-[#444651]">
+                  <li className="inline-flex items-center gap-1.5 text-[14px]">
+                    <CheckCircle2 className="w-4 h-4 text-[#1F3B8F]" aria-hidden="true" />
+                    <span>Free to use.</span>
+                  </li>
+                  <li className="inline-flex items-center gap-1.5 text-[14px]">
+                    <CheckCircle2 className="w-4 h-4 text-[#1F3B8F]" aria-hidden="true" />
+                    <span>No sign-up.</span>
+                  </li>
+                  <li className="inline-flex items-center gap-1.5 text-[14px]">
+                    <Lock className="w-4 h-4 text-[#1F3B8F]" aria-hidden="true" />
+                    <span>Browser-side calculations.</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Header Actions */}
+              <div className="flex flex-wrap items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-white border border-[#D5D6E0] font-sans text-[13px] font-bold text-[#1A1B21] hover:bg-[#F4F3F8]"
+                >
+                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadExample}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6]"
+                >
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <span>Load example</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-white border border-[#D5D6E0] font-sans text-[13px] font-bold text-[#1A1B21] hover:bg-[#F4F3F8]"
+                >
+                  <Settings className="w-4 h-4" aria-hidden="true" />
+                  <span>Settings</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyReport}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-[#1F3B8F] text-white font-sans text-[13px] font-bold hover:bg-[#002374]"
+                >
+                  <ClipboardCopy className="w-4 h-4" aria-hidden="true" />
+                  <span>Copy report</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrintReport}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-white border border-[#D5D6E0] font-sans text-[13px] font-bold text-[#1F3B8F] hover:bg-[#F4F3F8]"
+                >
+                  <Printer className="w-4 h-4" aria-hidden="true" />
+                  <span>Print / PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Main Two-Column Responsive Workspace */}
+        <section className="py-8 border-b border-[#D5D6E0]">
+          <div className="max-w-[1340px] mx-auto px-5 lg:px-8">
+            <div className="flex flex-col lg:flex-row items-start gap-8">
+              <CalculatorInputPanel
+                input={input}
+                isExampleActive={isExampleActive}
+                onUpdateInput={updateInput}
+                onFieldChanged={handleFieldChanged}
+                economicsAccordionRef={economicsAccordionRef}
+              />
+
+              {/* Right Analytical Workspace */}
+              <div className="flex-1 min-w-0 w-full flex flex-col gap-6">
+                <KpiSummaryCards
+                  analysis={analysis}
+                  mode={mode}
+                  onModeChange={(nextMode) => setMode(nextMode)}
+                />
+
+                {/* 5-Tab Results Workspace */}
+                <div className="rounded-[12px] bg-white border border-[#D5D6E0] overflow-hidden">
+                  <div
+                    className="px-5 border-b border-[#D5D6E0] flex items-center gap-5 overflow-x-auto"
+                    role="tablist"
+                    aria-label="Analytical views"
+                  >
+                    {WORKSPACE_TABS.map((tab) => {
+                      const Icon = tab.icon;
+                      const selected = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={selected}
+                          aria-controls={`panel-${tab.id}`}
+                          id={`tab-${tab.id}`}
+                          onClick={() => handleTabChange(tab.id)}
+                          className={`inline-flex items-center gap-1.5 min-h-[48px] border-b-2 font-sans text-[14px] font-bold whitespace-nowrap transition-colors ${
+                            selected
+                              ? "border-[#1F3B8F] text-[#1F3B8F]"
+                              : "border-transparent text-[#444651] hover:text-[#1F3B8F]"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" aria-hidden="true" />
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Tab 1: Overview */}
+                  {activeTab === "overview" ? (
+                    <div
+                      id="panel-overview"
+                      role="tabpanel"
+                      aria-labelledby="tab-overview"
+                      className="p-6 flex flex-col gap-6"
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <div className="md:col-span-5">
+                          <RevenueDonutChart dataset={revenueProgressDataset} />
+                        </div>
+
+                        <div className="md:col-span-7 flex flex-col gap-3">
+                          <div className="flex items-center justify-between">
+                            <h3 className="font-display text-[18px] font-bold text-[#1A1B21]">
+                              Required activity summary
+                            </h3>
+                            <span className="font-sans text-[12px] font-bold text-[#6E707D]">
+                              Planning estimates
+                            </span>
+                          </div>
+
+                          <div className="divide-y divide-[#E5E4EC] border border-[#D5D6E0] rounded-[10px] overflow-hidden">
+                            <div className="px-4 py-2.5 flex items-center justify-between">
+                              <span className="text-[15px] text-[#444651]">Prospects required</span>
+                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                {activeResult.status === "VALID"
+                                  ? formatInteger(activeResult.requiredFunnel.prospects)
+                                  : "—"}
+                              </span>
+                            </div>
+                            <div className="px-4 py-2.5 flex items-center justify-between">
+                              <span className="text-[15px] text-[#444651]">
+                                Booked meetings required
+                              </span>
+                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                {activeResult.status === "VALID"
+                                  ? formatInteger(activeResult.requiredFunnel.bookedMeetings)
+                                  : "—"}
+                              </span>
+                            </div>
+                            <div className="px-4 py-2.5 flex items-center justify-between">
+                              <span className="text-[15px] text-[#444651]">
+                                Attended meetings required
+                              </span>
+                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                {activeResult.status === "VALID"
+                                  ? formatInteger(activeResult.requiredFunnel.attendedMeetings)
+                                  : "—"}
+                              </span>
+                            </div>
+                            <div className="px-4 py-2.5 flex items-center justify-between">
+                              <span className="text-[15px] text-[#444651]">
+                                Qualified opportunities required
+                              </span>
+                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                {activeResult.status === "VALID"
+                                  ? formatInteger(
+                                      activeResult.requiredFunnel.qualifiedOpportunities
+                                    )
+                                  : "—"}
+                              </span>
+                            </div>
+                            <div className="px-4 py-2.5 flex items-center justify-between bg-[#F2F8F1]">
+                              <span className="font-sans text-[15px] font-bold text-[#2C4A2B]">
+                                Closed deals required
+                              </span>
+                              <span className="font-mono text-[15px] font-bold text-[#2C4A2B] tabular-nums">
+                                {activeResult.status === "VALID"
+                                  ? formatInteger(activeResult.requiredFunnel.wonDeals)
+                                  : "—"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] flex items-start gap-3">
+                          <Lightbulb
+                            className="w-5 h-5 text-[#1F3B8F] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="font-sans text-[13px] font-bold text-[#1A1B21] mb-1">
+                              Key insight
+                            </p>
+                            <p className="text-[14px] leading-[20px] text-[#444651]">
+                              {activeResult.status === "VALID"
+                                ? `Under your current assumptions, generating ${formatCurrency(
+                                    activeResult.relevantRevenue,
+                                    activeResult.currency
+                                  )} requires approximately ${formatInteger(
+                                    activeResult.requiredFunnel.bookedMeetings
+                                  )} booked meetings.`
+                                : (activeResult.statusReason ??
+                                  "Provide a positive deal value and non-zero conversion rates to compute required meetings.")}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] flex items-start gap-3">
+                          <Clock
+                            className="w-5 h-5 text-[#6E707D] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <p className="font-sans text-[13px] font-bold text-[#1A1B21] mb-1">
+                              Sales-cycle timing note
+                            </p>
+                            <p className="text-[14px] leading-[20px] text-[#444651]">
+                              {analysis.salesCycle.status === "AVAILABLE" &&
+                              analysis.salesCycle.salesCycleDays !== null
+                                ? (analysis.salesCycle.warning ??
+                                  `With a ${analysis.salesCycle.salesCycleDays}-day average sales cycle in a ${input.planningPeriod} period (${analysis.salesCycle.planningHorizonDays} days), newly sourced prospects later in the period may close in the next period.`)
+                                : "Supply an optional average sales cycle (days) to evaluate pipeline closing timing against your reporting period."}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* Tab 2: Funnel Visualizations */}
+                  {activeTab === "funnel" ? (
+                    <div
+                      id="panel-funnel"
+                      role="tabpanel"
+                      aria-labelledby="tab-funnel"
+                      className="p-6"
+                    >
+                      <VisualizationWorkspace
+                        analysis={analysis}
+                        mode={mode}
+                        showLabels={preferences.showLabels}
+                        showConversions={preferences.showConversions}
+                        showComparison={preferences.showComparison}
+                        onToggleLabels={setShowLabels}
+                        onToggleConversions={setShowConversions}
+                        onVisualizationChanged={(vizId, chartType) =>
+                          emitVisualizationChanged(vizId, chartType, "REQUIRED_FUNNEL")
+                        }
+                      />
+                    </div>
+                  ) : null}
+
+                  {/* Tab 3: Scenarios & Sensitivity */}
+                  {activeTab === "scenarios" ? (
+                    <div
+                      id="panel-scenarios"
+                      role="tabpanel"
+                      aria-labelledby="tab-scenarios"
+                      className="p-6"
+                    >
+                      <ScenarioSimulatorPanel
+                        input={input}
+                        baselineResult={baselineResult}
+                        previewScenario={previewScenario}
+                        onScenarioChanged={(scenarioType) => {
+                          void trackToolEvent({
+                            toolId: TOOL_ID,
+                            eventName: "scenario_changed",
+                            metadata: {
+                              reportingPeriod: input.planningPeriod,
+                              currency: input.currency,
+                              mode: input.mode,
+                              changedField: scenarioType,
+                            },
+                          });
+                        }}
+                      />
+                    </div>
+                  ) : null}
+
+                  {/* Tab 4: Economics & Capacity */}
+                  {activeTab === "economics" ? (
+                    <div
+                      id="panel-economics"
+                      role="tabpanel"
+                      aria-labelledby="tab-economics"
+                      className="p-6"
+                    >
+                      <EconomicsCapacityPanel
+                        economics={analysis.economics}
+                        capacity={analysis.capacity}
+                        onJumpToEconomics={handleJumpToEconomics}
+                      />
+                    </div>
+                  ) : null}
+
+                  {/* Tab 5: Action Plan & Diagnostics */}
+                  {activeTab === "action-plan" ? (
+                    <div
+                      id="panel-action-plan"
+                      role="tabpanel"
+                      aria-labelledby="tab-action-plan"
+                      className="p-6"
+                    >
+                      <DiagnosticsActionPlanPanel
+                        diagnostics={analysis.diagnostics}
+                        actionPlan={analysis.actionPlan}
+                        getDiagnosticHandoff={getDiagnosticHandoff}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Persistent Commercial CTA Panel */}
+                <div className="p-7 rounded-[12px] bg-[#1F3B8F] text-white flex flex-col md:flex-row md:items-center justify-between gap-6 no-print">
+                  <div className="flex flex-col gap-1.5 max-w-xl">
+                    <span className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#D8ECD6]">
+                      FROM INSIGHT TO ACTION
+                    </span>
+                    <h3 className="font-display text-[24px] leading-[30px] font-semibold text-white">
+                      Turn your sales plan into action.
+                    </h3>
+                    <p className="text-[15px] leading-[22px] text-[#D8ECD6]">
+                      Need help generating qualified meetings, acquiring customers or finding
+                      relevant business partners? Tell JAS what your business needs.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <span className="px-2.5 py-0.5 rounded-[4px] bg-[#002374] font-sans text-[12px] font-bold text-[#D8ECD6]">
+                        Customer acquisition
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-[4px] bg-[#002374] font-sans text-[12px] font-bold text-[#D8ECD6]">
+                        Qualified meeting generation
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-[4px] bg-[#002374] font-sans text-[12px] font-bold text-[#D8ECD6]">
+                        Sales consulting
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleCtaRequirement}
+                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[8px] bg-[#D8ECD6] text-[#2C4A2B] font-sans text-[14px] font-bold hover:bg-white transition-colors"
+                    >
+                      <span>Submit your business requirement</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <a
+                      href="https://www.jasconnect.co.in"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[36px] font-sans text-[13px] font-bold text-white underline underline-offset-4"
+                    >
+                      <span>Learn how JAS Connect works</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Voluntary Banded Research Contribution */}
+                <ResearchContributionCard input={input} analysis={analysis} />
+
+                {/* Community Invitation */}
+                <div className="p-6 rounded-[12px] bg-[#F2F8F1] border border-[#D8ECD6] flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                  <div>
+                    <h3 className="font-display text-[18px] font-bold text-[#2C4A2B]">
+                      Grow with the JAS network
+                    </h3>
+                    <p className="text-[14px] text-[#444651]">
+                      Connect with founders in JAS Community or explore how JAS Tools supports B2B
+                      commercial teams.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <a
+                      href="https://www.jasconnect.co.in/community"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        void trackToolEvent({
+                          toolId: TOOL_ID,
+                          eventName: "community_link_clicked",
+                          metadata: { sourceRoute: "/funnel" },
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-[8px] bg-white border border-[#D5D6E0] font-sans text-[13px] font-bold text-[#1F3B8F] hover:bg-[#F4F3F8]"
+                    >
+                      <span>Explore JAS Community</span>
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    </a>
+                    <Link
+                      href="/about"
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-[8px] bg-[#1F3B8F] text-white font-sans text-[13px] font-bold hover:bg-[#002374]"
+                    >
+                      <span>About JAS Tools</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Educational Content & FAQs */}
+        <section className="py-12 bg-white">
+          <div className="max-w-[1340px] mx-auto px-5 lg:px-8">
+            <div className="max-w-3xl mb-8">
+              <h2 className="font-display text-[28px] lg:text-[36px] leading-[34px] lg:leading-[42px] font-semibold text-[#1A1B21] mb-3">
+                How the sales funnel calculator works
+              </h2>
+              <p className="text-[16px] leading-[24px] text-[#444651]">
+                JAS Funnel works backward from your revenue gap and average deal value to determine
+                required closed deals, then divides by each stage conversion rate (win rate,
+                qualification rate, attendance rate, and contact-to-booking rate).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <details className="p-4 rounded-[10px] bg-[#F4F3F8] border border-[#D5D6E0]">
+                <summary className="font-sans text-[15px] font-bold text-[#1A1B21] cursor-pointer">
+                  What is a sales funnel gap?
+                </summary>
+                <p className="mt-2 text-[14px] leading-[20px] text-[#444651]">
+                  It is the difference between your target revenue for the period and the revenue
+                  you already expect to close from current pipeline.
+                </p>
+              </details>
+              <details className="p-4 rounded-[10px] bg-[#F4F3F8] border border-[#D5D6E0]">
+                <summary className="font-sans text-[15px] font-bold text-[#1A1B21] cursor-pointer">
+                  Does JAS store my calculator information?
+                </summary>
+                <p className="mt-2 text-[14px] leading-[20px] text-[#444651]">
+                  No. All calculations run locally in your browser by default unless you explicitly
+                  choose to submit a requirement or contribute broad metric bands.
+                </p>
+              </details>
+              <details className="p-4 rounded-[10px] bg-[#F4F3F8] border border-[#D5D6E0]">
+                <summary className="font-sans text-[15px] font-bold text-[#1A1B21] cursor-pointer">
+                  What is the difference between total target and remaining gap?
+                </summary>
+                <p className="mt-2 text-[14px] leading-[20px] text-[#444651]">
+                  Remaining gap calculates only the additional pipeline needed beyond expected
+                  revenue, whereas total target models the entire revenue goal from scratch.
+                </p>
+              </details>
+              <details className="p-4 rounded-[10px] bg-[#F4F3F8] border border-[#D5D6E0]">
+                <summary className="font-sans text-[15px] font-bold text-[#1A1B21] cursor-pointer">
+                  Can I export my sales plan for free?
+                </summary>
+                <p className="mt-2 text-[14px] leading-[20px] text-[#444651]">
+                  Yes. You can copy your sales plan summary or print / save as PDF without
+                  registration or payment.
+                </p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <SettingsDrawer
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          saveLocallyEnabled={saveLocallyEnabled}
+          onToggleSaveLocally={setSaveLocallyEnabled}
+          onClearStoredData={() => {
+            clearStoredData();
+            showToast("Stored device data cleared.");
+          }}
+        />
+
+        {toastMessage ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-[8px] bg-[#002374] text-white shadow-lg font-sans text-[13px] font-bold flex items-center gap-2"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>{toastMessage}</span>
+          </div>
+        ) : null}
+      </div>
+
+      <PrintableReportView input={input} analysis={analysis} />
+    </>
+  );
+}

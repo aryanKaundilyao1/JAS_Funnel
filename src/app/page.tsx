@@ -1,64 +1,117 @@
-import { getToolById } from "@/lib/tools/registry";
+import Link from "next/link";
+import { ArrowDown, CheckCircle2, Lock } from "lucide-react";
+import { buildPageMetadata, ROUTE_SEO_DEFAULTS } from "@/lib/seo/metadata";
+import { getAllTools } from "@/lib/tools/registry";
+import {
+  HeroStagger,
+  SpotlightSurface,
+  TechnicalBackdrop,
+} from "@/components/home/MotionPrimitives";
+import { HeroProductPreview } from "@/components/home/HeroProductPreview";
+import { ToolDirectorySection } from "@/components/home/ToolDirectorySection";
+import { EcosystemSections } from "@/components/home/EcosystemSections";
+
+export const metadata = buildPageMetadata(ROUTE_SEO_DEFAULTS["/"]);
 
 export default function HomePage() {
-  const funnelTool = getToolById("JAS-TOOL-001");
+  const tools = getAllTools();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-16">
-      <div className="rounded-lg border border-[var(--jas-border)] bg-[var(--jas-surface)] p-8 shadow-xs">
-        <p className="inline-block rounded-sm border border-[var(--jas-border)] bg-[var(--jas-bg)] px-2.5 py-1 text-xs font-semibold tracking-wide text-[var(--jas-fg-muted)] uppercase">
-          Temporary Development Placeholder
-        </p>
+    <>
+      {/* Hero Section */}
+      <section className="relative bg-[#FAF9FC] border-b border-[#D5D6E0]">
+        <SpotlightSurface tone="blue" className="py-12 lg:py-20">
+          <TechnicalBackdrop />
+          <div className="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left Column (~48% / 6 cols) */}
+              <div className="lg:col-span-6 flex flex-col items-start gap-5 lg:gap-6">
+                <HeroStagger delayMs={0}>
+                  <span className="font-sans text-[12px] font-bold leading-[16px] tracking-[0.8px] uppercase text-[#6E707D]">
+                    FREE BUSINESS UTILITIES BY JAS CONNECT
+                  </span>
+                </HeroStagger>
 
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[var(--jas-fg)]">
-          JAS Tools — Foundation Active
-        </h1>
+                <HeroStagger delayMs={70}>
+                  <h1 className="font-[family-name:var(--font-display)] text-[36px] leading-[42px] sm:text-[52px] sm:leading-[58px] lg:text-[68px] lg:leading-[74px] tracking-[-0.75px] lg:tracking-[-1.5px] font-bold text-[#1F3B8F]">
+                    <span className="block">Better decisions.</span>
+                    <span className="block">Better business.</span>
+                  </h1>
+                </HeroStagger>
 
-        <p className="mt-2 text-sm leading-relaxed text-[var(--jas-fg-muted)]">
-          Next.js App Router is running. Public UI screens are intentionally deferred until
-          owner-approved Google Stitch designs and verified JAS Connect brand tokens are ready.
-        </p>
+                <HeroStagger delayMs={140}>
+                  <p className="font-sans text-[16px] leading-[24px] lg:text-[18px] lg:leading-[28px] text-[#444651] max-w-prose text-pretty">
+                    Free, practical business tools to understand your performance, plan your growth
+                    and discover your next opportunity.
+                  </p>
+                </HeroStagger>
 
-        {funnelTool ? (
-          <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--jas-border)] pt-5 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-xs font-medium text-[var(--jas-fg-muted)] uppercase">
-                Registered Tool
-              </dt>
-              <dd className="mt-0.5 font-medium text-[var(--jas-fg)]">
-                {funnelTool.name} ({funnelTool.id})
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-[var(--jas-fg-muted)] uppercase">
-                Availability Status
-              </dt>
-              <dd className="mt-0.5 font-medium text-[var(--jas-fg)]">{funnelTool.status}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-[var(--jas-fg-muted)] uppercase">
-                Canonical Route
-              </dt>
-              <dd className="mt-0.5 font-mono text-xs text-[var(--jas-fg)]">
-                {funnelTool.canonicalRoute}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-[var(--jas-fg-muted)] uppercase">Slug</dt>
-              <dd className="mt-0.5 font-mono text-xs text-[var(--jas-fg)]">{funnelTool.slug}</dd>
-            </div>
-          </dl>
-        ) : null}
+                <HeroStagger delayMs={210} className="w-full sm:w-auto">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
+                    <a
+                      href="#toolkit"
+                      className="group inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-[8px] bg-[#1F3B8F] text-white font-sans text-[15px] font-bold leading-[20px] transition-all duration-150 ease-out hover:bg-[#002374] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3B8F] focus-visible:ring-offset-2"
+                    >
+                      <span>Explore tools</span>
+                      <ArrowDown
+                        className="w-4 h-4 transition-transform duration-150 group-hover:translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
 
-        <div className="mt-6 border-t border-[var(--jas-border)] pt-5">
-          <a
-            href="/api/health"
-            className="inline-flex items-center rounded-md bg-[var(--jas-brand-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jas-brand-primary)]"
-          >
-            Check /api/health
-          </a>
-        </div>
-      </div>
-    </main>
+                    <Link
+                      href="/requirements"
+                      className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-[8px] bg-[#FFFFFF] text-[#1F3B8F] border border-[#D5D6E0] font-sans text-[15px] font-bold leading-[20px] transition-all duration-150 ease-out hover:bg-[#F4F3F8] hover:border-[#1F3B8F] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3B8F] focus-visible:ring-offset-2"
+                    >
+                      <span>Submit a requirement</span>
+                    </Link>
+                  </div>
+                </HeroStagger>
+
+                <HeroStagger delayMs={280}>
+                  <ul className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-x-6 gap-y-2 pt-1 text-[#444651]">
+                    <li className="inline-flex items-center gap-1.5">
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#1F3B8F] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="font-sans text-[14px] leading-[20px]">Free to use.</span>
+                    </li>
+                    <li className="inline-flex items-center gap-1.5">
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#1F3B8F] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="font-sans text-[14px] leading-[20px]">
+                        No sign-up required.
+                      </span>
+                    </li>
+                    <li className="inline-flex items-center gap-1.5">
+                      <Lock className="w-4 h-4 text-[#1F3B8F] shrink-0" aria-hidden="true" />
+                      <span className="font-sans text-[14px] leading-[20px]">
+                        Private calculations by default.
+                      </span>
+                    </li>
+                  </ul>
+                </HeroStagger>
+              </div>
+
+              {/* Right Column (~52% / 6 cols): Hero Product Preview */}
+              <div className="lg:col-span-6">
+                <HeroStagger delayMs={160}>
+                  <HeroProductPreview />
+                </HeroStagger>
+              </div>
+            </div>
+          </div>
+        </SpotlightSurface>
+      </section>
+
+      {/* Tool Directory Section */}
+      <ToolDirectorySection tools={tools} />
+
+      {/* How It Works, Requirement Intake Banner, Ecosystem, Trust & Privacy, Final CTA */}
+      <EcosystemSections />
+    </>
   );
 }

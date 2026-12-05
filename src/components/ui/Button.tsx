@@ -43,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       ...props
     },
-    ref,
+    ref
   ) => {
     const isDisabled = Boolean(disabled || isLoading);
 
@@ -59,7 +59,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {isLoading ? (
           <LoadingSpinner
             size="sm"
-            className={variant === "primary" || variant === "danger" ? "text-white" : "text-[#1F3B8F]"}
+            className={
+              variant === "primary" || variant === "danger" ? "text-white" : "text-[#1F3B8F]"
+            }
           />
         ) : (
           leftIcon
@@ -68,7 +70,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {!isLoading && rightIcon}
       </button>
     );
-  },
+  }
 );
 
 Button.displayName = "Button";

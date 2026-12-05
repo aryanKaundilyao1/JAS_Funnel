@@ -1,0 +1,150 @@
+"use client";
+
+import { ArrowRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertBanner, Badge, Button } from "@/components/ui";
+import type { DiagnosticHandoff } from "@/hooks/use-calculator";
+import { saveDiagnosticHandoff } from "@/lib/client/a11y";
+import type { ActionPlanItem, DiagnosticSeverity, SalesDiagnostic } from "@/types/calculator";
+
+export interface DiagnosticsActionPlanPanelProps {
+  diagnostics: SalesDiagnostic[];
+  actionPlan: ActionPlanItem[];
+  getDiagnosticHandoff: () => DiagnosticHandoff;
+}
+
+const SEVERITY_BADGE: Record<DiagnosticSeverity, "primary" | "warning" | "error"> = {
+  info: "primary",
+  warning: "warning",
+  critical: "error",
+};
+
+/**
+ * Displays deterministic sales diagnostics, prioritized action plan items,
+ * and a contextual CTA that stores only a privacy-safe diagnostic handoff in
+ * `sessionStorage` before navigating to `/requirements`.
+ */
+export function DiagnosticsActionPlanPanel({
+  diagnostics,
+  actionPlan,
+  getDiagnosticHandoff,
+}: DiagnosticsActionPlanPanelProps) {
+  const router = useRouter();
+
+  function handleNavigateToRequirements() {
+    const handoff = getDiagnosticHandoff();
+    saveDiagnosticHandoff({
+      suggestedCategories: handoff.suggestedCategories.map((item) => item.category),
+      safeSummary: { ...handoff.safeSummary },
+      createdAt: new Date().toISOString(),
+    });
+    router.push("/requirements");
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Your sales action plan &amp; diagnostics
+        </h3>
+        <p className="text-[13px] text-[#6E707D]">
+          Deterministic priorities derived from your funnel inputs.
+        </p>
+      </div>
+
+      {diagnostics.length > 0 ? (
+        <div className="flex flex-col gap-3">
+          <h4 className="font-sans text-[13px] font-bold uppercase tracking-[0.6px] text-[#444651]">
+            Diagnostic findings
+          </h4>
+          <div className="grid grid-cols-1 gap-3">
+            {diagnostics.map((diag) => (
+              <article
+                key={diag.id}
+                className="p-4 rounded-[10px] bg-[#FAF9FC] border border-[#D5D6E0] flex flex-col gap-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant={SEVERITY_BADGE[diag.severity]}>
+                    {diag.severity.toUpperCase()}
+                  </Badge>
+                  {diag.suggestedRequirementCategory ? (
+                    <span className="text-[12px] font-sans font-bold text-[#6E707D]">
+                      Related: {diag.suggestedRequirementCategory}
+                    </span>
+                  ) : null}
+                </div>
+                <h5 className="font-display text-[16px] font-bold text-[#1A1B21]">{diag.title}</h5>
+                <p className="text-[14px] leading-[20px] text-[#444651]">{diag.explanation}</p>
+                <p className="text-[13px] font-bold text-[#1F3B8F]">
+                  Recommended action: {diag.recommendedAction}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <AlertBanner variant="info" title="No active bottlenecks flagged">
+          Enter your target revenue, deal value, and conversion assumptions to generate tailored
+          diagnostics.
+        </AlertBanner>
+      )}
+
+      {actionPlan.length > 0 ? (
+        <div className="flex flex-col gap-3">
+          <h4 className="font-sans text-[13px] font-bold uppercase tracking-[0.6px] text-[#444651]">
+            Prioritized action plan
+          </h4>
+          <div className="flex flex-col gap-3">
+            {actionPlan.map((item) => (
+              <article
+                key={item.priority}
+                className="p-4 rounded-[10px] bg-[#F4F3F8] border border-[#D5D6E0] flex flex-col gap-1.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`px-2.5 py-0.5 rounded-[4px] font-sans text-[12px] font-bold ${
+                      item.priority === 1
+                        ? "bg-[#1F3B8F] text-white"
+                        : "bg-[#D8ECD6] text-[#2C4A2B]"
+                    }`}
+                  >
+                    Priority {item.priority}
+                  </span>
+                  <span className="font-mono text-[12px] text-[#6E707D]">
+                    {item.numericalEvidence}
+                  </span>
+                </div>
+                <h5 className="font-display text-[16px] font-bold text-[#1A1B21]">{item.title}</h5>
+                <p className="text-[14px] leading-[20px] text-[#444651]">{item.explanation}</p>
+                <p className="text-[13px] font-bold text-[#1F3B8F]">
+                  Next step: {item.suggestedNextStep}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="p-4 rounded-[10px] bg-[#F2F8F1] border border-[#D8ECD6] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div>
+          <p className="font-sans text-[14px] font-bold text-[#2C4A2B]">
+            Want help executing this plan?
+          </p>
+          <p className="text-[13px] text-[#444651]">
+            Share a requirement with JAS Connect. Only banded diagnostic categories are carried
+            over—never your exact revenue or funnel numbers.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={handleNavigateToRequirements}
+          className="shrink-0"
+        >
+          <span>Submit a requirement</span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
+}

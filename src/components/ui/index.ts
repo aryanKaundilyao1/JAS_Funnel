@@ -1,4 +1,9 @@
-export { Accordion, AccordionItem, type AccordionItemProps, type AccordionProps } from "./Accordion";
+export {
+  Accordion,
+  AccordionItem,
+  type AccordionItemProps,
+  type AccordionProps,
+} from "./Accordion";
 export { AlertBanner, type AlertBannerProps, type AlertBannerVariant } from "./AlertBanner";
 export { Badge, type BadgeProps, type BadgeVariant } from "./Badge";
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";

@@ -1,0 +1,382 @@
+"use client";
+
+import { RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui";
+import { SensitivityCurveChart } from "@/components/visualizations";
+import {
+  formatCurrency,
+  formatInteger,
+  formatPercentage,
+  type ScenarioDefinition,
+} from "@/lib/calculator";
+import { buildSensitivityVisualizationData } from "@/lib/visualization";
+import type {
+  CalculatorInput,
+  ScenarioComparisonResult,
+  ScenarioOverrides,
+  ScenarioType,
+} from "@/types/calculator";
+import type { SensitivityVariable } from "@/types/visualization";
+
+export interface ScenarioSimulatorPanelProps {
+  input: CalculatorInput;
+  baselineResult: ScenarioComparisonResult;
+  previewScenario: (scenario: ScenarioDefinition) => ScenarioComparisonResult;
+  onScenarioChanged?: (scenarioType: ScenarioType) => void;
+}
+
+const SENSITIVITY_OPTIONS: Array<{ value: SensitivityVariable; label: string }> = [
+  { value: "qualificationRate", label: "Qualification rate" },
+  { value: "contactToBookingRate", label: "Contact-to-booking rate" },
+  { value: "meetingAttendanceRate", label: "Meeting attendance rate" },
+  { value: "opportunityWinRate", label: "Opportunity win rate" },
+  { value: "averageDealValue", label: "Average deal value" },
+];
+
+function buildPresetDefinition(
+  type: ScenarioType,
+  input: CalculatorInput,
+  customOverrides: ScenarioOverrides
+): ScenarioDefinition {
+  switch (type) {
+    case "BASELINE":
+      return {
+        id: "preset-baseline",
+        type: "BASELINE",
+        label: "Baseline",
+        overrides: {},
+      };
+    case "IMPROVED_CONVERSION": {
+      const qual =
+        input.assumptions.qualificationRate === 25
+          ? 40
+          : Math.min(100, input.assumptions.qualificationRate + 15);
+      return {
+        id: "preset-improved-conversion",
+        type: "IMPROVED_CONVERSION",
+        label: `Improved qualification (${input.assumptions.qualificationRate}% → ${qual}%)`,
+        overrides: {
+          assumptions: { qualificationRate: qual },
+        },
+      };
+    }
+    case "INCREASED_OUTREACH": {
+      const booking = Math.min(
+        100,
+        Number((input.assumptions.contactToBookingRate * 1.5).toFixed(1))
+      );
+      return {
+        id: "preset-increased-outreach",
+        type: "INCREASED_OUTREACH",
+        label: `Improved booking (${input.assumptions.contactToBookingRate}% → ${booking}%)`,
+        overrides: {
+          assumptions: { contactToBookingRate: booking },
+        },
+      };
+    }
+    case "IMPROVED_DEAL_VALUE": {
+      const dealVal = Math.round(input.averageDealValue * 1.25);
+      return {
+        id: "preset-improved-deal",
+        type: "IMPROVED_DEAL_VALUE",
+        label: "Higher deal value (+25%)",
+        overrides: {
+          averageDealValue: dealVal,
+        },
+      };
+    }
+    case "CUSTOM":
+      return {
+        id: "preset-custom",
+        type: "CUSTOM",
+        label: "Custom scenario",
+        overrides: customOverrides,
+      };
+  }
+}
+
+function formatDelta(delta: number, baseline: number): { text: string; toneClass: string } {
+  if (delta === 0) {
+    return { text: "0 (0.0%)", toneClass: "text-[#6E707D]" };
+  }
+  const pct = baseline > 0 ? ((delta / baseline) * 100).toFixed(1) : "0.0";
+  const sign = delta > 0 ? "+" : "";
+  const toneClass = delta < 0 ? "text-[#2C4A2B] font-bold" : "text-[#9A5B00]";
+  return {
+    text: `${sign}${formatInteger(delta)} (${sign}${pct}%)`,
+    toneClass,
+  };
+}
+
+/**
+ * Interactive Scenario & Sensitivity tab panel.
+ * Models `BASELINE`, `IMPROVED_CONVERSION`, `INCREASED_OUTREACH`,
+ * `IMPROVED_DEAL_VALUE`, and `CUSTOM` without mutating baseline inputs.
+ */
+export function ScenarioSimulatorPanel({
+  input,
+  baselineResult,
+  previewScenario,
+  onScenarioChanged,
+}: ScenarioSimulatorPanelProps) {
+  const [selectedType, setSelectedType] = useState<ScenarioType>("IMPROVED_CONVERSION");
+  const [customOverrides, setCustomOverrides] = useState<ScenarioOverrides>({});
+  const [sensitivityVar, setSensitivityVar] = useState<SensitivityVariable>("qualificationRate");
+
+  const activeScenarioDef = useMemo(
+    () => buildPresetDefinition(selectedType, input, customOverrides),
+    [selectedType, input, customOverrides]
+  );
+
+  const scenarioComparison = useMemo(
+    () => previewScenario(activeScenarioDef),
+    [activeScenarioDef, previewScenario]
+  );
+
+  const sensitivityDataset = useMemo(
+    () => buildSensitivityVisualizationData(input, sensitivityVar, input.mode, 9),
+    [input, sensitivityVar]
+  );
+
+  const baseFunnel =
+    input.mode === "gap"
+      ? baselineResult.incrementalGapResult.requiredFunnel
+      : baselineResult.totalTargetResult.requiredFunnel;
+
+  const scenFunnel =
+    input.mode === "gap"
+      ? scenarioComparison.incrementalGapResult.requiredFunnel
+      : scenarioComparison.totalTargetResult.requiredFunnel;
+
+  const rows = [
+    {
+      label: "Required prospects",
+      baseline: baseFunnel.prospects,
+      scenario: scenFunnel.prospects,
+    },
+    {
+      label: "Required booked meetings",
+      baseline: baseFunnel.bookedMeetings,
+      scenario: scenFunnel.bookedMeetings,
+    },
+    {
+      label: "Required attended meetings",
+      baseline: baseFunnel.attendedMeetings,
+      scenario: scenFunnel.attendedMeetings,
+    },
+    {
+      label: "Required qualified opportunities",
+      baseline: baseFunnel.qualifiedOpportunities,
+      scenario: scenFunnel.qualifiedOpportunities,
+    },
+    {
+      label: "Required deals",
+      baseline: baseFunnel.wonDeals,
+      scenario: scenFunnel.wonDeals,
+    },
+  ];
+
+  const baselineSensitivityLabel =
+    sensitivityVar === "averageDealValue"
+      ? formatCurrency(input.averageDealValue, input.currency)
+      : formatPercentage(input.assumptions[sensitivityVar], 1);
+
+  function handlePresetChange(nextType: ScenarioType) {
+    setSelectedType(nextType);
+    onScenarioChanged?.(nextType);
+  }
+
+  function handleResetScenario() {
+    setSelectedType("BASELINE");
+    setCustomOverrides({});
+    onScenarioChanged?.("BASELINE");
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+            What if your sales performance improves?
+          </h3>
+          <p className="text-[13px] text-[#6E707D]">
+            Illustrative scenario modeling — does not alter your baseline assumptions.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="scenario-preset" className="sr-only">
+            Scenario preset
+          </label>
+          <select
+            id="scenario-preset"
+            value={selectedType}
+            onChange={(e) => handlePresetChange(e.target.value as ScenarioType)}
+            className="min-h-[40px] px-3 rounded-[8px] border border-[#D5D6E0] bg-white font-sans text-[13px] font-bold text-[#1A1B21]"
+          >
+            <option value="BASELINE">Baseline (Current assumptions)</option>
+            <option value="IMPROVED_CONVERSION">
+              Improved qualification ({input.assumptions.qualificationRate}% →{" "}
+              {input.assumptions.qualificationRate === 25
+                ? 40
+                : Math.min(100, input.assumptions.qualificationRate + 15)}
+              %)
+            </option>
+            <option value="INCREASED_OUTREACH">
+              Improved booking ({input.assumptions.contactToBookingRate}% →{" "}
+              {Math.min(100, Number((input.assumptions.contactToBookingRate * 1.5).toFixed(1)))}%)
+            </option>
+            <option value="IMPROVED_DEAL_VALUE">Higher deal value (+25%)</option>
+            <option value="CUSTOM">Custom scenario</option>
+          </select>
+
+          <Button type="button" variant="ghost" size="sm" onClick={handleResetScenario}>
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <span>Reset</span>
+          </Button>
+        </div>
+      </div>
+
+      {selectedType === "CUSTOM" ? (
+        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label
+              htmlFor="custom-qual-rate"
+              className="block font-sans text-[12px] font-bold text-[#444651] mb-1"
+            >
+              Qualification rate (%)
+            </label>
+            <input
+              id="custom-qual-rate"
+              type="number"
+              min={0}
+              max={100}
+              value={
+                customOverrides.assumptions?.qualificationRate ??
+                input.assumptions.qualificationRate
+              }
+              onChange={(e) => {
+                const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                setCustomOverrides((prev) => ({
+                  ...prev,
+                  assumptions: { ...(prev.assumptions ?? {}), qualificationRate: val },
+                }));
+              }}
+              className="w-full min-h-[38px] px-2.5 rounded-[6px] border border-[#D5D6E0] bg-white font-mono text-[14px] tabular-nums"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="custom-win-rate"
+              className="block font-sans text-[12px] font-bold text-[#444651] mb-1"
+            >
+              Opportunity win rate (%)
+            </label>
+            <input
+              id="custom-win-rate"
+              type="number"
+              min={0}
+              max={100}
+              value={
+                customOverrides.assumptions?.opportunityWinRate ??
+                input.assumptions.opportunityWinRate
+              }
+              onChange={(e) => {
+                const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                setCustomOverrides((prev) => ({
+                  ...prev,
+                  assumptions: { ...(prev.assumptions ?? {}), opportunityWinRate: val },
+                }));
+              }}
+              className="w-full min-h-[38px] px-2.5 rounded-[6px] border border-[#D5D6E0] bg-white font-mono text-[14px] tabular-nums"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="custom-deal-val"
+              className="block font-sans text-[12px] font-bold text-[#444651] mb-1"
+            >
+              Average deal value ({input.currency})
+            </label>
+            <input
+              id="custom-deal-val"
+              type="number"
+              min={0}
+              value={customOverrides.averageDealValue ?? input.averageDealValue}
+              onChange={(e) => {
+                const val = Math.max(0, Number(e.target.value) || 0);
+                setCustomOverrides((prev) => ({
+                  ...prev,
+                  averageDealValue: val,
+                }));
+              }}
+              className="w-full min-h-[38px] px-2.5 rounded-[6px] border border-[#D5D6E0] bg-white font-mono text-[14px] tabular-nums"
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="overflow-x-auto border border-[#D5D6E0] rounded-[8px]">
+        <table className="w-full text-left border-collapse">
+          <thead className="bg-[#F4F3F8] border-b border-[#D5D6E0] font-sans text-[12px] font-bold text-[#444651]">
+            <tr>
+              <th className="p-3.5">Pipeline metric</th>
+              <th className="p-3.5 text-right">Baseline</th>
+              <th className="p-3.5 text-right">Scenario</th>
+              <th className="p-3.5 text-right">Difference</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E5E4EC] text-[14px]">
+            {rows.map((row) => {
+              const delta = row.scenario - row.baseline;
+              const formatted = formatDelta(delta, row.baseline);
+              return (
+                <tr key={row.label}>
+                  <td className="p-3.5 font-sans font-bold text-[#1A1B21]">{row.label}</td>
+                  <td className="p-3.5 text-right font-mono tabular-nums">
+                    {formatInteger(row.baseline)}
+                  </td>
+                  <td className="p-3.5 text-right font-mono tabular-nums text-[#1F3B8F] font-bold">
+                    {formatInteger(row.scenario)}
+                  </td>
+                  <td className={`p-3.5 text-right font-mono tabular-nums ${formatted.toneClass}`}>
+                    {formatted.text}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-end gap-2">
+          <label
+            htmlFor="sensitivity-variable"
+            className="font-sans text-[13px] font-bold text-[#444651]"
+          >
+            Sensitivity variable:
+          </label>
+          <select
+            id="sensitivity-variable"
+            value={sensitivityVar}
+            onChange={(e) => setSensitivityVar(e.target.value as SensitivityVariable)}
+            className="min-h-[36px] px-2.5 rounded-[6px] border border-[#D5D6E0] bg-white font-sans text-[13px] text-[#1A1B21]"
+          >
+            {SENSITIVITY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <SensitivityCurveChart
+          dataset={sensitivityDataset}
+          baselineLabel={baselineSensitivityLabel}
+        />
+      </div>
+    </div>
+  );
+}

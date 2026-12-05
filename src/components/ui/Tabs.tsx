@@ -27,9 +27,7 @@ export function Tabs({
   className = "",
 }: TabsProps) {
   const baseId = useId();
-  const [internalTabId, setInternalTabId] = useState<string>(
-    defaultTabId ?? items[0]?.id ?? "",
-  );
+  const [internalTabId, setInternalTabId] = useState<string>(defaultTabId ?? items[0]?.id ?? "");
   const currentTabId = activeTabId ?? internalTabId;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -52,8 +50,7 @@ export function Tabs({
     if (event.key === "ArrowRight") {
       nextIndex = enabledIndices[(currentPos + 1) % enabledIndices.length];
     } else if (event.key === "ArrowLeft") {
-      nextIndex =
-        enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
+      nextIndex = enabledIndices[(currentPos - 1 + enabledIndices.length) % enabledIndices.length];
     } else if (event.key === "Home") {
       nextIndex = enabledIndices[0];
     } else if (event.key === "End") {

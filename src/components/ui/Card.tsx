@@ -10,8 +10,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const VARIANT_CLASSES: Record<CardVariant, string> = {
   default: "bg-[#FFFFFF] border border-[#D5D6E0]",
-  elevated:
-    "bg-[#FFFFFF] border border-[#D5D6E0] shadow-[0_12px_32px_rgba(26,27,33,0.06)]",
+  elevated: "bg-[#FFFFFF] border border-[#D5D6E0] shadow-[0_12px_32px_rgba(26,27,33,0.06)]",
   tint: "bg-[#F2F8F1] border border-[#D8ECD6]",
   muted: "bg-[#F4F3F8] border border-[#D5D6E0]",
 };
@@ -26,9 +25,7 @@ export function Card({
   return (
     <div
       className={`rounded-[12px] p-6 ${VARIANT_CLASSES[variant]} ${
-        interactive
-          ? "transition-colors duration-200 hover:border-[#1F3B8F]"
-          : ""
+        interactive ? "transition-colors duration-200 hover:border-[#1F3B8F]" : ""
       } ${className}`}
       {...props}
     >
@@ -37,11 +34,7 @@ export function Card({
   );
 }
 
-export function CardHeader({
-  className = "",
-  children,
-  ...props
-}: HTMLAttributes<HTMLDivElement>) {
+export function CardHeader({ className = "", children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div className={`flex flex-col gap-1.5 mb-4 ${className}`} {...props}>
       {children}
@@ -70,10 +63,7 @@ export function CardDescription({
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p
-      className={`font-sans text-[14px] leading-[20px] text-[#444651] ${className}`}
-      {...props}
-    >
+    <p className={`font-sans text-[14px] leading-[20px] text-[#444651] ${className}`} {...props}>
       {children}
     </p>
   );
@@ -91,11 +81,7 @@ export function CardContent({
   );
 }
 
-export function CardFooter({
-  className = "",
-  children,
-  ...props
-}: HTMLAttributes<HTMLDivElement>) {
+export function CardFooter({ className = "", children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={`mt-4 pt-4 border-t border-[#D5D6E0] flex items-center justify-between gap-3 ${className}`}

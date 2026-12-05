@@ -1,13 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 
 export type BadgeVariant =
-  | "default"
-  | "primary"
-  | "green"
-  | "success"
-  | "warning"
-  | "error"
-  | "outline";
+  "default" | "primary" | "green" | "success" | "warning" | "error" | "outline";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
@@ -37,12 +31,7 @@ export function Badge({
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-sans text-[12px] font-bold leading-[16px] tracking-[0.4px] ${VARIANT_CLASSES[variant]} ${className}`}
       {...props}
     >
-      {dot && (
-        <span
-          aria-hidden="true"
-          className="w-1.5 h-1.5 rounded-full bg-current shrink-0"
-        />
-      )}
+      {dot && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />}
       <span>{children}</span>
     </span>
   );

@@ -12,7 +12,7 @@ import {
 function buildDescribedBy(
   existing: string | undefined,
   hintId: string | undefined,
-  errorId: string | undefined,
+  errorId: string | undefined
 ): string | undefined {
   const parts = [existing, hintId, errorId].filter(Boolean);
   return parts.length > 0 ? parts.join(" ") : undefined;
@@ -39,7 +39,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       "aria-describedby": ariaDescribedBy,
       ...props
     },
-    ref,
+    ref
   ) => {
     const generatedId = useId();
     const inputId = id ?? generatedId;
@@ -102,7 +102,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
       </div>
     );
-  },
+  }
 );
 Input.displayName = "Input";
 
@@ -134,7 +134,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       "aria-describedby": ariaDescribedBy,
       ...props
     },
-    ref,
+    ref
   ) => {
     const generatedId = useId();
     const selectId = id ?? generatedId;
@@ -196,7 +196,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         )}
       </div>
     );
-  },
+  }
 );
 Select.displayName = "Select";
 
@@ -218,7 +218,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       "aria-describedby": ariaDescribedBy,
       ...props
     },
-    ref,
+    ref
   ) => {
     const generatedId = useId();
     const textareaId = id ?? generatedId;
@@ -268,7 +268,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         )}
       </div>
     );
-  },
+  }
 );
 Textarea.displayName = "Textarea";
 
@@ -289,7 +289,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       "aria-describedby": ariaDescribedBy,
       ...props
     },
-    ref,
+    ref
   ) => {
     const generatedId = useId();
     const checkboxId = id ?? generatedId;
@@ -322,10 +322,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               )}
             </label>
             {description && (
-              <p
-                id={descId}
-                className="font-sans text-[13px] leading-[18px] text-[#444651]"
-              >
+              <p id={descId} className="font-sans text-[13px] leading-[18px] text-[#444651]">
                 {description}
               </p>
             )}
@@ -342,12 +339,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         )}
       </div>
     );
-  },
+  }
 );
 Checkbox.displayName = "Checkbox";
 
-export interface SliderProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "onChange"> {
+export interface SliderProps extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "onChange"
+> {
   label: string;
   value: number;
   min: number;
@@ -374,7 +373,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
       "aria-describedby": ariaDescribedBy,
       ...props
     },
-    ref,
+    ref
   ) => {
     const generatedId = useId();
     const sliderId = id ?? generatedId;
@@ -417,6 +416,6 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
         )}
       </div>
     );
-  },
+  }
 );
 Slider.displayName = "Slider";

@@ -73,10 +73,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav
-          aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-8"
-        >
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8">
           {NAV_ITEMS.map((item) => {
             if (item.external) {
               return (

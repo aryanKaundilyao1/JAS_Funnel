@@ -125,3 +125,57 @@ export function clearConfirmationContext(): void {
     }
   }
 }
+
+export interface DiagnosticHandoffContext {
+  suggestedCategories: string[];
+  safeSummary: Record<string, unknown>;
+  createdAt: string;
+}
+
+const DIAGNOSTIC_HANDOFF_KEY = "jas_funnel_diagnostic_handoff_v1";
+let inMemoryDiagnosticHandoff: DiagnosticHandoffContext | null = null;
+
+export function saveDiagnosticHandoff(handoff: DiagnosticHandoffContext): void {
+  inMemoryDiagnosticHandoff = handoff;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(DIAGNOSTIC_HANDOFF_KEY, JSON.stringify(handoff));
+    } catch {
+      // Fallback to memory.
+    }
+  }
+}
+
+export function readDiagnosticHandoff(): DiagnosticHandoffContext | null {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(DIAGNOSTIC_HANDOFF_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<DiagnosticHandoffContext>;
+        if (
+          parsed &&
+          Array.isArray(parsed.suggestedCategories) &&
+          parsed.safeSummary &&
+          typeof parsed.safeSummary === "object"
+        ) {
+          inMemoryDiagnosticHandoff = parsed as DiagnosticHandoffContext;
+          return inMemoryDiagnosticHandoff;
+        }
+      }
+    } catch {
+      // Fallback to memory.
+    }
+  }
+  return inMemoryDiagnosticHandoff;
+}
+
+export function clearDiagnosticHandoff(): void {
+  inMemoryDiagnosticHandoff = null;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.removeItem(DIAGNOSTIC_HANDOFF_KEY);
+    } catch {
+      // Ignore.
+    }
+  }
+}

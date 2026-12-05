@@ -41,10 +41,7 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${archivo.variable} ${lato.variable} ${sourceCodePro.variable}`}
-    >
+    <html lang="en" className={`${archivo.variable} ${lato.variable} ${sourceCodePro.variable}`}>
       <body className="min-h-screen flex flex-col bg-[#FAF9FC] text-[#1A1B21] font-sans antialiased selection:bg-[#D8ECD6] selection:text-[#2C4A2B]">
         <a
           href="#main-content"

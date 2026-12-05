@@ -2,10 +2,7 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer
-      data-print-hidden="true"
-      className="bg-[#002374] text-white py-12"
-    >
+    <footer data-print-hidden="true" className="bg-[#002374] text-white py-12">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#D8ECD6]/20">
           <div className="md:col-span-4 flex flex-col gap-3">

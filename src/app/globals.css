@@ -14,29 +14,29 @@
  */
 @theme inline {
   /* Provisional Brand Colors (Unverified) */
-  --color-surf-blue: #1F3B8F;
+  --color-surf-blue: #1f3b8f;
   --color-surf-blue-dark: #002374;
-  --color-ethereal-green: #D8ECD6;
-  --color-ethereal-green-tint: #F2F8F1;
-  --color-ethereal-green-ink: #2C4A2B;
+  --color-ethereal-green: #d8ecd6;
+  --color-ethereal-green-tint: #f2f8f1;
+  --color-ethereal-green-ink: #2c4a2b;
 
   /* Provisional Surface & Ink Tokens (Unverified) */
-  --color-bg: #FAF9FC;
-  --color-surface: #FFFFFF;
-  --color-surface-low: #F4F3F8;
-  --color-surface-mid: #EEEDF4;
-  --color-surface-high: #E5E4EC;
-  --color-ink: #1A1B21;
+  --color-bg: #faf9fc;
+  --color-surface: #ffffff;
+  --color-surface-low: #f4f3f8;
+  --color-surface-mid: #eeedf4;
+  --color-surface-high: #e5e4ec;
+  --color-ink: #1a1b21;
   --color-ink-muted: #444651;
-  --color-outline: #6E707D;
-  --color-outline-subtle: #D5D6E0;
+  --color-outline: #6e707d;
+  --color-outline-subtle: #d5d6e0;
 
   /* Provisional Semantic Status Colors (Unverified) */
-  --color-success: #2E6B34;
-  --color-warning: #9A5B00;
-  --color-warning-bg: #FEF3C7;
-  --color-error: #B91C1C;
-  --color-error-bg: #FEE2E2;
+  --color-success: #2e6b34;
+  --color-warning: #9a5b00;
+  --color-warning-bg: #fef3c7;
+  --color-error: #b91c1c;
+  --color-error-bg: #fee2e2;
 
   /* Typography Variables (loaded via next/font/google in layout.tsx) */
   --font-archivo: var(--font-archivo);

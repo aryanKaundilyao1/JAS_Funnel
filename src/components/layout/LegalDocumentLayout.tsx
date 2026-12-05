@@ -63,7 +63,7 @@ export function LegalDocumentLayout({
       {
         rootMargin: "-96px 0px -65% 0px",
         threshold: 0,
-      },
+      }
     );
 
     for (const el of elements) {
@@ -113,10 +113,7 @@ export function LegalDocumentLayout({
               </p>
             </div>
 
-            <div
-              data-print-hidden="true"
-              className="flex flex-wrap items-center gap-2.5"
-            >
+            <div data-print-hidden="true" className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -228,9 +225,7 @@ export function LegalDocumentLayout({
           </aside>
 
           {/* Right Column: Full Document Content */}
-          <article className="max-w-[780px] flex flex-col gap-8">
-            {children}
-          </article>
+          <article className="max-w-[780px] flex flex-col gap-8">{children}</article>
         </div>
       </section>
     </div>
