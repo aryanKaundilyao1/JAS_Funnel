@@ -2,50 +2,87 @@
 
 /*
  * ============================================================================
- * JAS Tools / JAS Funnel — Design Tokens
+ * JAS Tools / JAS Funnel — Design System Tokens
  * ============================================================================
- * STATUS: TEMPORARY DEVELOPMENT VALUES (UNVERIFIED)
+ * STATUS: PROVISIONAL STITCH VALUES (UNVERIFIED)
  *
- * Do NOT treat these hex values as final production brand tokens.
- * Official JAS Connect tokens — Pantone "Surf the Web" blue, "Ethereal Green",
- * neutral palette, and typography stack — are pending owner verification and
- * asset extraction from https://www.jasconnect.co.in.
+ * The hex tokens below are provisional values derived from the Stitch design
+ * system (design/stitch/shared/design-system.md) and are pending official
+ * JAS Connect brand verification and asset extraction from
+ * https://www.jasconnect.co.in.
  * ============================================================================
  */
-:root {
-  /* TEMPORARY DEVELOPMENT VALUE (UNVERIFIED) — placeholder for Pantone Surf the Web blue */
-  --jas-brand-primary: #1d4ed8;
-  /* TEMPORARY DEVELOPMENT VALUE (UNVERIFIED) — placeholder for Ethereal Green */
-  --jas-brand-accent: #10b981;
+@theme inline {
+  /* Provisional Brand Colors (Unverified) */
+  --color-surf-blue: #1F3B8F;
+  --color-surf-blue-dark: #002374;
+  --color-ethereal-green: #D8ECD6;
+  --color-ethereal-green-tint: #F2F8F1;
+  --color-ethereal-green-ink: #2C4A2B;
 
-  /* TEMPORARY DEVELOPMENT VALUES (UNVERIFIED) — neutral surfaces & ink */
-  --jas-bg: #f8fafc;
-  --jas-surface: #ffffff;
-  --jas-fg: #0f172a;
-  --jas-fg-muted: #475569;
-  --jas-border: #cbd5e1;
+  /* Provisional Surface & Ink Tokens (Unverified) */
+  --color-bg: #FAF9FC;
+  --color-surface: #FFFFFF;
+  --color-surface-low: #F4F3F8;
+  --color-surface-mid: #EEEDF4;
+  --color-surface-high: #E5E4EC;
+  --color-ink: #1A1B21;
+  --color-ink-muted: #444651;
+  --color-outline: #6E707D;
+  --color-outline-subtle: #D5D6E0;
 
-  /* TEMPORARY DEVELOPMENT VALUE (UNVERIFIED) — pending verified JAS font stack */
-  --jas-font-sans:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  /* Provisional Semantic Status Colors (Unverified) */
+  --color-success: #2E6B34;
+  --color-warning: #9A5B00;
+  --color-warning-bg: #FEF3C7;
+  --color-error: #B91C1C;
+  --color-error-bg: #FEE2E2;
+
+  /* Typography Variables (loaded via next/font/google in layout.tsx) */
+  --font-archivo: var(--font-archivo);
+  --font-lato: var(--font-lato);
+  --font-source-code-pro: var(--font-source-code-pro);
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--jas-bg);
-    color: var(--jas-fg);
-    font-family: var(--jas-font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-surf-blue);
+    outline-offset: 2px;
+  }
 }
 
-/* Base print rules for clean browser Save as PDF exports */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print rules for clean browser Save as PDF exports */
 @media print {
   @page {
     margin: 1.5cm;
@@ -57,8 +94,13 @@
     color: #000000 !important;
   }
 
+  [data-print-hidden="true"],
   .no-print {
     display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
   }
 
   a[href]::after {

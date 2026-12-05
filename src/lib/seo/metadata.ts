@@ -10,7 +10,7 @@ export interface PageSeoParams {
 }
 
 export type AppSeoRoute =
-  "/" | "/funnel" | "/requirements" | "/network" | "/about" | "/privacy" | "/terms" | "/thank-you";
+  "/" | "/funnel" | "/requirements" | "/about" | "/privacy" | "/terms" | "/thank-you";
 
 /**
  * Resolves the canonical base URL from `NEXT_PUBLIC_APP_URL`,
@@ -101,12 +101,6 @@ export const ROUTE_SEO_DEFAULTS: Record<AppSeoRoute, PageSeoParams> = {
       "Submit a structured B2B project or growth requirement to connect with relevant service partners via JAS Connect.",
     path: "/requirements",
   },
-  "/network": {
-    title: "Join the JAS Connect Network | JAS Tools",
-    description:
-      "Express interest in joining the JAS Connect ecosystem of B2B specialists, agencies, and growth partners.",
-    path: "/network",
-  },
   "/about": {
     title: "About JAS Tools | JAS Connect",
     description:
@@ -141,7 +135,6 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly Exclude<AppSeoRoute, "/thank-you"
   "/",
   "/funnel",
   "/requirements",
-  "/network",
   "/about",
   "/privacy",
   "/terms",
