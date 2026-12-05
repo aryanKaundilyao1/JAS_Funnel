@@ -265,9 +265,18 @@ export default function TermsPage() {
             05. Business requirement submissions
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Visitors may voluntarily submit commercial requirements—including requirement
-            categories, descriptions, contact and company information, optional budgets, target
-            markets, purchasing timelines and optional authorized diagnostic summaries.
+            Visitors may voluntarily submit commercial requirements through either the detailed{" "}
+            <span className="font-mono text-[14px]">/requirements</span> form or the{" "}
+            <strong className="text-[#1A1B21]">Quick Business Enquiry</strong> on{" "}
+            <span className="font-mono text-[14px]">/funnel</span>—including requirement categories,
+            descriptions or short notes, contact and company information (with an optional phone
+            number), optional budgets, target markets, purchasing timelines and an optional
+            authorized diagnostic summary (&ldquo;Include a limited summary of my calculator
+            results.&rdquo;, unchecked by default). If you hand off from Quick Business Enquiry to{" "}
+            <span className="font-mono text-[14px]">/requirements</span>, your partial inputs are
+            carried over locally via browser{" "}
+            <span className="font-mono text-[13px]">sessionStorage</span> until you choose to
+            submit.
           </p>
           <div className="p-6 rounded-[12px] bg-[#F4F3F8] border border-[#D5D6E0] flex flex-col gap-4">
             <span className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#444651]">

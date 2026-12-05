@@ -98,7 +98,7 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
     rateLimitBuckets,
   ];
 
-  it("matches all 9 Drizzle table names and columns against 0001, 0002, and 0003 SQL migrations", async () => {
+  it("matches all 9 Drizzle table names and columns against 0001, 0002, 0003, and 0004 SQL migrations", async () => {
     const migration0001 = await readFile(
       path.join(ROOT_DIR, "database/migrations/0001_initial_schema.sql"),
       "utf8"
@@ -109,6 +109,10 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
     );
     const migration0003 = await readFile(
       path.join(ROOT_DIR, "database/migrations/0003_phase6_rate_limit_buckets.sql"),
+      "utf8"
+    );
+    const migration0004 = await readFile(
+      path.join(ROOT_DIR, "database/migrations/0004_submission_entry_point.sql"),
       "utf8"
     );
 
@@ -142,9 +146,10 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
       sqlColumnsByTable.set(tableName, columns);
     }
 
-    const alterTableMatches = Array.from(
-      migration0002.matchAll(/ALTER TABLE\s+([a-z_]+)\s+([\s\S]*?);/g)
-    );
+    const alterTableMatches = [
+      ...Array.from(migration0002.matchAll(/ALTER TABLE\s+([a-z_]+)\s+([\s\S]*?);/g)),
+      ...Array.from(migration0004.matchAll(/ALTER TABLE\s+([a-z_]+)\s+([\s\S]*?);/g)),
+    ];
     for (const match of alterTableMatches) {
       const tableName = match[1]!;
       const body = match[2]!;

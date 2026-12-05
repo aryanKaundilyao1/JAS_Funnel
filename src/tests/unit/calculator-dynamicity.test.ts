@@ -45,6 +45,22 @@ const CASE_B_INPUT: CalculatorInput = {
   },
 };
 
+const INDEPENDENT_REFERENCE_INPUT: CalculatorInput = {
+  currency: "USD",
+  planningPeriod: "quarterly",
+  revenueMeasurement: "closed_won",
+  mode: "gap",
+  targetRevenue: 150_000,
+  currentExpectedRevenue: 30_000,
+  averageDealValue: 15_000,
+  assumptions: {
+    contactToBookingRate: 20,
+    meetingAttendanceRate: 80,
+    qualificationRate: 50,
+    opportunityWinRate: 25,
+  },
+};
+
 describe("Calculator & Visualization 100% Dynamicity", () => {
   it("verifies Case A (default) in both Gap and Total Target modes", () => {
     const analysis = analyzeFunnel(CASE_A_INPUT);
@@ -102,6 +118,42 @@ describe("Calculator & Visualization 100% Dynamicity", () => {
       bookedMeetings: 125,
       prospects: 500,
     });
+  });
+
+  it("verifies independent reference case (20% booking, 80% attendance, 50% qualification, 25% win) in Gap and Total Target modes", () => {
+    const analysis = analyzeFunnel(INDEPENDENT_REFERENCE_INPUT);
+
+    expect(analysis.revenueSummary.revenueGap).toBe(120_000);
+
+    expect(analysis.incrementalGap.status).toBe("VALID");
+    expect(analysis.incrementalGap.relevantRevenue).toBe(120_000);
+    expect(analysis.incrementalGap.requiredFunnel).toEqual({
+      wonDeals: 8,
+      qualifiedOpportunities: 32,
+      attendedMeetings: 64,
+      bookedMeetings: 80,
+      prospects: 400,
+    });
+    expect(analysis.incrementalGap.nominalQualifiedPipelineValue).toBe(480_000);
+    expect(
+      analysis.incrementalGap.requiredFunnel.qualifiedOpportunities *
+        INDEPENDENT_REFERENCE_INPUT.averageDealValue
+    ).toBe(480_000);
+
+    expect(analysis.totalTarget.status).toBe("VALID");
+    expect(analysis.totalTarget.relevantRevenue).toBe(150_000);
+    expect(analysis.totalTarget.requiredFunnel).toEqual({
+      wonDeals: 10,
+      qualifiedOpportunities: 40,
+      attendedMeetings: 80,
+      bookedMeetings: 100,
+      prospects: 500,
+    });
+    expect(analysis.totalTarget.nominalQualifiedPipelineValue).toBe(600_000);
+    expect(
+      analysis.totalTarget.requiredFunnel.qualifiedOpportunities *
+        INDEPENDENT_REFERENCE_INPUT.averageDealValue
+    ).toBe(600_000);
   });
 
   it("switches modes dynamically without altering underlying numbers", () => {

@@ -130,6 +130,32 @@ describe("Validation Contracts", () => {
       });
       expect(result.success).toBe(false);
     });
+
+    it("validates optional international phone numbers", () => {
+      const validIntl = requirementSubmissionSchema.safeParse({
+        ...validRequirement,
+        phone: "+91 98765 43210",
+      });
+      expect(validIntl.success).toBe(true);
+
+      const emptyPhone = requirementSubmissionSchema.safeParse({
+        ...validRequirement,
+        phone: "",
+      });
+      expect(emptyPhone.success).toBe(true);
+
+      const omittedPhone = requirementSubmissionSchema.safeParse({
+        ...validRequirement,
+        phone: undefined,
+      });
+      expect(omittedPhone.success).toBe(true);
+
+      const invalidPhone = requirementSubmissionSchema.safeParse({
+        ...validRequirement,
+        phone: "abc",
+      });
+      expect(invalidPhone.success).toBe(false);
+    });
   });
 
   describe("networkInterestSchema", () => {

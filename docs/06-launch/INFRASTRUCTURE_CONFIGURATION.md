@@ -117,9 +117,9 @@ Variables prefixed with `NEXT_PUBLIC_` are bundled into client JavaScript. All o
 
 ## 8. Rate Limiting (PostgreSQL-Backed + Cloud Armor)
 
-- **Application Layer (`src/lib/security/rate-limit.ts`):** Uses `IN_MEMORY_SINGLE_INSTANCE` rate limiting keyed by `extractClientIp()` (which depends on `TRUSTED_PROXY_HOPS`). In-memory counters are per-container and do not synchronize across multiple Cloud Run instances.
-- **Edge Layer (Required for Production):** Attach a **GCP Cloud Armor** security policy to the External HTTPS Load Balancer with rate-based rules on `POST /api/requirements`, `POST /api/network`, `POST /api/research`, and `POST /api/events` to enforce global multi-instance throttling (`429`).
-- **Database Layer (Optional Enhancement):** If strict cross-instance application-level quotas are required beyond Cloud Armor, add a dedicated PostgreSQL-backed rate-limit store (`UNVERIFIED` / deferred).
+- **Application Layer (`src/lib/security/rate-limit.ts` & `src/lib/security/rate-limit-pg.ts`):** All mutating API routes (`/api/requirements`, `/api/network/interests`, `/api/research`, `/api/events`) call `checkRateLimitDistributed()`, which uses atomic PostgreSQL-backed fixed-window buckets (`rate_limit_buckets` via `0003_phase6_rate_limit_buckets.sql`) when `DATABASE_URL` is configured, falling back to `IN_MEMORY_SINGLE_INSTANCE` when unconfigured or unavailable. Rate-limit keys use `extractClientIp()` (which depends on `TRUSTED_PROXY_HOPS`).
+- **Database Retention Cleanup:** Schedule periodic execution of `pruneExpiredRateLimitBuckets()` (deletes rows where `reset_at < now`, indexed by `idx_rate_limit_buckets_reset_at`) via Cloud Scheduler / Cloud Run Job or equivalent DB maintenance to bound `rate_limit_buckets` storage growth.
+- **Edge Layer (Recommended / Optional with LB):** If an External HTTPS Load Balancer is provisioned, attach a **GCP Cloud Armor** security policy with rate-based rules on `POST /api/requirements`, `POST /api/network/interests`, `POST /api/research`, and `POST /api/events` for edge-level throttling (`429`) before requests reach Cloud Run (subject to owner LB/Cloud Armor cost approval).
 
 ---
 
@@ -194,7 +194,7 @@ Variables prefixed with `NEXT_PUBLIC_` are bundled into client JavaScript. All o
 6. **Secret Manager Provisioning:** Store `DATABASE_URL` (and optional `TURNSTILE_SECRET_KEY`, deferred `JAS_API_SECRET`) in GCP Secret Manager and grant `roles/secretmanager.secretAccessor` to `<RUNTIME_SERVICE_ACCOUNT>`.
 7. **Pre-Deploy Database Backup:** Trigger an on-demand Cloud SQL backup (`gcloud sql backups create`) before any schema changes.
 8. **Pre-Migration Strict Check:** Run `pnpm db:check:strict` and `pnpm db:status` against the target database via Cloud SQL Auth Proxy or a single-run Cloud Run Job.
-9. **Apply Additive Migrations (`0001`–`0003`):** Run `pnpm db:migrate` to apply `0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, and `0003_phase6_rate_limit_buckets.sql`, then verify with `pnpm db:status`.
+9. **Apply Additive Migrations (`0001`–`0004`):** Run `pnpm db:migrate` to apply `0001_initial_schema.sql`, `0002_phase3a_idempotency_and_indexes.sql`, `0003_phase6_rate_limit_buckets.sql`, and `0004_submission_entry_point.sql`, then verify with `pnpm db:status`.
 10. **Build & Push Immutable Release Image:** Build and push `<GCP_REGION>-docker.pkg.dev/<GCP_PROJECT_ID>/<ARTIFACT_REPO>/jas-funnel:$(git rev-parse --short HEAD)` without baking secrets into build args.
 11. **Deploy Cloud Run Revision (`--no-traffic`):** Deploy `<CLOUD_RUN_SERVICE>` with `--no-traffic`, `NEXT_PUBLIC_ALLOW_INDEXING=false`, Secret Manager secret bindings, and `--add-cloudsql-instances`.
 12. **Verify Unrouted Revision:** Confirm `GET /api/health` returns `200 OK` (`database: "connected"`, `schemaReady: true`, `submissionsOperational: true`) and `GET /robots.txt` returns `Disallow: /`.

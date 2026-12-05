@@ -237,7 +237,8 @@ export default function PrivacyPage() {
                     country, company size.
                   </td>
                   <td className="p-4">
-                    Voluntary requirement submission or another supported, authorized form.
+                    Voluntary detailed requirement form (`/requirements`) or Quick Business Enquiry
+                    on `/funnel` (including optional international phone number).
                   </td>
                   <td className="p-4">
                     Identifying the submitter and responding to authorized enquiries.
@@ -249,7 +250,10 @@ export default function PrivacyPage() {
                     Requirement category, requirement description, target customers, target markets,
                     budget, currency, purchasing timeline, desired outcome.
                   </td>
-                  <td className="p-4">Voluntary business requirement form.</td>
+                  <td className="p-4">
+                    Voluntary detailed business requirement form or Quick Business Enquiry on
+                    `/funnel`.
+                  </td>
                   <td className="p-4">
                     Reviewing, clarifying and evaluating submitted commercial needs.
                   </td>
@@ -349,6 +353,18 @@ export default function PrivacyPage() {
                 storage.
               </li>
               <li>
+                <strong className="text-[#1A1B21]">
+                  Quick-to-detailed handoff (`sessionStorage`):
+                </strong>{" "}
+                If you choose &ldquo;Have a detailed requirement? Submit here.&rdquo; from the Quick
+                Business Enquiry on <span className="font-mono text-[13px]">/funnel</span>, any
+                partially entered details (including optional phone number) and a limited diagnostic
+                summary are temporarily stored in browser{" "}
+                <span className="font-mono text-[13px]">sessionStorage</span> solely to prefill{" "}
+                <span className="font-mono text-[13px]">/requirements</span> and are not transmitted
+                to JAS servers until you submit a form.
+              </li>
+              <li>
                 <strong className="text-[#1A1B21]">Shared devices:</strong> Anyone with access to a
                 shared or public device may be able to view locally saved inputs if the setting is
                 left enabled.
@@ -366,10 +382,16 @@ export default function PrivacyPage() {
             04. Business requirement submissions
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Visitors may voluntarily submit a commercial requirement through the JAS Tools intake
-            form. Submitted information may include contact details, company details, requirement
-            category, business requirement description, optional commercial context (such as budget
-            and timeline) and relevant permission choices.
+            Visitors may voluntarily submit a commercial requirement through either the detailed{" "}
+            <span className="font-mono text-[14px]">/requirements</span> intake form or the{" "}
+            <strong className="text-[#1A1B21]">Quick Business Enquiry</strong> on{" "}
+            <span className="font-mono text-[14px]">/funnel</span>. Submitted information may
+            include contact details (including an optional phone number), company details,
+            requirement category, business requirement description or short note, optional
+            commercial context (such as budget and timeline), the submission entry point (
+            <span className="font-mono text-[13px]">quick_enquiry</span> or{" "}
+            <span className="font-mono text-[13px]">detailed_form</span>) and relevant permission
+            choices.
           </p>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
             Where authorized, this information is used to receive the submission, review its
@@ -396,10 +418,18 @@ export default function PrivacyPage() {
             05. Optional diagnostic attachments
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Visitors who arrive at the requirement form from JAS Funnel may optionally attach a
-            limited diagnostic summary. Raw calculator inputs are never attached automatically;
-            attachment requires a separate authorization and lets you preview the exact broad metric
-            ranges and diagnostic categories before submitting.
+            Visitors using the Quick Business Enquiry on{" "}
+            <span className="font-mono text-[14px]">/funnel</span> or arriving at{" "}
+            <span className="font-mono text-[14px]">/requirements</span> from JAS Funnel may
+            optionally select{" "}
+            <strong className="text-[#1A1B21]">
+              &ldquo;Include a limited summary of my calculator results.&rdquo;
+            </strong>{" "}
+            (unchecked by default). Raw calculator inputs are never attached automatically;
+            attachment requires a separate authorization and lets you inspect the exact broad metric
+            ranges and diagnostic categories via{" "}
+            <strong className="text-[#1A1B21]">&ldquo;Preview included summary&rdquo;</strong>{" "}
+            before submitting.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             <div className="h-full p-4 rounded-[12px] bg-[#F4F3F8] border border-[#D5D6E0] flex flex-col gap-1.5">

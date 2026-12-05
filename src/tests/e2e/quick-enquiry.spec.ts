@@ -1,4 +1,33 @@
 import { expect, test } from "@playwright/test";
+import { Client } from "pg";
+
+const SCREENSHOT_DIR =
+  "/Users/aryankaundilya/.gemini/antigravity/brain/94d1d8f0-cddb-4aba-9288-a966c5b9bd78";
+
+async function queryRequirementRowByReference(referenceCode: string): Promise<{
+  submission_entry_point: string | null;
+  phone: string | null;
+} | null> {
+  const connectionString = process.env.DATABASE_URL?.trim();
+  if (!connectionString) return null;
+  const client = new Client({ connectionString });
+  await client.connect();
+  try {
+    const res = await client.query<{
+      submission_entry_point: string | null;
+      phone: string | null;
+    }>(
+      `SELECT br.submission_entry_point, bc.phone
+       FROM business_requirements br
+       JOIN business_contacts bc ON bc.id = br.contact_id
+       WHERE br.reference_code = $1`,
+      [referenceCode]
+    );
+    return res.rows[0] ?? null;
+  } finally {
+    await client.end();
+  }
+}
 
 test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Responsive & Privacy", () => {
   test("1. Case A (default /funnel) & Case B (mutated inputs) in Incremental Gap and Total Target modes", async ({
@@ -139,11 +168,16 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     expect(pageErrors).toEqual([]);
   });
 
-  test("3. Quick Business Enquiry -> PostgreSQL (optional note, real referenceCode, no fake confirmation)", async ({
+  test("3. Quick Business Enquiry -> PostgreSQL (with phone, diagnostic wording, calculator preserved, real referenceCode)", async ({
     page,
   }) => {
-    const testEmail = `e2e-quick-${Date.now()}@example.com`;
+    const testEmail = `e2e-quick-phone-${Date.now()}@example.com`;
     await page.goto("/funnel");
+
+    // Mutate calculator inputs before submitting Quick Enquiry to verify preservation
+    await page.locator("#input-target-rev").fill("150000");
+    await page.locator("#input-expected-rev").fill("30000");
+    await page.locator("#input-deal-value").fill("15000");
 
     const quickSection = page.getByRole("region", { name: "Need help hitting this target?" });
     await expect(quickSection).toBeVisible();
@@ -151,12 +185,25 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     // Ensure no confirmation banner before submitting
     await expect(quickSection.getByText("Enquiry received")).toHaveCount(0);
 
-    // Verify diagnostic attachment is unchecked by default
-    await expect(page.locator("#quick-attach-diagnostic")).not.toBeChecked();
+    // Verify diagnostic attachment wording, supporting text, unchecked by default, and preview disclosure
+    const diagCheckbox = page.getByLabel("Include a limited summary of my calculator results.");
+    await expect(diagCheckbox).toBeVisible();
+    await expect(diagCheckbox).not.toBeChecked();
+    await expect(
+      quickSection.getByText(
+        "Includes selected metric ranges and diagnostic categories. Exact financial inputs are not included."
+      )
+    ).toBeVisible();
+    const previewSummaryToggle = quickSection.getByText("Preview included summary");
+    await expect(previewSummaryToggle).toBeVisible();
+    await previewSummaryToggle.click();
+    await expect(quickSection.getByText("Revenue gap band")).toBeVisible();
+    await expect(diagCheckbox).not.toBeChecked();
 
-    // Fill required fields, leave optional note empty
-    await page.locator("#quick-full-name").fill("E2E Quick Tester");
+    // Fill required fields + optional international phone, leave optional note empty
+    await page.locator("#quick-full-name").fill("E2E Quick Phone Tester");
     await page.locator("#quick-email").fill(testEmail);
+    await page.locator("#quick-phone").fill("+91 98765 43210");
     await page.locator("#quick-company").fill("E2E Quick Corp");
     await page.locator("#quick-category").selectOption("Qualified meeting generation");
     await expect(page.locator("#quick-note")).toHaveValue("");
@@ -185,15 +232,64 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     // Inline confirmation displays the exact server-returned referenceCode
     await expect(quickSection.getByText("Enquiry received")).toBeVisible();
     await expect(quickSection.getByText(body.data.referenceCode!)).toBeVisible();
+
+    // Calculator state remains preserved after Quick Enquiry submission
+    await expect(page.locator("#input-target-rev")).toHaveValue("150000");
+    await expect(page.locator("#input-expected-rev")).toHaveValue("30000");
+    await expect(page.locator("#input-deal-value")).toHaveValue("15000");
+
+    // Verify durable submission_entry_point and phone in PostgreSQL when DATABASE_URL is configured
+    const dbRow = await queryRequirementRowByReference(body.data.referenceCode!);
+    if (dbRow) {
+      expect(dbRow.submission_entry_point).toBe("quick_enquiry");
+      expect(dbRow.phone).toBe("+91 98765 43210");
+    }
   });
 
-  test("4. Quick -> Detailed Handoff to /requirements prefills partial fields", async ({
+  test("4. Quick Business Enquiry -> PostgreSQL without optional phone number", async ({
+    page,
+  }) => {
+    const testEmail = `e2e-quick-nophone-${Date.now()}@example.com`;
+    await page.goto("/funnel");
+
+    const quickSection = page.getByRole("region", { name: "Need help hitting this target?" });
+    await page.locator("#quick-full-name").fill("E2E Quick NoPhone Tester");
+    await page.locator("#quick-email").fill(testEmail);
+    await expect(page.locator("#quick-phone")).toHaveValue("");
+    await page.locator("#quick-company").fill("E2E NoPhone Corp");
+    await page.locator("#quick-category").selectOption("Customer acquisition");
+    await page.locator("#quick-contact-consent").check();
+
+    const responsePromise = page.waitForResponse(
+      (res) => res.url().includes("/api/requirements") && res.request().method() === "POST"
+    );
+    await quickSection.getByRole("button", { name: "Send quick enquiry" }).click();
+
+    const response = await responsePromise;
+    expect(response.status()).toBe(201);
+    const body = (await response.json()) as {
+      ok: boolean;
+      data: { referenceCode?: string };
+    };
+    expect(body.ok).toBe(true);
+    expect(body.data.referenceCode).toMatch(/^REQ-\d{4}-[A-Z0-9]+$/);
+    await expect(quickSection.getByText("Enquiry received")).toBeVisible();
+
+    const dbRow = await queryRequirementRowByReference(body.data.referenceCode!);
+    if (dbRow) {
+      expect(dbRow.submission_entry_point).toBe("quick_enquiry");
+      expect(dbRow.phone).toBeNull();
+    }
+  });
+
+  test("5. Quick -> Detailed Handoff to /requirements prefills partial fields including phone", async ({
     page,
   }) => {
     await page.goto("/funnel");
 
     await page.locator("#quick-full-name").fill("Handoff Tester");
     await page.locator("#quick-email").fill("e2e-handoff@example.com");
+    await page.locator("#quick-phone").fill("+91 98765 43210");
     await page.locator("#quick-company").fill("Handoff Co");
     await page.locator("#quick-category").selectOption("Lead generation");
     await page.locator("#quick-note").fill("Need qualified B2B meetings in Q2.");
@@ -204,14 +300,15 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     // Step 1: category & description prefilled
     await expect(page.locator("#req-desc")).toHaveValue("Need qualified B2B meetings in Q2.");
 
-    // Advance to Step 2: business details prefilled
+    // Advance to Step 2: business details prefilled including phone
     await page.getByRole("button", { name: "Continue to business details" }).click();
     await expect(page.locator("#biz-name")).toHaveValue("Handoff Tester");
     await expect(page.locator("#biz-email")).toHaveValue("e2e-handoff@example.com");
     await expect(page.locator("#biz-company")).toHaveValue("Handoff Co");
+    await expect(page.locator("#biz-phone")).toHaveValue("+91 98765 43210");
   });
 
-  test("5. Responsive overflow check (375px & 1440px) and /api/events (/api/analytics) privacy check", async ({
+  test("6. Responsive sidebar layout (1440px, 1920px, 390px, 375px), screenshots & analytics privacy", async ({
     page,
   }) => {
     const analyticsPayloads: string[] = [];
@@ -224,21 +321,67 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
       }
     });
 
-    // Desktop 1440px overflow check
+    const quickRegion = page.getByRole("region", { name: "Need help hitting this target?" });
+    const overviewPanel = page.locator("#panel-overview");
+
+    // Desktop 1440px: sidebar positioned to the right of results + screenshot
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/funnel");
-    const desktopOverflow = await page.evaluate(
+    const overflow1440 = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1
     );
-    expect(desktopOverflow).toBe(true);
+    expect(overflow1440).toBe(true);
+    const overviewBox1440 = await overviewPanel.boundingBox();
+    const quickBox1440 = await quickRegion.boundingBox();
+    expect(overviewBox1440).not.toBeNull();
+    expect(quickBox1440).not.toBeNull();
+    expect(quickBox1440!.x).toBeGreaterThan(overviewBox1440!.x + overviewBox1440!.width - 10);
+    await page.screenshot({
+      path: `${SCREENSHOT_DIR}/funnel-desktop-1440.png`,
+      fullPage: true,
+    });
+
+    // Desktop 1920px: sidebar positioned to the right of results + screenshot
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto("/funnel");
+    const overflow1920 = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1
+    );
+    expect(overflow1920).toBe(true);
+    const overviewBox1920 = await overviewPanel.boundingBox();
+    const quickBox1920 = await quickRegion.boundingBox();
+    expect(overviewBox1920).not.toBeNull();
+    expect(quickBox1920).not.toBeNull();
+    expect(quickBox1920!.x).toBeGreaterThan(overviewBox1920!.x + overviewBox1920!.width - 10);
+    await page.screenshot({
+      path: `${SCREENSHOT_DIR}/funnel-desktop-1920.png`,
+      fullPage: true,
+    });
+
+    // Mobile 390px: sidebar stacked below results + screenshot
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/funnel");
+    const overflow390 = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1
+    );
+    expect(overflow390).toBe(true);
+    const overviewBox390 = await overviewPanel.boundingBox();
+    const quickBox390 = await quickRegion.boundingBox();
+    expect(overviewBox390).not.toBeNull();
+    expect(quickBox390).not.toBeNull();
+    expect(quickBox390!.y).toBeGreaterThanOrEqual(overviewBox390!.y + overviewBox390!.height - 1);
+    await page.screenshot({
+      path: `${SCREENSHOT_DIR}/funnel-mobile-390.png`,
+      fullPage: true,
+    });
 
     // Mobile 375px overflow check
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/funnel");
-    const mobileOverflow = await page.evaluate(
+    const overflow375 = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1
     );
-    expect(mobileOverflow).toBe(true);
+    expect(overflow375).toBe(true);
 
     // Mutate calculator inputs + type in Quick Enquiry to trigger analytics events
     await page.locator("#input-target-rev").fill("150000");

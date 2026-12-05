@@ -279,5 +279,70 @@ describe.skipIf(!hasDatabaseUrl)(
         .where(eq(businessContacts.email, testEmail));
       expect(contactRows).toHaveLength(0);
     });
+
+    it("persists durable submissionEntryPoint ('quick_enquiry' vs 'detailed_form') and optional international phone", async () => {
+      const db = getDb();
+      expect(db).not.toBeNull();
+      if (!db) return;
+
+      const quickEmail = `test-entry-quick-${Date.now()}@example.com`;
+      const detailedEmail = `test-entry-detailed-${Date.now()}@example.com`;
+      createdEmails.push(quickEmail, detailedEmail);
+
+      const quickInput: RequirementSubmissionInput = {
+        ...buildTestInput(quickEmail, "Quick enquiry integration test with international phone."),
+        phone: "+91 98765 43210",
+        submissionEntryPoint: "quick_enquiry",
+      };
+      const quickNormalized = normalizeRequirementSubmission(quickInput);
+      const quickResult = await createRequirementSubmission(db, {
+        normalized: quickNormalized,
+        submissionHash: computeSubmissionHash(quickNormalized),
+      });
+
+      const detailedInput: RequirementSubmissionInput = {
+        ...buildTestInput(detailedEmail, "Detailed form integration test without phone."),
+        submissionEntryPoint: "detailed_form",
+      };
+      const detailedNormalized = normalizeRequirementSubmission(detailedInput);
+      const detailedResult = await createRequirementSubmission(db, {
+        normalized: detailedNormalized,
+        submissionHash: computeSubmissionHash(detailedNormalized),
+      });
+
+      const [quickReq] = await db
+        .select()
+        .from(businessRequirements)
+        .where(eq(businessRequirements.referenceCode, quickResult.referenceCode));
+      expect(quickReq?.submissionEntryPoint).toBe("quick_enquiry");
+
+      const [quickContact] = await db
+        .select()
+        .from(businessContacts)
+        .where(eq(businessContacts.email, quickEmail));
+      expect(quickContact?.phone).toBe("+91 98765 43210");
+
+      const [detailedReq] = await db
+        .select()
+        .from(businessRequirements)
+        .where(eq(businessRequirements.referenceCode, detailedResult.referenceCode));
+      expect(detailedReq?.submissionEntryPoint).toBe("detailed_form");
+
+      const [detailedContact] = await db
+        .select()
+        .from(businessContacts)
+        .where(eq(businessContacts.email, detailedEmail));
+      expect(detailedContact?.phone).toBeNull();
+
+      const reviewItems = await listRequirementsForReview(db, { limit: 20 });
+      const listedQuick = reviewItems.find(
+        (item) => item.referenceCode === quickResult.referenceCode
+      );
+      const listedDetailed = reviewItems.find(
+        (item) => item.referenceCode === detailedResult.referenceCode
+      );
+      expect(listedQuick?.submissionEntryPoint).toBe("quick_enquiry");
+      expect(listedDetailed?.submissionEntryPoint).toBe("detailed_form");
+    });
   }
 );
