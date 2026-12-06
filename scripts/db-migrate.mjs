@@ -53,7 +53,7 @@ async function reportMigrationStatus(client, migrationFiles) {
 async function main() {
   const isStrict = process.argv.includes("--strict") || process.env.DB_STRICT === "true";
   const isStatusOnly = process.argv.includes("--status");
-  const databaseUrl = process.env.DATABASE_URL?.trim();
+  const databaseUrl = process.env.DIRECT_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim();
 
   if (!databaseUrl) {
     if (isStrict) {

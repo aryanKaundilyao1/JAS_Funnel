@@ -721,8 +721,16 @@ export default function PrivacyPage() {
               Authorized internal JAS personnel reviewing requirements or maintaining the platform.
             </li>
             <li>
-              Approved hosting, database and necessary operational service providers supporting
-              application delivery.
+              <strong>Render</strong> (application hosting and managed HTTPS delivery for the web
+              application and server routes).
+            </li>
+            <li>
+              <strong>Neon</strong> (encrypted managed PostgreSQL storage for account profiles,
+              business requirements, consent records, and limited toolkit activity).
+            </li>
+            <li>
+              <strong>WorkOS (AuthKit)</strong> (passwordless email verification and authenticated
+              session management).
             </li>
             <li>
               Potential commercial introductions, solely where consistent with the approved
@@ -731,7 +739,8 @@ export default function PrivacyPage() {
             <li>Legal or regulatory authorities where disclosure is required by applicable law.</li>
           </ul>
           <p className="font-mono text-[14px] text-[#1A1B21] bg-[#F4F3F8] p-3 rounded-[8px] border border-[#D5D6E0]">
-            [Approved processor list and final disclosure practices pending legal review]
+            [Standalone beta infrastructure providers: Render, Neon, WorkOS AuthKit — final legal
+            processor disclosures pending owner and legal review]
           </p>
         </section>
 

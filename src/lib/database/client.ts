@@ -8,7 +8,7 @@ export type DatabaseClient = NodePgDatabase<typeof schema>;
 
 export type DatabaseSchemaReadiness = "ready" | "missing_schema" | "unconfigured" | "unavailable";
 
-const DEFAULT_POOL_MAX = 10;
+const DEFAULT_POOL_MAX = process.env.NODE_ENV === "production" ? 5 : 10;
 const MIN_POOL_MAX = 1;
 const MAX_POOL_MAX = 100;
 
@@ -59,7 +59,7 @@ export function getDb(): DatabaseClient | null {
       connectionString: env.DATABASE_URL,
       max: getBoundedPoolMax(),
       idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 10_000,
       statement_timeout: 10_000,
     });
   }

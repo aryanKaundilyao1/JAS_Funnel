@@ -25,6 +25,7 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
+ENV NEXT_OUTPUT_STANDALONE=true
 
 # Ensure public/ exists even if no static assets have been added yet.
 RUN mkdir -p /app/public && pnpm build

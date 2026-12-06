@@ -1,0 +1,47 @@
+# Optional Render Blueprint for JAS Tools (Zero-Cost Free Web Service)
+# Uses external Neon Free PostgreSQL (never Render Free PostgreSQL) and WorkOS AuthKit.
+# All secret values must be entered manually in Render Environment Settings (sync: false).
+
+services:
+  - type: web
+    name: jas-tools
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: PRIVACY_NOTICE_VERSION
+        value: "1.0"
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: JAS_LOCAL_E2E_AUTH_HARNESS
+        value: "false"
+      - key: NEXT_PUBLIC_JAS_WEBSITE_URL
+        value: https://www.jasconnect.co.in
+      - key: NEXT_PUBLIC_JAS_COMMUNITY_URL
+        value: https://www.jasconnect.co.in/community
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_WORKOS_REDIRECT_URI
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: WORKOS_CLIENT_ID
+        sync: false
+      - key: WORKOS_API_KEY
+        sync: false
+      - key: WORKOS_COOKIE_PASSWORD
+        sync: false
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
