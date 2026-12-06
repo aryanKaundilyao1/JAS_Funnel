@@ -198,11 +198,17 @@ export function ScenarioSimulatorPanel({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
-            What if your sales performance improves?
-          </h3>
-          <p className="text-[13px] text-[#6E707D]">
-            Illustrative scenario modeling — does not alter your baseline assumptions.
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+              What if your sales performance improves?
+            </h3>
+            <span className="px-2 py-0.5 rounded-[4px] bg-[#E8ECF8] text-[#1F3B8F] font-sans text-[11px] font-bold uppercase tracking-[0.4px]">
+              Hypothetical comparison
+            </span>
+          </div>
+          <p className="text-[13px] text-[#6E707D] mt-0.5">
+            Illustrative scenario modeling — never alters or overwrites your baseline calculator
+            inputs.
           </p>
         </div>
 
@@ -237,7 +243,61 @@ export function ScenarioSimulatorPanel({
       </div>
 
       {selectedType === "CUSTOM" ? (
-        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label
+              htmlFor="custom-booking-rate"
+              className="block font-sans text-[12px] font-bold text-[#444651] mb-1"
+            >
+              Contact-to-booking (%)
+            </label>
+            <input
+              id="custom-booking-rate"
+              type="number"
+              min={0}
+              max={100}
+              step="0.1"
+              value={
+                customOverrides.assumptions?.contactToBookingRate ??
+                input.assumptions.contactToBookingRate
+              }
+              onChange={(e) => {
+                const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                setCustomOverrides((prev) => ({
+                  ...prev,
+                  assumptions: { ...(prev.assumptions ?? {}), contactToBookingRate: val },
+                }));
+              }}
+              className="w-full min-h-[38px] px-2.5 rounded-[6px] border border-[#D5D6E0] bg-white font-mono text-[14px] tabular-nums"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="custom-attendance-rate"
+              className="block font-sans text-[12px] font-bold text-[#444651] mb-1"
+            >
+              Meeting attendance (%)
+            </label>
+            <input
+              id="custom-attendance-rate"
+              type="number"
+              min={0}
+              max={100}
+              step="0.1"
+              value={
+                customOverrides.assumptions?.meetingAttendanceRate ??
+                input.assumptions.meetingAttendanceRate
+              }
+              onChange={(e) => {
+                const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                setCustomOverrides((prev) => ({
+                  ...prev,
+                  assumptions: { ...(prev.assumptions ?? {}), meetingAttendanceRate: val },
+                }));
+              }}
+              className="w-full min-h-[38px] px-2.5 rounded-[6px] border border-[#D5D6E0] bg-white font-mono text-[14px] tabular-nums"
+            />
+          </div>
           <div>
             <label
               htmlFor="custom-qual-rate"
@@ -250,6 +310,7 @@ export function ScenarioSimulatorPanel({
               type="number"
               min={0}
               max={100}
+              step="0.1"
               value={
                 customOverrides.assumptions?.qualificationRate ??
                 input.assumptions.qualificationRate
@@ -276,6 +337,7 @@ export function ScenarioSimulatorPanel({
               type="number"
               min={0}
               max={100}
+              step="0.1"
               value={
                 customOverrides.assumptions?.opportunityWinRate ??
                 input.assumptions.opportunityWinRate
@@ -315,6 +377,73 @@ export function ScenarioSimulatorPanel({
         </div>
       ) : null}
 
+      {/* Current vs. Proposed Assumptions Summary */}
+      <div className="p-3.5 rounded-[8px] bg-[#FAF9FC] border border-[#D5D6E0]">
+        <p className="font-sans text-[12px] font-bold uppercase tracking-[0.5px] text-[#444651] mb-2">
+          Current vs. Proposed Assumptions (Hypothetical)
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[12px]">
+          {[
+            {
+              label: "Contact-to-booking",
+              base: formatPercentage(scenarioComparison.originalAssumptions.contactToBookingRate),
+              next: formatPercentage(scenarioComparison.modifiedAssumptions.contactToBookingRate),
+              changed:
+                scenarioComparison.originalAssumptions.contactToBookingRate !==
+                scenarioComparison.modifiedAssumptions.contactToBookingRate,
+            },
+            {
+              label: "Attendance",
+              base: formatPercentage(scenarioComparison.originalAssumptions.meetingAttendanceRate),
+              next: formatPercentage(scenarioComparison.modifiedAssumptions.meetingAttendanceRate),
+              changed:
+                scenarioComparison.originalAssumptions.meetingAttendanceRate !==
+                scenarioComparison.modifiedAssumptions.meetingAttendanceRate,
+            },
+            {
+              label: "Qualification",
+              base: formatPercentage(scenarioComparison.originalAssumptions.qualificationRate),
+              next: formatPercentage(scenarioComparison.modifiedAssumptions.qualificationRate),
+              changed:
+                scenarioComparison.originalAssumptions.qualificationRate !==
+                scenarioComparison.modifiedAssumptions.qualificationRate,
+            },
+            {
+              label: "Win rate",
+              base: formatPercentage(scenarioComparison.originalAssumptions.opportunityWinRate),
+              next: formatPercentage(scenarioComparison.modifiedAssumptions.opportunityWinRate),
+              changed:
+                scenarioComparison.originalAssumptions.opportunityWinRate !==
+                scenarioComparison.modifiedAssumptions.opportunityWinRate,
+            },
+            {
+              label: "Avg deal value",
+              base: formatCurrency(input.averageDealValue, input.currency),
+              next: formatCurrency(
+                activeScenarioDef.overrides.averageDealValue ?? input.averageDealValue,
+                input.currency
+              ),
+              changed:
+                (activeScenarioDef.overrides.averageDealValue ?? input.averageDealValue) !==
+                input.averageDealValue,
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className={`p-2 rounded-[6px] border ${
+                item.changed ? "bg-[#F2F8F1] border-[#D8ECD6]" : "bg-white border-[#E5E4EC]"
+              }`}
+            >
+              <p className="text-[#6E707D] font-bold">{item.label}</p>
+              <p className="font-mono text-[#1A1B21] mt-0.5">
+                {item.base} →{" "}
+                <span className={item.changed ? "text-[#2C4A2B] font-bold" : ""}>{item.next}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="overflow-x-auto border border-[#D5D6E0] rounded-[8px]">
         <table className="w-full text-left border-collapse">
           <thead className="bg-[#F4F3F8] border-b border-[#D5D6E0] font-sans text-[12px] font-bold text-[#444651]">
@@ -349,6 +478,30 @@ export function ScenarioSimulatorPanel({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Trade-off & Feasibility Notes */}
+      <div className="p-4 rounded-[8px] bg-[#FAF9FC] border border-[#D5D6E0] flex flex-col gap-1.5 text-[13px] text-[#444651]">
+        <p className="font-sans font-bold text-[#1A1B21]">
+          Trade-off &amp; Feasibility Notes (Hypothetical)
+        </p>
+        <p>
+          Higher conversion rates reduce required top-of-funnel outreach and meeting volume, while a
+          higher average deal value reduces required closed deals—though upmarket deal sizes can
+          lengthen sales cycles.
+        </p>
+        <p className="text-[#6E707D]">
+          {input.economics?.acquisitionSpend !== undefined
+            ? "Note: Implementation difficulty, ramp time, and enablement effort are not modeled in this scenario comparison."
+            : "Note: Implementation difficulty, ramp time, and incremental cost are not modeled because acquisition cost inputs are absent."}
+        </p>
+        {scenarioComparison.warnings.length > 0 ? (
+          <ul className="list-disc pl-5 text-[#9A5B00] mt-1">
+            {scenarioComparison.warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       <div className="flex flex-col gap-3">

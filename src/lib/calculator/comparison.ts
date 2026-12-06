@@ -33,7 +33,7 @@ export function compareCurrentVsRequired(
       };
     }
 
-    if (!hasCurrent) {
+    if (!hasCurrent || !Number.isFinite(rawCurrent) || rawCurrent < 0) {
       return {
         stage,
         label: STAGE_LABELS[stage],
@@ -43,13 +43,14 @@ export function compareCurrentVsRequired(
         additionalNeeded: null,
         achievementPercentage: null,
         status: "UNAVAILABLE",
-        warning: "Current activity count not provided for this stage.",
+        warning:
+          "Current activity count not provided as a valid non-negative number for this stage.",
       };
     }
 
     const absoluteGap = required - rawCurrent;
     const additionalNeeded = Math.max(0, absoluteGap);
-    const ratio = safeDivide(rawCurrent, required);
+    const ratio = required > 0 ? safeDivide(rawCurrent, required) : null;
     const achievementPercentage = ratio === null ? null : Number((ratio * 100).toFixed(10));
 
     return {
@@ -61,6 +62,12 @@ export function compareCurrentVsRequired(
       additionalNeeded,
       achievementPercentage,
       status: "AVAILABLE",
+      ...(required <= 0
+        ? {
+            warning:
+              "Required stage count is 0 under the active plan; achievement percentage is not applicable.",
+          }
+        : {}),
     };
   });
 }

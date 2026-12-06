@@ -32,10 +32,12 @@ export function formatSalesPlanText(
 ): string {
   const activeResult = input.mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;
   const modeLabel = input.mode === "gap" ? "Incremental Gap" : "Total Target";
+  const generatedOn = new Date().toISOString().slice(0, 10);
 
   const lines: string[] = [
     "JAS FUNNEL — SALES & PIPELINE PLAN",
     "==================================",
+    `Generated On: ${generatedOn}`,
     `Planning Mode: ${modeLabel}`,
     `Reporting Period: ${PERIOD_LABELS[input.planningPeriod]}`,
     `Currency: ${input.currency}`,
@@ -85,10 +87,67 @@ export function formatSalesPlanText(
     );
   }
 
+  lines.push(
+    "",
+    "ECONOMICS & CAPACITY SUMMARY",
+    "----------------------------",
+    `Customer Acquisition Cost (CAC): ${
+      analysis.economics.cac.status === "AVAILABLE"
+        ? formatCurrency(analysis.economics.cac.value, input.currency)
+        : "Additional input required"
+    }`,
+    `Cost per Booked Meeting: ${
+      analysis.economics.costPerBookedMeeting.status === "AVAILABLE"
+        ? formatCurrency(analysis.economics.costPerBookedMeeting.value, input.currency)
+        : "Additional input required"
+    }`,
+    `Gross Profit per Deal: ${
+      analysis.economics.grossProfitPerDeal.status === "AVAILABLE"
+        ? formatCurrency(analysis.economics.grossProfitPerDeal.value, input.currency)
+        : "Additional input required"
+    }`,
+    `Est. Required Acquisition Spend: ${
+      analysis.economics.estimatedRequiredAcquisitionSpend.status === "AVAILABLE"
+        ? formatCurrency(analysis.economics.estimatedRequiredAcquisitionSpend.value, input.currency)
+        : "Additional input required"
+    }`,
+    `Booked Meetings per Rep: ${
+      analysis.capacity.status === "AVAILABLE" && analysis.capacity.bookedMeetingsPerRep !== null
+        ? formatInteger(analysis.capacity.bookedMeetingsPerRep)
+        : "Additional input required"
+    }`,
+    `Prospects per Rep: ${
+      analysis.capacity.status === "AVAILABLE" && analysis.capacity.prospectsPerRep !== null
+        ? formatInteger(analysis.capacity.prospectsPerRep)
+        : "Additional input required"
+    }`
+  );
+
+  if (
+    analysis.capacity.status === "AVAILABLE" &&
+    analysis.capacity.requiredTeamSizeAtSuppliedProductivity !== null
+  ) {
+    lines.push(
+      `Est. Team Size Needed (at supplied booked-meeting capacity/rep): ${formatInteger(
+        analysis.capacity.requiredTeamSizeAtSuppliedProductivity
+      )}`
+    );
+  }
+
+  lines.push(
+    "",
+    "SCENARIO MODELING NOTE",
+    "----------------------",
+    "Interactive scenario comparisons in JAS Funnel are hypothetical only and never overwrite your baseline assumptions."
+  );
+
   if (analysis.diagnostics.length > 0) {
     lines.push("", "DIAGNOSTICS", "-----------");
     for (const diag of analysis.diagnostics) {
       lines.push(`[${diag.severity.toUpperCase()}] ${diag.title}`);
+      if (diag.baselineOrComparison) {
+        lines.push(`  Classification: ${diag.baselineOrComparison}`);
+      }
       lines.push(`  ${diag.explanation}`);
       lines.push(`  Recommended Action: ${diag.recommendedAction}`);
     }
@@ -101,7 +160,26 @@ export function formatSalesPlanText(
       lines.push(`   ${item.explanation}`);
       lines.push(`   Evidence: ${item.numericalEvidence}`);
       lines.push(`   Next Step: ${item.suggestedNextStep}`);
+      if (item.potentialModeledBenefit) {
+        lines.push(`   Modeled Impact: ${item.potentialModeledBenefit}`);
+      }
     }
+  }
+
+  lines.push("", "TIMING & CALCULATION LIMITATIONS", "--------------------------------");
+  lines.push(
+    `Planning Horizon: ${analysis.salesCycle.planningHorizonDays} days (${PERIOD_LABELS[input.planningPeriod]})`
+  );
+  if (analysis.salesCycle.status === "AVAILABLE" && analysis.salesCycle.salesCycleDays !== null) {
+    lines.push(`Reported Average Sales Cycle: ${analysis.salesCycle.salesCycleDays} days`);
+    if (analysis.salesCycle.warning) {
+      lines.push(`Timing Note: ${analysis.salesCycle.warning}`);
+    }
+  } else if (analysis.salesCycle.warning) {
+    lines.push(`Timing Note: ${analysis.salesCycle.warning}`);
+  }
+  for (const warning of analysis.historical.warnings) {
+    lines.push(`Historical Note: ${warning}`);
   }
 
   lines.push(

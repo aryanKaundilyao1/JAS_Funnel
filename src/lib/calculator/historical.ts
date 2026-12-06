@@ -37,8 +37,24 @@ function evaluateHistoricalMetric(spec: MetricSpec): HistoricalMetric {
     };
   }
 
-  if (denominator === 0) {
-    warnings.push(`Denominator (${spec.denominatorLabel}) is 0; conversion rate is unavailable.`);
+  if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || numerator < 0) {
+    warnings.push("Numerator and denominator must be finite non-negative numbers.");
+    return {
+      key: spec.key,
+      label: spec.label,
+      numerator,
+      denominator,
+      rate: null,
+      status: "UNAVAILABLE",
+      definition: spec.definition,
+      warnings,
+    };
+  }
+
+  if (denominator <= 0) {
+    warnings.push(
+      `Denominator (${spec.denominatorLabel}) is ${denominator}; conversion rate is only computed when denominator > 0.`
+    );
     return {
       key: spec.key,
       label: spec.label,
@@ -189,8 +205,14 @@ export function calculateHistoricalAnalytics(input: CalculatorInput): Historical
 
   const metrics = specs.map(evaluateHistoricalMetric);
   const hasIncompatibleRatios = metrics.some((m) => m.status === "INCOMPATIBLE");
+  const allUnavailable = metrics.every((m) => m.status === "UNAVAILABLE");
 
   const warnings: string[] = [];
+  if (allUnavailable) {
+    warnings.push(
+      "Historical conversion rates are unavailable because no stage pairs have both numerator and denominator > 0."
+    );
+  }
   if (!isCohortConfirmed) {
     warnings.push(
       "Historical activity counts are not confirmed as a single coherent cohort; period-level ratios may reflect carryover pipeline from prior periods."

@@ -5,6 +5,7 @@ import type {
   DiagnosticSeverity,
   SalesDiagnostic,
 } from "@/types/calculator";
+import { formatCurrency, formatInteger } from "./formatters";
 
 const SEVERITY_RANK: Record<DiagnosticSeverity, number> = {
   critical: 0,
@@ -40,6 +41,58 @@ const ACTION_TITLES: Record<DiagnosticCategory, string> = {
   TARGET_ALREADY_ACHIEVED: "Protect expected closes and build next-period pipeline",
 };
 
+function buildActivityGuidance(result: CalculatorResult): string {
+  if (result.status !== "VALID") {
+    return "";
+  }
+  if (result.mode === "gap" && result.revenueGap <= 0) {
+    return `Current expected revenue (${formatCurrency(result.currentExpectedRevenue, result.currency)}) already covers your ${formatCurrency(result.targetRevenue, result.currency)} target, so 0 incremental booked meetings or prospects are required.`;
+  }
+
+  const booked = formatInteger(result.requiredFunnel.bookedMeetings);
+  const prospects = formatInteger(result.requiredFunnel.prospects);
+  const deals = formatInteger(result.requiredFunnel.wonDeals);
+
+  if (result.mode === "gap") {
+    return `To cover your remaining revenue gap (${formatCurrency(result.revenueGap, result.currency)}) under your selected assumptions, plan for approximately ${booked} booked meetings and ${prospects} contacted prospects (${deals} won deals).`;
+  }
+
+  return `To reach your ${formatCurrency(result.relevantRevenue, result.currency)} target under your selected assumptions, plan for approximately ${booked} booked meetings and ${prospects} contacted prospects (${deals} won deals).`;
+}
+
+function buildDynamicNextStep(diagnostic: SalesDiagnostic, result: CalculatorResult): string {
+  const optionalJasNote = diagnostic.suggestedRequirementCategory
+    ? ` (Optional: if you want external support, you may submit a "${diagnostic.suggestedRequirementCategory}" requirement to JAS.)`
+    : "";
+
+  if (diagnostic.category === "TARGET_ALREADY_ACHIEVED") {
+    return `${diagnostic.recommendedAction} ${buildActivityGuidance(result)}`.trim();
+  }
+
+  if (result.status !== "VALID") {
+    return `${diagnostic.recommendedAction}${optionalJasNote}`;
+  }
+
+  const booked = formatInteger(result.requiredFunnel.bookedMeetings);
+  const prospects = formatInteger(result.requiredFunnel.prospects);
+  const opps = formatInteger(result.requiredFunnel.qualifiedOpportunities);
+
+  switch (diagnostic.category) {
+    case "INSUFFICIENT_PROSPECT_VOLUME":
+    case "INSUFFICIENT_MEETING_VOLUME":
+    case "LOW_DEAL_VALUE_RELATIVE_TO_TARGET":
+      return `${diagnostic.recommendedAction} ${buildActivityGuidance(result)}${optionalJasNote}`;
+    case "CAPACITY_CONSTRAINT":
+      return `${diagnostic.recommendedAction} Current plan requires ${booked} booked meetings and ${prospects} contacted prospects.${optionalJasNote}`;
+    case "SALES_CYCLE_TIMING_RISK":
+      return `${diagnostic.recommendedAction} Focus near-term execution on closing existing pipeline while generating ${opps} qualified opportunities (${booked} booked meetings) for upcoming periods.${optionalJasNote}`;
+    case "INSUFFICIENT_DATA":
+      return `${diagnostic.recommendedAction} ${buildActivityGuidance(result)}${optionalJasNote}`.trim();
+    default:
+      return `${diagnostic.recommendedAction}${optionalJasNote}`;
+  }
+}
+
 function buildPotentialBenefit(
   diagnostic: SalesDiagnostic,
   result: CalculatorResult
@@ -58,16 +111,17 @@ function buildPotentialBenefit(
     diagnostic.category === "BOOKING_CONVERSION_GAP" ||
     diagnostic.category === "ATTENDANCE_CONVERSION_GAP"
   ) {
-    return `Improving conversion efficiency reduces the ${result.requiredFunnel.prospects} prospects and ${result.requiredFunnel.bookedMeetings} booked meetings currently required.`;
+    return `Improving conversion efficiency reduces the ${formatInteger(result.requiredFunnel.prospects)} prospects and ${formatInteger(result.requiredFunnel.bookedMeetings)} booked meetings currently required.`;
   }
   if (diagnostic.category === "OPPORTUNITY_WIN_RATE_GAP") {
-    return `Raising win rate lowers the ${result.requiredFunnel.qualifiedOpportunities} qualified opportunities needed for ${result.requiredFunnel.wonDeals} won deals.`;
+    return `Raising win rate lowers the ${formatInteger(result.requiredFunnel.qualifiedOpportunities)} qualified opportunities needed for ${formatInteger(result.requiredFunnel.wonDeals)} won deals.`;
   }
   return undefined;
 }
 
 /**
  * Generates a deterministic, prioritized action plan from diagnostic findings.
+ * Every quantity originates dynamically from the active engine result.
  * Any external JAS assistance is strictly optional.
  */
 export function generateActionPlan(
@@ -84,11 +138,7 @@ export function generateActionPlan(
     const numericalEvidence =
       diagnostic.supportingEvidence.length > 0
         ? diagnostic.supportingEvidence.join("; ")
-        : `Required funnel: ${result.requiredFunnel.wonDeals} deals from ${result.requiredFunnel.bookedMeetings} booked meetings`;
-
-    const optionalJasNote = diagnostic.suggestedRequirementCategory
-      ? ` (Optional: if you want external support, you may submit a "${diagnostic.suggestedRequirementCategory}" requirement to JAS.)`
-      : "";
+        : `Required funnel: ${formatInteger(result.requiredFunnel.wonDeals)} deals from ${formatInteger(result.requiredFunnel.bookedMeetings)} booked meetings (${formatInteger(result.requiredFunnel.prospects)} prospects)`;
 
     return {
       priority: index + 1,
@@ -96,7 +146,7 @@ export function generateActionPlan(
       explanation: diagnostic.explanation,
       relatedDiagnosticId: diagnostic.id,
       numericalEvidence,
-      suggestedNextStep: `${diagnostic.recommendedAction}${optionalJasNote}`,
+      suggestedNextStep: buildDynamicNextStep(diagnostic, result),
       potentialModeledBenefit: buildPotentialBenefit(diagnostic, result),
     };
   });

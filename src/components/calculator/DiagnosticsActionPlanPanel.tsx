@@ -19,6 +19,40 @@ const SEVERITY_BADGE: Record<DiagnosticSeverity, "primary" | "warning" | "error"
   critical: "error",
 };
 
+function getDiagnosticClassification(diag: SalesDiagnostic): {
+  label: string;
+  toneClass: string;
+} {
+  if (diag.baselineOrComparison?.startsWith("Observed Performance Bottleneck")) {
+    return {
+      label: "Observed Performance Bottleneck",
+      toneClass: "bg-[#FDECEC] text-[#B91C1C]",
+    };
+  }
+  if (diag.baselineOrComparison?.startsWith("Modeled Improvement Opportunity")) {
+    return {
+      label: "Modeled Improvement Opportunity",
+      toneClass: "bg-[#E8ECF8] text-[#1F3B8F]",
+    };
+  }
+  if (diag.category === "INSUFFICIENT_DATA") {
+    return {
+      label: "Data Readiness / Limitation",
+      toneClass: "bg-[#E5E4EC] text-[#444651]",
+    };
+  }
+  if (diag.category === "TARGET_ALREADY_ACHIEVED") {
+    return {
+      label: "Revenue Objective Covered",
+      toneClass: "bg-[#D8ECD6] text-[#2C4A2B]",
+    };
+  }
+  return {
+    label: "Planning Constraint",
+    toneClass: "bg-[#FEF3C7] text-[#9A5B00]",
+  };
+}
+
 /**
  * Displays deterministic sales diagnostics, prioritized action plan items,
  * and a contextual CTA that stores only a privacy-safe diagnostic handoff in
@@ -48,7 +82,9 @@ export function DiagnosticsActionPlanPanel({
           Your sales action plan &amp; diagnostics
         </h3>
         <p className="text-[13px] text-[#6E707D]">
-          Deterministic priorities derived from your funnel inputs.
+          Deterministic priorities derived from your funnel inputs — distinguishing observed
+          performance bottlenecks from modeled improvement opportunities without invented
+          benchmarks.
         </p>
       </div>
 
@@ -58,28 +94,52 @@ export function DiagnosticsActionPlanPanel({
             Diagnostic findings
           </h4>
           <div className="grid grid-cols-1 gap-3">
-            {diagnostics.map((diag) => (
-              <article
-                key={diag.id}
-                className="p-4 rounded-[10px] bg-[#FAF9FC] border border-[#D5D6E0] flex flex-col gap-2"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant={SEVERITY_BADGE[diag.severity]}>
-                    {diag.severity.toUpperCase()}
-                  </Badge>
-                  {diag.suggestedRequirementCategory ? (
-                    <span className="text-[12px] font-sans font-bold text-[#6E707D]">
-                      Related: {diag.suggestedRequirementCategory}
-                    </span>
+            {diagnostics.map((diag) => {
+              const classification = getDiagnosticClassification(diag);
+              return (
+                <article
+                  key={diag.id}
+                  className="p-4 rounded-[10px] bg-[#FAF9FC] border border-[#D5D6E0] flex flex-col gap-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={SEVERITY_BADGE[diag.severity]}>
+                        {diag.severity.toUpperCase()}
+                      </Badge>
+                      <span
+                        className={`px-2 py-0.5 rounded-[4px] font-sans text-[11px] font-bold ${classification.toneClass}`}
+                      >
+                        {classification.label}
+                      </span>
+                    </div>
+                    {diag.suggestedRequirementCategory ? (
+                      <span className="text-[12px] font-sans font-bold text-[#6E707D]">
+                        Related: {diag.suggestedRequirementCategory}
+                      </span>
+                    ) : null}
+                  </div>
+                  <h5 className="font-display text-[16px] font-bold text-[#1A1B21]">
+                    {diag.title}
+                  </h5>
+                  <p className="text-[14px] leading-[20px] text-[#444651]">{diag.explanation}</p>
+                  {diag.supportingEvidence.length > 0 ? (
+                    <ul className="list-disc pl-5 text-[12px] text-[#6E707D] space-y-0.5">
+                      {diag.supportingEvidence.map((ev) => (
+                        <li key={ev}>{ev}</li>
+                      ))}
+                    </ul>
                   ) : null}
-                </div>
-                <h5 className="font-display text-[16px] font-bold text-[#1A1B21]">{diag.title}</h5>
-                <p className="text-[14px] leading-[20px] text-[#444651]">{diag.explanation}</p>
-                <p className="text-[13px] font-bold text-[#1F3B8F]">
-                  Recommended action: {diag.recommendedAction}
-                </p>
-              </article>
-            ))}
+                  <p className="text-[13px] font-bold text-[#1F3B8F]">
+                    Recommended action: {diag.recommendedAction}
+                  </p>
+                  {diag.dataLimitations.length > 0 ? (
+                    <p className="text-[11px] text-[#6E707D] italic">
+                      Limitation: {diag.dataLimitations[0]}
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -119,6 +179,11 @@ export function DiagnosticsActionPlanPanel({
                 <p className="text-[13px] font-bold text-[#1F3B8F]">
                   Next step: {item.suggestedNextStep}
                 </p>
+                {item.potentialModeledBenefit ? (
+                  <p className="text-[12px] text-[#2C4A2B] font-medium">
+                    Modeled impact: {item.potentialModeledBenefit}
+                  </p>
+                ) : null}
               </article>
             ))}
           </div>

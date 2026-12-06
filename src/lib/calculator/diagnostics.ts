@@ -116,10 +116,12 @@ function checkInsufficientData(params: DiagnosticsInput): SalesDiagnostic | null
   }
   if (!input.businessContext?.currentComparisonConfirmed) {
     missingItems.push(
-      "Current activity comparison is unconfirmed; stage volume shortfalls cannot be verified."
+      "Observed performance bottlenecks cannot yet be established: current activity comparison is unconfirmed."
     );
   } else if (comparison.every((c) => c.status !== "AVAILABLE")) {
-    missingItems.push("No confirmed current activity counts were provided.");
+    missingItems.push(
+      "Observed performance bottlenecks cannot yet be established: no confirmed current activity counts were provided."
+    );
   }
   if (capacity.status !== "AVAILABLE") {
     missingItems.push(capacity.reason ?? "Sales team size or rep capacity was not supplied.");
@@ -129,7 +131,7 @@ function checkInsufficientData(params: DiagnosticsInput): SalesDiagnostic | null
   }
   if (!input.businessContext?.targetAssumptions) {
     missingItems.push(
-      "No explicit target conversion assumptions were supplied; conversion-rate gaps are not inferred from external benchmarks."
+      "No explicit target conversion assumptions were supplied; conversion-rate gaps are not inferred from external benchmarks (use Scenarios for hypothetical modeled improvement opportunities)."
     );
   }
 
@@ -143,12 +145,13 @@ function checkInsufficientData(params: DiagnosticsInput): SalesDiagnostic | null
     severity: result.status !== "VALID" ? "warning" : "info",
     title: "Additional context needed for full funnel diagnostics",
     explanation:
-      "Some diagnostic dimensions could not be evaluated because optional operational inputs or confirmations were not provided.",
+      "Observed performance bottlenecks cannot be fully established when comparable current activity counts, cohort confirmation, or target assumptions are missing.",
     supportingEvidence: missingItems,
+    baselineOrComparison: "Data Readiness / Limitation",
     recommendedAction:
-      "Provide confirmed current activity counts, team capacity, sales cycle length, and your own target conversion rates if you want deeper stage diagnostics.",
+      "Provide confirmed current activity counts, team capacity, sales cycle length, and your own target conversion rates to isolate observed bottlenecks, or explore hypothetical sensitivity in Scenarios.",
     dataLimitations: [
-      "JAS Funnel never fabricates industry benchmarks or missing operational metrics.",
+      "JAS Funnel never fabricates industry benchmarks or missing operational metrics, and never labels a stage rate as poor merely because its percentage is lower than another stage's percentage.",
     ],
   };
 }
@@ -183,7 +186,9 @@ function checkVolumeShortfalls(
         `Additional prospects needed: ${prospectsStage.additionalNeeded ?? 0}`,
       ],
       baselineOrComparison:
-        pct !== null ? `${pct.toFixed(1)}% of required prospect volume` : undefined,
+        pct !== null
+          ? `Observed Performance Bottleneck — ${pct.toFixed(1)}% of required prospect volume`
+          : "Observed Performance Bottleneck",
       recommendedAction:
         "Expand qualified prospect sourcing or improve contact-to-booking conversion to reduce required outreach volume.",
       dataLimitations: ["Comparison relies on user-confirmed current prospect activity."],
@@ -218,8 +223,8 @@ function checkVolumeShortfalls(
       ),
       baselineOrComparison:
         primary.achievementPercentage !== null
-          ? `${primary.achievementPercentage.toFixed(1)}% of required ${primary.label.toLowerCase()}`
-          : undefined,
+          ? `Observed Performance Bottleneck — ${primary.achievementPercentage.toFixed(1)}% of required ${primary.label.toLowerCase()}`
+          : "Observed Performance Bottleneck",
       recommendedAction:
         "Increase booked meeting output or improve attendance and qualification rates so fewer meetings are required.",
       dataLimitations: ["Comparison relies on user-confirmed meeting counts."],
@@ -254,21 +259,26 @@ function checkConversionGaps(input: CalculatorInput): SalesDiagnostic[] {
     const severity: DiagnosticSeverity =
       pointGap >= 15 || relativeGapPct >= 30 ? "critical" : "warning";
 
+    const isObservedCohort = input.businessContext?.historicalCohortConfirmed === true;
+    const distinctionPrefix = isObservedCohort
+      ? "Observed Performance Bottleneck"
+      : "Modeled Improvement Opportunity";
+
     findings.push({
       id: spec.id,
       category: spec.category,
       severity,
       title: `${spec.label} is below your target assumption`,
-      explanation: `Your modeled ${spec.label.toLowerCase()} (${currentRate}%) is ${pointGap.toFixed(1)} percentage points below your explicitly supplied target (${targetRate}%).`,
+      explanation: `Your ${isObservedCohort ? "confirmed" : "modeled"} ${spec.label.toLowerCase()} (${currentRate}%) is ${pointGap.toFixed(1)} percentage points below your explicitly supplied target (${targetRate}%).`,
       supportingEvidence: [
         `Current assumption: ${currentRate}%`,
         `User-supplied target assumption: ${targetRate}%`,
         `Gap: ${pointGap.toFixed(1)} percentage points`,
       ],
-      baselineOrComparison: `Current ${currentRate}% vs. user target ${targetRate}%`,
+      baselineOrComparison: `${distinctionPrefix} — Current ${currentRate}% vs. user target ${targetRate}%`,
       recommendedAction: spec.recommendedAction,
       dataLimitations: [
-        "Evaluated strictly against your user-supplied targetAssumptions; no external industry benchmarks were used.",
+        "Evaluated strictly against your user-supplied targetAssumptions; no external industry benchmarks were used, and lower percentage rates are never judged poor in isolation.",
       ],
       suggestedRequirementCategory: spec.suggestedRequirementCategory,
     });

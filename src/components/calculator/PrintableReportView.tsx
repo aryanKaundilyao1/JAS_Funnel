@@ -15,12 +15,20 @@ export interface PrintableReportViewProps {
   analysis: FullCalculatorAnalysis;
 }
 
+const MEASUREMENT_LABELS: Record<CalculatorInput["revenueMeasurement"], string> = {
+  closed_won: "Closed-Won Revenue",
+  booked_arr: "Booked ARR",
+  recognized_revenue: "Recognized Revenue",
+  gross_pipeline: "Gross Pipeline",
+};
+
 /**
  * Clean print-only summary (`hidden print:block`) for browser Print / Save as PDF.
  */
 export function PrintableReportView({ input, analysis }: PrintableReportViewProps) {
   const activeResult = input.mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;
   const modeLabel = input.mode === "gap" ? "Remaining revenue gap" : "Total revenue target";
+  const generatedOn = new Date().toISOString().slice(0, 10);
 
   return (
     <section
@@ -33,7 +41,8 @@ export function PrintableReportView({ input, analysis }: PrintableReportViewProp
             JAS Funnel — Sales &amp; Pipeline Plan
           </h1>
           <p className="text-[12px] text-[#444651]">
-            Mode: {modeLabel} | Period: {input.planningPeriod} | Currency: {input.currency}
+            Generated On: {generatedOn} | Mode: {modeLabel} | Period: {input.planningPeriod} |
+            Currency: {input.currency} | Measurement: {MEASUREMENT_LABELS[input.revenueMeasurement]}
           </p>
         </div>
         <span className="font-mono text-[11px] text-[#6E707D]">tools.jasconnect.co.in/funnel</span>
@@ -70,6 +79,12 @@ export function PrintableReportView({ input, analysis }: PrintableReportViewProp
               </div>
             ) : null}
             <div className="flex justify-between">
+              <dt>Attainment:</dt>
+              <dd className="font-mono">
+                {formatPercentage(analysis.revenueSummary.attainmentPercentage)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
               <dt>Average deal value:</dt>
               <dd className="font-mono">
                 {formatCurrency(input.averageDealValue, input.currency)}
@@ -103,6 +118,12 @@ export function PrintableReportView({ input, analysis }: PrintableReportViewProp
                 {formatPercentage(input.assumptions.opportunityWinRate)}
               </dd>
             </div>
+            <div className="flex justify-between font-bold">
+              <dt>Overall prospect-to-win:</dt>
+              <dd className="font-mono">
+                {formatPercentage(activeResult.overallConversionRate, 2)}
+              </dd>
+            </div>
           </dl>
         </div>
       </div>
@@ -114,25 +135,96 @@ export function PrintableReportView({ input, analysis }: PrintableReportViewProp
             {activeResult.status}: {activeResult.statusReason}
           </p>
         ) : (
-          <table className="w-full border-collapse border border-[#D5D6E0]">
-            <thead>
-              <tr className="bg-[#F4F3F8]">
-                <th className="border border-[#D5D6E0] px-3 py-1.5 text-left">Funnel Stage</th>
-                <th className="border border-[#D5D6E0] px-3 py-1.5 text-right">Required Count</th>
-              </tr>
-            </thead>
-            <tbody>
-              {STAGE_ORDER.map((key) => (
-                <tr key={key}>
-                  <td className="border border-[#D5D6E0] px-3 py-1.5">{STAGE_LABELS[key]}</td>
-                  <td className="border border-[#D5D6E0] px-3 py-1.5 text-right font-mono">
-                    {formatInteger(activeResult.requiredFunnel[key])}
-                  </td>
+          <>
+            <table className="w-full border-collapse border border-[#D5D6E0]">
+              <thead>
+                <tr className="bg-[#F4F3F8]">
+                  <th className="border border-[#D5D6E0] px-3 py-1.5 text-left">Funnel Stage</th>
+                  <th className="border border-[#D5D6E0] px-3 py-1.5 text-right">Required Count</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {STAGE_ORDER.map((key) => (
+                  <tr key={key}>
+                    <td className="border border-[#D5D6E0] px-3 py-1.5">{STAGE_LABELS[key]}</td>
+                    <td className="border border-[#D5D6E0] px-3 py-1.5 text-right font-mono">
+                      {formatInteger(activeResult.requiredFunnel[key])}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-[12px] text-[#444651] mt-1.5">
+              Nominal qualified pipeline required:{" "}
+              <span className="font-mono font-bold">
+                {formatCurrency(activeResult.nominalQualifiedPipelineValue, input.currency)}
+              </span>
+            </p>
+          </>
         )}
+      </div>
+
+      <div className="mb-5">
+        <h2 className="font-display text-[15px] font-bold mb-2">
+          Economics &amp; Capacity Summary
+        </h2>
+        <div className="grid grid-cols-2 gap-4 text-[12px]">
+          <dl className="space-y-1">
+            <div className="flex justify-between">
+              <dt>CAC:</dt>
+              <dd className="font-mono">
+                {analysis.economics.cac.status === "AVAILABLE"
+                  ? formatCurrency(analysis.economics.cac.value, input.currency)
+                  : "Additional input required"}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Cost per booked meeting:</dt>
+              <dd className="font-mono">
+                {analysis.economics.costPerBookedMeeting.status === "AVAILABLE"
+                  ? formatCurrency(analysis.economics.costPerBookedMeeting.value, input.currency)
+                  : "Additional input required"}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Gross profit per deal:</dt>
+              <dd className="font-mono">
+                {analysis.economics.grossProfitPerDeal.status === "AVAILABLE"
+                  ? formatCurrency(analysis.economics.grossProfitPerDeal.value, input.currency)
+                  : "Additional input required"}
+              </dd>
+            </div>
+          </dl>
+          <dl className="space-y-1">
+            <div className="flex justify-between">
+              <dt>Booked meetings / rep:</dt>
+              <dd className="font-mono">
+                {analysis.capacity.status === "AVAILABLE" &&
+                analysis.capacity.bookedMeetingsPerRep !== null
+                  ? formatInteger(analysis.capacity.bookedMeetingsPerRep)
+                  : "Additional input required"}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt>Prospects / rep:</dt>
+              <dd className="font-mono">
+                {analysis.capacity.status === "AVAILABLE" &&
+                analysis.capacity.prospectsPerRep !== null
+                  ? formatInteger(analysis.capacity.prospectsPerRep)
+                  : "Additional input required"}
+              </dd>
+            </div>
+            {analysis.capacity.status === "AVAILABLE" &&
+            analysis.capacity.requiredTeamSizeAtSuppliedProductivity !== null ? (
+              <div className="flex justify-between">
+                <dt>Est. reps needed:</dt>
+                <dd className="font-mono">
+                  {formatInteger(analysis.capacity.requiredTeamSizeAtSuppliedProductivity)}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
       </div>
 
       {analysis.diagnostics.length > 0 ? (
@@ -161,6 +253,25 @@ export function PrintableReportView({ input, analysis }: PrintableReportViewProp
           </ol>
         </div>
       ) : null}
+
+      <div className="mb-4 text-[11px] text-[#444651]">
+        <h2 className="font-display text-[13px] font-bold text-black mb-1">
+          Timing, Scenarios &amp; Calculation Limitations
+        </h2>
+        <p>
+          Planning horizon: {analysis.salesCycle.planningHorizonDays} days ({input.planningPeriod}).{" "}
+          {analysis.salesCycle.status === "AVAILABLE" && analysis.salesCycle.salesCycleDays !== null
+            ? `Reported average sales cycle: ${analysis.salesCycle.salesCycleDays} days.`
+            : analysis.salesCycle.warning}
+        </p>
+        {analysis.salesCycle.status === "AVAILABLE" && analysis.salesCycle.warning ? (
+          <p>{analysis.salesCycle.warning}</p>
+        ) : null}
+        <p>
+          Scenario modeling note: interactive scenario comparisons are hypothetical only and do not
+          overwrite baseline inputs.
+        </p>
+      </div>
 
       <footer className="border-t border-[#D5D6E0] pt-3 mt-5 text-[11px] text-[#444651]">
         <p>{activeResult.planningDisclaimer || PLANNING_DISCLAIMER}</p>

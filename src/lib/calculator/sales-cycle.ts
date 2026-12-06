@@ -11,7 +11,8 @@ export function analyzeSalesCycle(input: CalculatorInput): SalesCycleAnalysis {
   const rawCycleDays = input.businessContext?.salesCycleDays;
 
   const baseDistinctions = [
-    "Existing qualified opportunities already in pipeline may close within the current planning period, whereas newly sourced prospects typically close in future periods when the sales cycle approaches or exceeds the planning horizon.",
+    `Reporting period (${planningHorizonDays} days for ${input.planningPeriod} planning) vs. sales cycle duration: newly contacted prospects and booked meetings require the full sales cycle to progress to closed-won, so not every prospect contacted in this period can close within the same period.`,
+    "Expected revenue vs. new activity: existing qualified opportunities already in pipeline drive near-term expected revenue within the current period, whereas newly sourced activity primarily builds pipeline for future periods when the sales cycle approaches or exceeds the reporting period.",
     "Revenue targets measure closed-won or recognized value within the period; pipeline-generation targets measure new meetings and qualified opportunities created during the period.",
     "Average sales cycle length is a planning indicator only and cannot predict precise close dates for individual deals.",
   ];
