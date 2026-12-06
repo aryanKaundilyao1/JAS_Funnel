@@ -1,4 +1,5 @@
 import { errorResponse, okResponse, validationErrorResponse } from "@/lib/api/response";
+import { getVerifiedSession } from "@/lib/auth/session";
 import {
   DatabaseUnavailableError,
   DuplicateSubmissionError,
@@ -12,12 +13,17 @@ import {
   RATE_LIMITS,
 } from "@/lib/security";
 import { checkRateLimitDistributed, extractClientIp, sha256Hex } from "@/lib/security/rate-limit";
+import { checkActiveSession } from "@/lib/users/service";
 import { networkInterestSchema } from "@/lib/validation/network";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const requestId = generateRequestId();
+  const gate = checkActiveSession(await getVerifiedSession(request));
+  if (!gate.ok) {
+    return errorResponse(gate.code, gate.message, gate.status, undefined, requestId);
+  }
 
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {

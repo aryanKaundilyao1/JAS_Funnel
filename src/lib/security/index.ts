@@ -55,6 +55,16 @@ export const SENSITIVE_LOG_KEYS = new Set([
   "DATABASE_URL",
   "JAS_API_SECRET",
   "TURNSTILE_SECRET_KEY",
+  "workosApiKey",
+  "WORKOS_API_KEY",
+  "cookiePassword",
+  "WORKOS_COOKIE_PASSWORD",
+  "authSessionSecret",
+  "AUTH_SESSION_SECRET",
+  "verificationCode",
+  "code",
+  "jas_tools_session",
+  "wos-session",
 ]);
 
 /**

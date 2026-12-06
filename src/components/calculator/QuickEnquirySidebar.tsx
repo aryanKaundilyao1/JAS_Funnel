@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertBanner, Button, Checkbox, Input, Select, Textarea } from "@/components/ui";
+import type { AuthenticatedProfilePrefill } from "@/components/auth/types";
 import type { DiagnosticHandoff, ExampleState } from "@/hooks/use-calculator";
 import { useSubmission } from "@/hooks/use-submission";
 import { CALCULATION_VERSION, TOOL_ID, formatInteger } from "@/lib/calculator";
@@ -25,6 +26,7 @@ export interface QuickEnquirySidebarProps {
   mode?: CalculationMode;
   hasCompleteCalculation?: boolean;
   exampleState?: ExampleState;
+  userProfile?: AuthenticatedProfilePrefill | null;
 }
 
 const VALID_CATEGORY_SET = new Set<string>(REQUIREMENT_CATEGORIES);
@@ -99,13 +101,14 @@ export function QuickEnquirySidebar({
   mode,
   hasCompleteCalculation = false,
   exampleState = "none",
+  userProfile = null,
 }: QuickEnquirySidebarProps) {
   const router = useRouter();
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [companyName, setCompanyName] = useState("");
+  const [fullName, setFullName] = useState(userProfile?.fullName ?? "");
+  const [email, setEmail] = useState(userProfile?.email ?? "");
+  const [phone, setPhone] = useState(userProfile?.phone ?? "");
+  const [companyName, setCompanyName] = useState(userProfile?.companyName ?? "");
   const [requirementCategory, setRequirementCategory] =
     useState<RequirementCategory>("Customer acquisition");
   const [requirementDescription, setRequirementDescription] = useState("");
@@ -278,7 +281,8 @@ export function QuickEnquirySidebar({
             Need help hitting this target?
           </h3>
           <p className="text-[14px] leading-[20px] text-[#444651] mt-1">
-            Share a quick note with JAS Connect. No account or lengthy brief required.
+            Share a quick note with JAS Connect. Your profile contact details are prefilled — no
+            lengthy brief required.
           </p>
           {hasCompleteCalculation &&
           exampleState !== "illustrative" &&

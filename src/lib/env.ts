@@ -20,6 +20,7 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_JAS_WEBSITE_URL: z.string().url().default("https://www.jasconnect.co.in"),
   NEXT_PUBLIC_JAS_COMMUNITY_URL: z.string().url().default("https://www.jasconnect.co.in/community"),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: optionalNonEmptyString,
+  NEXT_PUBLIC_WORKOS_REDIRECT_URI: optionalUrlString,
 });
 
 const serverEnvSchema = z.object({
@@ -30,6 +31,11 @@ const serverEnvSchema = z.object({
   JAS_API_SECRET: optionalNonEmptyString,
   TURNSTILE_SITE_KEY: optionalNonEmptyString,
   TURNSTILE_SECRET_KEY: optionalNonEmptyString,
+  WORKOS_CLIENT_ID: optionalNonEmptyString,
+  WORKOS_API_KEY: optionalNonEmptyString,
+  WORKOS_COOKIE_PASSWORD: optionalNonEmptyString,
+  AUTH_SESSION_SECRET: optionalNonEmptyString,
+  JAS_LOCAL_E2E_AUTH_HARNESS: z.enum(["true", "false"]).optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -40,6 +46,7 @@ export const publicEnv: PublicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_JAS_WEBSITE_URL: process.env.NEXT_PUBLIC_JAS_WEBSITE_URL || undefined,
   NEXT_PUBLIC_JAS_COMMUNITY_URL: process.env.NEXT_PUBLIC_JAS_COMMUNITY_URL || undefined,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+  NEXT_PUBLIC_WORKOS_REDIRECT_URI: process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI || undefined,
 });
 
 let cachedServerEnv: ServerEnv | null = null;
@@ -64,6 +71,11 @@ export function getServerEnv(): ServerEnv {
     JAS_API_SECRET: process.env.JAS_API_SECRET,
     TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY,
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+    WORKOS_CLIENT_ID: process.env.WORKOS_CLIENT_ID,
+    WORKOS_API_KEY: process.env.WORKOS_API_KEY,
+    WORKOS_COOKIE_PASSWORD: process.env.WORKOS_COOKIE_PASSWORD,
+    AUTH_SESSION_SECRET: process.env.AUTH_SESSION_SECRET,
+    JAS_LOCAL_E2E_AUTH_HARNESS: process.env.JAS_LOCAL_E2E_AUTH_HARNESS || undefined,
   });
 
   if (!parsed.success) {
@@ -80,4 +92,31 @@ export function getServerEnv(): ServerEnv {
  */
 export function resetServerEnvCache(): void {
   cachedServerEnv = null;
+}
+
+/**
+ * Returns true only when WorkOS AuthKit credentials and a >= 32-char cookie
+ * password are configured on the server.
+ */
+export function isWorkOsConfigured(): boolean {
+  const env = getServerEnv();
+  return Boolean(
+    env.WORKOS_CLIENT_ID &&
+    env.WORKOS_API_KEY &&
+    env.WORKOS_COOKIE_PASSWORD &&
+    env.WORKOS_COOKIE_PASSWORD.length >= 32 &&
+    publicEnv.NEXT_PUBLIC_WORKOS_REDIRECT_URI
+  );
+}
+
+/**
+ * Local test-harness auth is permitted ONLY when WorkOS is unconfigured AND
+ * either NODE_ENV !== "production" or JAS_LOCAL_E2E_AUTH_HARNESS === "true".
+ */
+export function isLocalAuthHarnessEnabled(): boolean {
+  if (isWorkOsConfigured()) {
+    return false;
+  }
+  const env = getServerEnv();
+  return env.NODE_ENV !== "production" || env.JAS_LOCAL_E2E_AUTH_HARNESS === "true";
 }

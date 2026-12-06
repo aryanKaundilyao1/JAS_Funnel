@@ -38,8 +38,12 @@ export function isAllowedOrigin(request: Request, allowedOrigin?: string): boole
 
   const originHeader = request.headers.get("origin");
   const refererHeader = request.headers.get("referer");
+  const secFetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
 
   if (!originHeader && !refererHeader) {
+    if (secFetchSite === "cross-site" && !allowedOrigin) {
+      return false;
+    }
     return true;
   }
 
@@ -48,6 +52,19 @@ export function isAllowedOrigin(request: Request, allowedOrigin?: string): boole
   const requestOrigin = parseOrigin(request.url);
   if (requestOrigin) {
     allowedOrigins.add(requestOrigin);
+  }
+
+  const hostHeader =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ??
+    request.headers.get("host")?.trim();
+  if (hostHeader) {
+    const protoHeader = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const requestProto = requestOrigin ? new URL(requestOrigin).protocol.replace(":", "") : "http";
+    const proto = protoHeader === "https" || protoHeader === "http" ? protoHeader : requestProto;
+    const hostOrigin = parseOrigin(`${proto}://${hostHeader}`);
+    if (hostOrigin) {
+      allowedOrigins.add(hostOrigin);
+    }
   }
 
   const explicitOrigin = parseOrigin(allowedOrigin);

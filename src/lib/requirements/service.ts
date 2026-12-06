@@ -37,6 +37,7 @@ export class UnknownSourceToolError extends Error {
 
 export interface SubmitRequirementOptions {
   idempotencyKey?: string;
+  userId?: string | null;
   nowMs?: number;
 }
 
@@ -53,7 +54,9 @@ export async function submitRequirement(
     throw new UnknownSourceToolError(input.sourceToolId);
   }
 
-  const normalized = normalizeRequirementSubmission(input);
+  const normalized = normalizeRequirementSubmission(input, {
+    userId: options.userId ?? null,
+  });
   const submissionHash = computeSubmissionHash(normalized);
 
   const db = getDb();
@@ -67,6 +70,7 @@ export async function submitRequirement(
     normalized,
     submissionHash,
     idempotencyKey,
+    userId: options.userId ?? null,
     nowMs: options.nowMs,
   });
 }

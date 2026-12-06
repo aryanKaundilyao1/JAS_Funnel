@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -55,6 +56,7 @@ export const businessRequirements = pgTable(
     contactId: uuid("contact_id")
       .notNull()
       .references(() => businessContacts.id, { onDelete: "restrict" }),
+    userId: uuid("user_id").references(() => toolkitUsers.id, { onDelete: "set null" }),
     sourceToolId: varchar("source_tool_id", { length: 32 })
       .notNull()
       .references(() => toolRegistry.id, { onDelete: "restrict" }),
@@ -80,6 +82,7 @@ export const businessRequirements = pgTable(
   },
   (table) => [
     index("idx_business_requirements_contact_id").on(table.contactId),
+    index("idx_business_requirements_user_id").on(table.userId),
     index("idx_business_requirements_status").on(table.status),
     index("idx_business_requirements_entry_point").on(table.submissionEntryPoint),
     index("idx_business_requirements_submission_hash").on(table.submissionHash),
@@ -127,9 +130,8 @@ export const consentRecords = pgTable(
   "consent_records",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    contactId: uuid("contact_id")
-      .notNull()
-      .references(() => businessContacts.id, { onDelete: "restrict" }),
+    contactId: uuid("contact_id").references(() => businessContacts.id, { onDelete: "restrict" }),
+    userId: uuid("user_id").references(() => toolkitUsers.id, { onDelete: "set null" }),
     requirementId: uuid("requirement_id").references(() => businessRequirements.id, {
       onDelete: "set null",
     }),
@@ -142,6 +144,7 @@ export const consentRecords = pgTable(
   },
   (table) => [
     index("idx_consent_records_contact_id").on(table.contactId),
+    index("idx_consent_records_user_id").on(table.userId),
     index("idx_consent_records_requirement_id").on(table.requirementId),
   ]
 );
@@ -228,4 +231,78 @@ export const rateLimitBuckets = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("idx_rate_limit_buckets_reset_at").on(table.resetAt)]
+);
+
+/**
+ * 3.10 toolkit_users — Shared JAS Tools visitor accounts (provider-linked)
+ */
+export const toolkitUsers = pgTable(
+  "toolkit_users",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    authProvider: varchar("auth_provider", { length: 32 }).notNull(),
+    providerUserId: varchar("provider_user_id", { length: 128 }).notNull(),
+    email: varchar("email", { length: 255 }).notNull(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    accountStatus: varchar("account_status", { length: 32 })
+      .default("PROFILE_INCOMPLETE")
+      .notNull(),
+    profileCompleted: boolean("profile_completed").default(false).notNull(),
+    staffRole: varchar("staff_role", { length: 32 }).default("NONE").notNull(),
+    lastAuthenticatedAt: timestamp("last_authenticated_at", { withTimezone: true }),
+    lastActiveAt: timestamp("last_active_at", { withTimezone: true }),
+    deletionRequestedAt: timestamp("deletion_requested_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_toolkit_users_provider_id").on(table.authProvider, table.providerUserId),
+    index("idx_toolkit_users_email").on(table.email),
+    index("idx_toolkit_users_status").on(table.accountStatus),
+    index("idx_toolkit_users_created_at").on(table.createdAt),
+  ]
+);
+
+/**
+ * 3.11 toolkit_user_profiles — Professional onboarding profile for registered visitors
+ */
+export const toolkitUserProfiles = pgTable("toolkit_user_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => toolkitUsers.id, { onDelete: "cascade" }),
+  fullName: varchar("full_name", { length: 160 }).notNull(),
+  companyName: varchar("company_name", { length: 200 }).notNull(),
+  designation: varchar("designation", { length: 120 }).notNull(),
+  phone: varchar("phone", { length: 40 }),
+  country: varchar("country", { length: 100 }),
+  industry: varchar("industry", { length: 100 }),
+  termsAcceptedVersion: varchar("terms_accepted_version", { length: 32 }).notNull(),
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull(),
+  privacyAcknowledgedVersion: varchar("privacy_acknowledged_version", { length: 32 }).notNull(),
+  privacyAcknowledgedAt: timestamp("privacy_acknowledged_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * 3.12 toolkit_user_activities — Limited, disclosed authenticated activity records
+ */
+export const toolkitUserActivities = pgTable(
+  "toolkit_user_activities",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => toolkitUsers.id, { onDelete: "cascade" }),
+    toolId: varchar("tool_id", { length: 32 })
+      .notNull()
+      .references(() => toolRegistry.id, { onDelete: "restrict" }),
+    activityType: varchar("activity_type", { length: 48 }).notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_toolkit_user_activities_user_created").on(table.userId, table.createdAt),
+    index("idx_toolkit_user_activities_tool_type").on(table.toolId, table.activityType),
+  ]
 );

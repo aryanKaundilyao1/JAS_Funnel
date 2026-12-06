@@ -83,7 +83,7 @@ export default function HomePage() {
                         aria-hidden="true"
                       />
                       <span className="font-sans text-[14px] leading-[20px]">
-                        No sign-up required.
+                        Create a free JAS Tools account.
                       </span>
                     </li>
                     <li className="inline-flex items-center gap-1.5">

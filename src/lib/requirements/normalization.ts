@@ -49,6 +49,7 @@ export interface RequirementProvenance {
 }
 
 export interface NormalizedRequirementRecord {
+  userId: string | null;
   contact: NormalizedContactFields;
   requirement: NormalizedRequirementFields;
   provenance: RequirementProvenance;
@@ -135,7 +136,8 @@ export function normalizeIndustry(industry?: string | null): string | null {
  * all submitted fields with `SELF_REPORTED` provenance.
  */
 export function normalizeRequirementSubmission(
-  input: RequirementSubmissionInput
+  input: RequirementSubmissionInput,
+  options: { userId?: string | null } = {}
 ): NormalizedRequirementRecord {
   const normalizedWebsite = normalizeWebsiteUrl(input.companyWebsite);
   const hasDiagnosticSummary = Boolean(
@@ -143,6 +145,7 @@ export function normalizeRequirementSubmission(
   );
 
   return {
+    userId: options.userId ?? null,
     contact: {
       fullName: normalizeWhitespace(input.fullName),
       email: normalizeEmail(input.email),

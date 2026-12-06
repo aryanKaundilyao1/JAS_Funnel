@@ -80,10 +80,11 @@ export default function PrivacyPage() {
             </div>
             <div className="flex flex-col gap-1">
               <h3 className="font-display text-[18px] font-bold leading-[24px] text-[#2C4A2B]">
-                Voluntary submissions
+                Free verified account
               </h3>
               <p className="font-sans text-[14px] leading-[20px] text-[#444651] text-pretty">
-                You choose whether to submit your business requirements and contact information.
+                Public pages are open to guests; interactive tools require a free verified JAS Tools
+                account and one-time profile setup.
               </p>
             </div>
           </div>
@@ -195,8 +196,16 @@ export default function PrivacyPage() {
             02. Information we collect
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Different information is processed depending on which features of JAS Tools you choose
-            to use. Accessing free calculators does not require account registration.
+            Different information is processed depending on which parts of JAS Tools you use. Public
+            informational pages (<span className="font-mono text-[14px]">/</span>,{" "}
+            <span className="font-mono text-[14px]">/about</span>,{" "}
+            <span className="font-mono text-[14px]">/privacy</span> and{" "}
+            <span className="font-mono text-[14px]">/terms</span>) are accessible without an
+            account. Accessing interactive utilities (
+            <span className="font-mono text-[14px]">/funnel</span>,{" "}
+            <span className="font-mono text-[14px]">/requirements</span> and{" "}
+            <span className="font-mono text-[14px]">/account</span>) requires a free JAS Tools
+            account with verified email authentication and one-time professional profile onboarding.
           </p>
           <div className="overflow-x-auto rounded-[12px] border border-[#D5D6E0]">
             <table className="w-full text-left border-collapse">
@@ -217,6 +226,26 @@ export default function PrivacyPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D5D6E0] font-sans text-[14px] leading-[20px] text-[#444651]">
+                <tr className="align-top">
+                  <td className="p-4 font-bold text-[#1A1B21]">
+                    Account &amp; professional profile
+                  </td>
+                  <td className="p-4">
+                    Verified email address (via WorkOS AuthKit / verification code), full name,
+                    company name, role/designation, and optional unverified phone number, country
+                    and industry.
+                  </td>
+                  <td className="p-4">
+                    Mandatory free account sign-up (
+                    <span className="font-mono text-[13px]">/auth/sign-up</span>) and one-time
+                    onboarding (<span className="font-mono text-[13px]">/onboarding</span>);
+                    editable in <span className="font-mono text-[13px]">/account</span>.
+                  </td>
+                  <td className="p-4">
+                    Authenticating toolkit access, prefilling contact details on requirement forms
+                    and supporting account management.
+                  </td>
+                </tr>
                 <tr className="align-top">
                   <td className="p-4 font-bold text-[#1A1B21]">Calculator inputs</td>
                   <td className="p-4">
@@ -268,13 +297,18 @@ export default function PrivacyPage() {
                   <td className="p-4">Producing aggregated, safeguarded industry insights.</td>
                 </tr>
                 <tr className="align-top">
-                  <td className="p-4 font-bold text-[#1A1B21]">Usage information</td>
+                  <td className="p-4 font-bold text-[#1A1B21]">Usage &amp; activity information</td>
                   <td className="p-4">
-                    Approved events relating to tool usage, calculator completion, scenario
-                    interactions and report export.
+                    Limited server-confirmed authenticated activity events (such as{" "}
+                    <span className="font-mono text-[13px]">TOOL_ACCESSED</span>,{" "}
+                    <span className="font-mono text-[13px]">CALCULATOR_COMPLETED</span>,{" "}
+                    <span className="font-mono text-[13px]">REPORT_EXPORTED</span>,{" "}
+                    <span className="font-mono text-[13px]">ENQUIRY_SUBMITTED</span> and{" "}
+                    <span className="font-mono text-[13px]">PROFILE_UPDATED</span>) plus allowlisted
+                    application events—never raw calculator financials.
                   </td>
                   <td className="p-4">
-                    Application analytics, subject to applicable privacy settings and approved
+                    Authenticated session activity and application analytics, subject to approved
                     processing rules.
                   </td>
                   <td className="p-4">
@@ -295,9 +329,9 @@ export default function PrivacyPage() {
             03. Calculator inputs and local storage
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Ordinary JAS Funnel calculations are performed locally inside your web browser. Exact
-            calculator inputs are not required to be sent to JAS servers for calculation, and the
-            calculator functions without registration.
+            Ordinary JAS Funnel calculations are performed locally inside your web browser. Even
+            when signed in to your JAS Tools account, exact calculator financial inputs and funnel
+            counts are not transmitted to JAS servers for calculation.
           </p>
           <div className="p-6 rounded-[12px] bg-[#F2F8F1] border border-[#D8ECD6] flex flex-col gap-4">
             <span className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#2C4A2B]">
@@ -343,9 +377,11 @@ export default function PrivacyPage() {
                 storage for calculator inputs is off unless you turn it on.
               </li>
               <li>
-                <strong className="text-[#1A1B21]">User-controlled clearing:</strong> You can clear
-                saved calculator information at any time from the calculator settings or your
-                browser storage controls.
+                <strong className="text-[#1A1B21]">User-namespaced &amp; cleared on logout:</strong>{" "}
+                When enabled, saved calculator state is stored under a user-namespaced browser key
+                and is automatically cleared when you log out or request account deletion. You can
+                also clear saved calculator information at any time from the calculator settings or
+                your browser storage controls.
               </li>
               <li>
                 <strong className="text-[#1A1B21]">Visualization preferences:</strong> Display
@@ -498,8 +534,16 @@ export default function PrivacyPage() {
             07. Usage analytics and technical information
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Subject to applicable privacy settings and approved processing rules, JAS Tools may
-            record limited, allowlisted interaction events:
+            Subject to applicable privacy settings and approved processing rules, JAS Tools records
+            limited, server-confirmed authenticated activity events (including{" "}
+            <span className="font-mono text-[13px]">TOOL_ACCESSED</span>,{" "}
+            <span className="font-mono text-[13px]">CALCULATOR_COMPLETED</span>,{" "}
+            <span className="font-mono text-[13px]">REPORT_EXPORTED</span>,{" "}
+            <span className="font-mono text-[13px]">ENQUIRY_SUBMITTED</span>,{" "}
+            <span className="font-mono text-[13px]">DETAILED_REQUIREMENT_SUBMITTED</span>,{" "}
+            <span className="font-mono text-[13px]">PROFILE_COMPLETED</span> and{" "}
+            <span className="font-mono text-[13px]">PROFILE_UPDATED</span>) alongside allowlisted
+            interaction events:
           </p>
           <div className="flex flex-wrap gap-1.5">
             {[
@@ -582,9 +626,13 @@ export default function PrivacyPage() {
             09. Permissions and user choices
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Optional permissions are unchecked by default. Declining optional participation does not
-            prevent ordinary calculator usage, does not enroll you into JAS Community and does not
-            permit unrelated marketing or unrestricted third-party sharing.
+            Account operation, Terms of Use acceptance and Privacy Policy acknowledgment are kept
+            distinct from optional permissions. Optional permissions (such as commercial follow-up
+            beyond your submitted requirement, diagnostic attachment, research contribution,
+            marketing or community/ecosystem participation) are unchecked by default. Declining
+            optional participation does not prevent access to your account or calculator usage, does
+            not enroll you into JAS Community and does not permit unrelated marketing or
+            unrestricted third-party sharing.
           </p>
           <div className="overflow-x-auto rounded-[12px] border border-[#D5D6E0]">
             <table className="w-full text-left border-collapse">
@@ -602,6 +650,15 @@ export default function PrivacyPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D5D6E0] font-sans text-[14px] leading-[20px] text-[#444651]">
+                <tr className="align-top">
+                  <td className="p-4 font-bold text-[#1A1B21]">
+                    Account operation, Terms &amp; Privacy acknowledgment
+                  </td>
+                  <td className="p-4">
+                    Enables verified email sign-in, profile onboarding and core toolkit operation.
+                  </td>
+                  <td className="p-4">Required for account registration and onboarding.</td>
+                </tr>
                 <tr className="align-top">
                   <td className="p-4 font-bold text-[#1A1B21]">
                     Requirement-specific contact authorization
@@ -736,6 +793,22 @@ export default function PrivacyPage() {
               </thead>
               <tbody className="divide-y divide-[#D5D6E0] font-sans text-[14px] leading-[20px] text-[#444651]">
                 <tr>
+                  <td className="p-4 font-bold text-[#1A1B21]">JAS Tools account &amp; profile</td>
+                  <td className="p-4 font-mono text-[13px]">[Pending approval]</td>
+                  <td className="p-4">
+                    Update profile, download JSON export or request deletion in{" "}
+                    <span className="font-mono text-[13px]">/account</span>.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-4 font-bold text-[#1A1B21]">Authenticated toolkit activity</td>
+                  <td className="p-4 font-mono text-[13px]">[Pending approval]</td>
+                  <td className="p-4">
+                    Included in JSON export; automated purging disabled under{" "}
+                    <span className="font-mono text-[13px]">PENDING_LEGAL_POLICY</span>.
+                  </td>
+                </tr>
+                <tr>
                   <td className="p-4 font-bold text-[#1A1B21]">Business requirements</td>
                   <td className="p-4 font-mono text-[13px]">[Pending approval]</td>
                   <td className="p-4">
@@ -801,15 +874,21 @@ export default function PrivacyPage() {
             13. Access, correction and withdrawal
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
-            Depending on applicable law and the circumstances of processing, you may request access
-            to relevant personal information, correction of inaccurate information, withdrawal of
-            optional permissions, withdrawal of a submitted requirement, deletion, or
-            objection/restriction of processing.
+            Depending on applicable law and the circumstances of processing, you may access, export,
+            correct or request deletion of your account information directly from{" "}
+            <Link href="/account" className="text-[#1F3B8F] underline font-bold">
+              /account
+            </Link>{" "}
+            (using <span className="font-mono text-[13px]">GET /api/auth/me?export=true</span> for a
+            JSON data export or <span className="font-mono text-[13px]">DELETE /api/auth/me</span>{" "}
+            to record an account deletion request), withdraw optional permissions, or request
+            withdrawal of a submitted requirement.
           </p>
           <p className="font-sans text-[14px] leading-[20px] text-[#444651]">
-            Note that clearing browser storage only removes locally saved calculator data and does
-            not delete records already submitted to JAS servers. Requests can be submitted through
-            the approved privacy contact channel once published in Section 17.
+            Note that logging out or clearing browser storage removes locally saved calculator data
+            from your device, but does not delete account or requirement records already stored on
+            JAS servers. Additional requests can be submitted through the approved privacy contact
+            channel once published in Section 17.
           </p>
         </section>
 

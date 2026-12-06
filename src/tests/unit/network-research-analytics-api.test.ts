@@ -3,6 +3,7 @@ import { POST as postEvents } from "@/app/api/events/route";
 import { POST as postNetworkInterests } from "@/app/api/network/interests/route";
 import { POST as postResearch } from "@/app/api/research/route";
 import { GET as getTools } from "@/app/api/tools/route";
+import { getVerifiedSession } from "@/lib/auth/session";
 import { getDb, type DatabaseClient } from "@/lib/database/client";
 import {
   businessContacts,
@@ -13,6 +14,46 @@ import {
 } from "@/lib/database/schema";
 import { MAX_JSON_PAYLOAD_BYTES, RATE_LIMITS } from "@/lib/security";
 import { clearRateLimitBuckets } from "@/lib/security/rate-limit";
+import type { AuthenticatedSessionContext } from "@/types/auth";
+
+vi.mock("@/lib/auth/session", () => ({
+  getVerifiedSession: vi.fn(),
+}));
+
+const ACTIVE_TEST_SESSION: AuthenticatedSessionContext = {
+  user: {
+    id: "user-uuid-active-1",
+    authProvider: "local_test_harness",
+    providerUserId: "provider-active-1",
+    email: "aarav@acme.example",
+    emailVerified: true,
+    accountStatus: "ACTIVE",
+    profileCompleted: true,
+    staffRole: "NONE",
+    lastAuthenticatedAt: "2026-12-06T00:00:00.000Z",
+    lastActiveAt: "2026-12-06T00:00:00.000Z",
+    deletionRequestedAt: null,
+    createdAt: "2026-12-06T00:00:00.000Z",
+    updatedAt: "2026-12-06T00:00:00.000Z",
+  },
+  profile: {
+    userId: "user-uuid-active-1",
+    fullName: "Aarav Mehta",
+    companyName: "Acme B2B",
+    designation: "Head of Growth",
+    phone: null,
+    country: "India",
+    industry: "SaaS",
+    termsAcceptedVersion: "2026-12-v1",
+    termsAcceptedAt: "2026-12-06T00:00:00.000Z",
+    privacyAcknowledgedVersion: "2026-12-v1",
+    privacyAcknowledgedAt: "2026-12-06T00:00:00.000Z",
+    createdAt: "2026-12-06T00:00:00.000Z",
+    updatedAt: "2026-12-06T00:00:00.000Z",
+  },
+  authMode: "local_test_harness",
+  sessionId: "sess-test-1",
+};
 
 vi.mock("@/lib/database/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/database/client")>();
@@ -153,10 +194,13 @@ const VALID_NETWORK_BASE = {
 
 describe("Phase 3A APIs — Network, Research, Analytics & Tools", () => {
   const mockedGetDb = vi.mocked(getDb);
+  const mockedGetVerifiedSession = vi.mocked(getVerifiedSession);
 
   beforeEach(() => {
     clearRateLimitBuckets();
     mockedGetDb.mockReset();
+    mockedGetVerifiedSession.mockReset();
+    mockedGetVerifiedSession.mockResolvedValue(ACTIVE_TEST_SESSION);
   });
 
   afterEach(() => {
@@ -164,6 +208,38 @@ describe("Phase 3A APIs — Network, Research, Analytics & Tools", () => {
   });
 
   describe("POST /api/network/interests", () => {
+    it("returns 401 when unauthenticated", async () => {
+      mockedGetVerifiedSession.mockResolvedValueOnce(null);
+
+      const res = await postNetworkInterests(
+        makeJsonRequest("http://localhost/api/network/interests", {
+          ...VALID_NETWORK_BASE,
+          interestType: "COMMUNITY",
+        })
+      );
+      expect(res.status).toBe(401);
+    });
+
+    it("returns 403 when user profile is incomplete", async () => {
+      mockedGetVerifiedSession.mockResolvedValueOnce({
+        ...ACTIVE_TEST_SESSION,
+        user: {
+          ...ACTIVE_TEST_SESSION.user,
+          accountStatus: "PROFILE_INCOMPLETE",
+          profileCompleted: false,
+        },
+        profile: null,
+      });
+
+      const res = await postNetworkInterests(
+        makeJsonRequest("http://localhost/api/network/interests", {
+          ...VALID_NETWORK_BASE,
+          interestType: "COMMUNITY",
+        })
+      );
+      expect(res.status).toBe(403);
+    });
+
     it("registers COMMUNITY interest, creates contact + consent record, and returns 201 with NET-YYYY-XXXXXX", async () => {
       const mock = createMockDb();
       mockedGetDb.mockReturnValue(mock.db);
@@ -355,6 +431,37 @@ describe("Phase 3A APIs — Network, Research, Analytics & Tools", () => {
   });
 
   describe("POST /api/research", () => {
+    it("returns 401 when unauthenticated", async () => {
+      mockedGetVerifiedSession.mockResolvedValueOnce(null);
+
+      const res = await postResearch(
+        makeJsonRequest("http://localhost/api/research", {
+          toolId: "JAS-TOOL-001",
+          noticeVersion: "2026-12-v1",
+        })
+      );
+      expect(res.status).toBe(401);
+    });
+
+    it("returns 403 when user profile is incomplete", async () => {
+      mockedGetVerifiedSession.mockResolvedValueOnce({
+        ...ACTIVE_TEST_SESSION,
+        user: {
+          ...ACTIVE_TEST_SESSION.user,
+          accountStatus: "PROFILE_INCOMPLETE",
+          profileCompleted: false,
+        },
+        profile: null,
+      });
+
+      const res = await postResearch(
+        makeJsonRequest("http://localhost/api/research", {
+          toolId: "JAS-TOOL-001",
+          noticeVersion: "2026-12-v1",
+        })
+      );
+      expect(res.status).toBe(403);
+    });
     const validResearchPayload = {
       toolId: "JAS-TOOL-001",
       currency: "USD",

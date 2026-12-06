@@ -59,6 +59,16 @@ const BLOCKED_LOG_KEYS = new Set([
   "funnel_counts",
   "connectionString",
   "connection_string",
+  "workosApiKey",
+  "WORKOS_API_KEY",
+  "cookiePassword",
+  "WORKOS_COOKIE_PASSWORD",
+  "authSessionSecret",
+  "AUTH_SESSION_SECRET",
+  "verificationCode",
+  "code",
+  "jas_tools_session",
+  "wos-session",
 ]);
 
 function stripBlockedAndSensitive<T>(value: T, depth = 0): T {

@@ -101,6 +101,7 @@ export interface CreateRequirementParams {
   normalized: NormalizedRequirementRecord;
   submissionHash: string;
   idempotencyKey?: string;
+  userId?: string | null;
   nowMs?: number;
 }
 
@@ -196,12 +197,14 @@ export async function createRequirementSubmission(
     }
 
     const referenceCode = generateRequirementReferenceCode(now);
+    const resolvedUserId = params.userId ?? params.normalized.userId ?? null;
 
     const insertedRequirements = await tx
       .insert(businessRequirements)
       .values({
         referenceCode,
         contactId,
+        userId: resolvedUserId,
         sourceToolId: params.normalized.requirement.sourceToolId,
         toolVersion: params.normalized.requirement.toolVersion,
         submissionEntryPoint: params.normalized.requirement.submissionEntryPoint,
@@ -238,7 +241,10 @@ export async function createRequirementSubmission(
       sourceToolId: params.normalized.requirement.sourceToolId,
       consents: params.normalized.consents,
       grantedAt: now,
-    });
+    }).map((row) => ({
+      ...row,
+      userId: resolvedUserId,
+    }));
 
     await tx.insert(consentRecords).values(consentRows);
 

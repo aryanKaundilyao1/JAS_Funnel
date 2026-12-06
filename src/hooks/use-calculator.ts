@@ -13,6 +13,22 @@ import { calculatorInputSchema } from "@/lib/validation/calculator";
 import type { CalculationMode, CalculatorInput, FullCalculatorAnalysis } from "@/types/calculator";
 
 export const CALCULATOR_STORAGE_KEY = "jas_funnel_state_v1";
+export const CALCULATOR_STORAGE_PREFIX_V2 = "jas_funnel_state_v2";
+
+export function getCalculatorStorageKey(storageNamespace?: string): string {
+  const ns = storageNamespace?.trim();
+  return ns ? `${CALCULATOR_STORAGE_PREFIX_V2}_${ns}` : `${CALCULATOR_STORAGE_PREFIX_V2}_guest`;
+}
+
+export function clearUserCalculatorStorage(storageNamespace?: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(getCalculatorStorageKey(storageNamespace));
+    window.localStorage.removeItem(CALCULATOR_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 export const EMPTY_CALCULATOR_INPUT: CalculatorInput = {
   currency: "USD",
@@ -102,6 +118,7 @@ export interface DiagnosticHandoff {
 export interface UseCalculatorOptions {
   initialInput?: CalculatorInput;
   initialTouchedFields?: CalculatorTouchedFields;
+  storageNamespace?: string;
 }
 
 interface StoredCalculatorStateV2 {
@@ -142,10 +159,10 @@ function parseTouchedFields(raw: unknown, fallbackInput: CalculatorInput): Calcu
   };
 }
 
-function readStoredCalculatorState(): StoredCalculatorStateV2 | null {
+function readStoredCalculatorState(storageKey: string): StoredCalculatorStateV2 | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(CALCULATOR_STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return null;
     const parsedJson: unknown = JSON.parse(raw);
     if (!isPlainObject(parsedJson)) return null;
@@ -167,6 +184,7 @@ function readStoredCalculatorState(): StoredCalculatorStateV2 | null {
 }
 
 function writeStoredCalculatorState(
+  storageKey: string,
   input: CalculatorInput,
   touchedFields: CalculatorTouchedFields
 ): void {
@@ -178,16 +196,16 @@ function writeStoredCalculatorState(
       input,
       touchedFields,
     };
-    window.localStorage.setItem(CALCULATOR_STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(storageKey, JSON.stringify(payload));
   } catch {
     // Ignore storage quota or private browsing errors.
   }
 }
 
-function removeStoredCalculatorInput(): void {
+function removeStoredCalculatorInput(storageKey: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(CALCULATOR_STORAGE_KEY);
+    window.localStorage.removeItem(storageKey);
   } catch {
     // Ignore storage errors.
   }
@@ -291,6 +309,7 @@ export function computeCalculatorReadiness(
  * (disabled by default), progressive input readiness, and safe diagnostic handoff.
  */
 export function useCalculator(options?: UseCalculatorOptions) {
+  const storageKey = getCalculatorStorageKey(options?.storageNamespace);
   const baselineDefault = options?.initialInput ?? EMPTY_CALCULATOR_INPUT;
   const initialTouched =
     options?.initialTouchedFields ??
@@ -306,7 +325,7 @@ export function useCalculator(options?: UseCalculatorOptions) {
 
   // Hydrate previously opted-in user-saved state on mount without SSR mismatch.
   useEffect(() => {
-    const stored = readStoredCalculatorState();
+    const stored = readStoredCalculatorState(storageKey);
     if (stored) {
       setInput(stored.input);
       setTouchedFields(stored.touchedFields);
@@ -314,15 +333,15 @@ export function useCalculator(options?: UseCalculatorOptions) {
       setIsRestoredFromStorage(true);
     }
     setHasHydratedStorage(true);
-  }, []);
+  }, [storageKey]);
 
   // Only persist to localStorage when the user has explicitly opted in and is not only viewing an untouched example.
   useEffect(() => {
     if (!hasHydratedStorage) return;
     if (saveLocallyEnabled && exampleState !== "illustrative") {
-      writeStoredCalculatorState(input, touchedFields);
+      writeStoredCalculatorState(storageKey, input, touchedFields);
     }
-  }, [exampleState, hasHydratedStorage, input, saveLocallyEnabled, touchedFields]);
+  }, [exampleState, hasHydratedStorage, input, saveLocallyEnabled, storageKey, touchedFields]);
 
   const analysis: FullCalculatorAnalysis = useMemo(() => analyzeFunnel(input), [input]);
 
@@ -336,24 +355,24 @@ export function useCalculator(options?: UseCalculatorOptions) {
       setSaveLocallyEnabledState(enabled);
       if (enabled) {
         if (exampleState !== "illustrative") {
-          writeStoredCalculatorState(input, touchedFields);
+          writeStoredCalculatorState(storageKey, input, touchedFields);
         }
       } else {
-        removeStoredCalculatorInput();
+        removeStoredCalculatorInput(storageKey);
         setIsRestoredFromStorage(false);
       }
     },
-    [exampleState, input, touchedFields]
+    [exampleState, input, storageKey, touchedFields]
   );
 
   const clearStoredData = useCallback(() => {
-    removeStoredCalculatorInput();
+    removeStoredCalculatorInput(storageKey);
     setSaveLocallyEnabledState(false);
     setIsRestoredFromStorage(false);
     setInput(EMPTY_CALCULATOR_INPUT);
     setTouchedFields(EMPTY_TOUCHED_FIELDS);
     setExampleState("none");
-  }, []);
+  }, [storageKey]);
 
   const setMode = useCallback((mode: CalculationMode) => {
     setInput((prev) => (prev.mode === mode ? prev : { ...prev, mode }));
@@ -402,9 +421,9 @@ export function useCalculator(options?: UseCalculatorOptions) {
     setExampleState("none");
     setIsRestoredFromStorage(false);
     if (saveLocallyEnabled) {
-      removeStoredCalculatorInput();
+      removeStoredCalculatorInput(storageKey);
     }
-  }, [saveLocallyEnabled]);
+  }, [saveLocallyEnabled, storageKey]);
 
   const getDiagnosticHandoff = useCallback((): DiagnosticHandoff => {
     const activeResult = input.mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;

@@ -1,4 +1,5 @@
 import { errorResponse, okResponse, validationErrorResponse } from "@/lib/api/response";
+import { getVerifiedSession } from "@/lib/auth/session";
 import { DuplicateSubmissionError, IdempotencyConflictError } from "@/lib/requirements/repository";
 import {
   DatabaseUnavailableError,
@@ -14,10 +15,15 @@ import {
   redactSensitiveData,
 } from "@/lib/security";
 import { checkRateLimitDistributed, extractClientIp } from "@/lib/security/rate-limit";
+import { checkActiveSession } from "@/lib/users/service";
 import { requirementSubmissionSchema } from "@/lib/validation/requirements";
 
 export async function POST(request: Request) {
   const requestId = generateRequestId();
+  const gate = checkActiveSession(await getVerifiedSession(request));
+  if (!gate.ok) {
+    return errorResponse(gate.code, gate.message, gate.status, undefined, requestId);
+  }
 
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {
@@ -122,6 +128,7 @@ export async function POST(request: Request) {
         headerIdempotencyKey && headerIdempotencyKey.length > 0
           ? headerIdempotencyKey
           : parsed.data.idempotencyKey,
+      userId: gate.session.user.id,
     });
 
     const statusCode = result.idempotentReplay ? 200 : 201;

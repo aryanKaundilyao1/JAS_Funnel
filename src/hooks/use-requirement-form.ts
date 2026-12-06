@@ -54,21 +54,31 @@ export interface UseRequirementFormOptions {
   initialCurrency?: Currency;
   diagnosticSummary?: SafeDiagnosticSummary | null;
   campaignAttribution?: RequirementSubmissionInput["campaignAttribution"];
+  initialProfile?: {
+    fullName?: string;
+    email?: string;
+    companyName?: string;
+    designation?: string;
+    phone?: string | null;
+    country?: string | null;
+    industry?: string | null;
+  } | null;
 }
 
 const DEFAULT_NOTICE_VERSION = "2026-12-v1";
 const DEFAULT_TOOL_VERSION = "0.1.0";
 
 function createInitialValues(options?: UseRequirementFormOptions): RequirementFormValues {
+  const profile = options?.initialProfile;
   return {
-    fullName: "",
-    email: "",
-    companyName: "",
-    designation: "",
-    phone: "",
+    fullName: profile?.fullName ?? "",
+    email: profile?.email ?? "",
+    companyName: profile?.companyName ?? "",
+    designation: profile?.designation ?? "",
+    phone: profile?.phone ?? "",
     companyWebsite: "",
-    industry: "",
-    country: "",
+    industry: profile?.industry ?? "",
+    country: profile?.country ?? "",
     companySize: "",
     requirementCategory: options?.initialCategory ?? "Lead generation",
     requirementDescription: "",

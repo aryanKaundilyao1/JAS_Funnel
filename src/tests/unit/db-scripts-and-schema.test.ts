@@ -12,6 +12,9 @@ import {
   rateLimitBuckets,
   requirementReviews,
   researchContributions,
+  toolkitUserActivities,
+  toolkitUserProfiles,
+  toolkitUsers,
   toolEvents,
   toolRegistry,
 } from "@/lib/database/schema";
@@ -96,9 +99,12 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
     researchContributions,
     requirementReviews,
     rateLimitBuckets,
+    toolkitUsers,
+    toolkitUserProfiles,
+    toolkitUserActivities,
   ];
 
-  it("matches all 9 Drizzle table names and columns against 0001, 0002, 0003, and 0004 SQL migrations", async () => {
+  it("matches all 12 Drizzle table names and columns against 0001 through 0005 SQL migrations", async () => {
     const migration0001 = await readFile(
       path.join(ROOT_DIR, "database/migrations/0001_initial_schema.sql"),
       "utf8"
@@ -115,6 +121,10 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
       path.join(ROOT_DIR, "database/migrations/0004_submission_entry_point.sql"),
       "utf8"
     );
+    const migration0005 = await readFile(
+      path.join(ROOT_DIR, "database/migrations/0005_toolkit_auth_and_profiles.sql"),
+      "utf8"
+    );
 
     const createTableMatches = [
       ...Array.from(
@@ -123,8 +133,11 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
       ...Array.from(
         migration0003.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z_]+)\s*\(([\s\S]*?)\);/g)
       ),
+      ...Array.from(
+        migration0005.matchAll(/CREATE TABLE IF NOT EXISTS\s+([a-z_]+)\s*\(([\s\S]*?)\);/g)
+      ),
     ];
-    expect(createTableMatches).toHaveLength(9);
+    expect(createTableMatches).toHaveLength(12);
 
     const sqlColumnsByTable = new Map<string, Set<string>>();
 
@@ -149,6 +162,7 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
     const alterTableMatches = [
       ...Array.from(migration0002.matchAll(/ALTER TABLE\s+([a-z_]+)\s+([\s\S]*?);/g)),
       ...Array.from(migration0004.matchAll(/ALTER TABLE\s+([a-z_]+)\s+([\s\S]*?);/g)),
+      ...Array.from(migration0005.matchAll(/ALTER TABLE\s+([a-z_]+)\s+([\s\S]*?);/g)),
     ];
     for (const match of alterTableMatches) {
       const tableName = match[1]!;
@@ -160,7 +174,7 @@ describe("Database Schema Consistency (Drizzle vs SQL Migrations)", () => {
       }
     }
 
-    expect(drizzleTables).toHaveLength(9);
+    expect(drizzleTables).toHaveLength(12);
 
     for (const table of drizzleTables) {
       const config = getTableConfig(table);

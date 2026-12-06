@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
+import type { AuthenticatedProfilePrefill } from "@/components/auth/types";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { useRequirementForm } from "@/hooks/use-requirement-form";
@@ -131,7 +132,11 @@ function getApiErrorBannerContent(error: ApiClientError): {
   }
 }
 
-export function RequirementStepperForm() {
+export interface RequirementStepperFormProps {
+  userProfile?: AuthenticatedProfilePrefill | null;
+}
+
+export function RequirementStepperForm({ userProfile = null }: RequirementStepperFormProps) {
   const router = useRouter();
   const [step, setStep] = useState<WizardStep>(1);
   const [handoff, setHandoff] = useState<DiagnosticHandoffContext | null>(null);
@@ -154,6 +159,17 @@ export function RequirementStepperForm() {
     submission,
   } = useRequirementForm({
     diagnosticSummary,
+    initialProfile: userProfile
+      ? {
+          fullName: userProfile.fullName,
+          email: userProfile.email,
+          companyName: userProfile.companyName,
+          designation: userProfile.designation,
+          phone: userProfile.phone,
+          country: userProfile.country,
+          industry: userProfile.industry,
+        }
+      : null,
   });
 
   useEffect(() => {

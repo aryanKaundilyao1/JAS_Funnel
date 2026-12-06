@@ -1,19 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import {
+  buildE2eEmail,
+  cleanupE2eUsers,
+  createAuthenticatedStorageState,
+  type PlaywrightStorageState,
+} from "./helpers/auth";
 
 const BASE_ORIGIN = process.env.PLAYWRIGHT_BASE_URL || "http://localhost:3100";
 const SCREENSHOT_DIR = path.resolve(process.cwd(), ".playwright-qa/screenshots");
 
-const PUBLIC_ROUTES = [
+const UNAUTHENTICATED_PUBLIC_ROUTES = [
   { slug: "01-home", path: "/" },
-  { slug: "02-funnel", path: "/funnel" },
-  { slug: "03-requirements", path: "/requirements" },
   { slug: "04-about", path: "/about" },
   { slug: "05-privacy", path: "/privacy" },
   { slug: "06-terms", path: "/terms" },
+] as const;
+
+const PROTECTED_TOOL_ROUTES = [
+  { slug: "02-funnel", path: "/funnel" },
+  { slug: "03-requirements", path: "/requirements" },
   { slug: "07-thank-you", path: "/thank-you" },
 ] as const;
+
+const ALL_ROUTES = [...UNAUTHENTICATED_PUBLIC_ROUTES, ...PROTECTED_TOOL_ROUTES] as const;
 
 const VIEWPORTS = [
   { name: "mobile-375", width: 375, height: 812 },
@@ -73,12 +84,23 @@ function attachDiagnostics(page: Page): RouteDiagnostics {
 }
 
 test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibility QA", () => {
-  test.beforeAll(() => {
+  let authState: PlaywrightStorageState;
+
+  test.beforeAll(async ({ browser }) => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    const res = await createAuthenticatedStorageState(browser, {
+      email: buildE2eEmail("visual"),
+    });
+    authState = res.storageState;
   });
 
-  test("1. All 7 public routes + /sales-funnel-calculator redirect, links, noindex & navigation timings", async ({
+  test.afterAll(async () => {
+    await cleanupE2eUsers();
+  });
+
+  test("1. All 7 routes (4 public unauthenticated + 3 protected authenticated) + /sales-funnel-calculator redirect, links, noindex & navigation timings", async ({
     page,
+    context,
   }) => {
     test.setTimeout(60_000);
     const timings: Array<{
@@ -94,11 +116,52 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
       all4xx5xxResponses: string[];
     }> = [];
 
-    for (const route of PUBLIC_ROUTES) {
+    for (const route of UNAUTHENTICATED_PUBLIC_ROUTES) {
       const diag = attachDiagnostics(page);
       await page.goto(route.path, { waitUntil: "load" });
-      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(250);
 
+      await expect(page).toHaveURL(new RegExp(`${route.path === "/" ? "\\/$" : route.path}$`));
+      routeFindings.push({ route: route.path, ...diag });
+
+      // Zero /network links in DOM
+      const networkLinks = await page.locator('a[href*="/network"]').count();
+      expect.soft(networkLinks, `Unexpected /network links on ${route.path}`).toBe(0);
+
+      // All non-TOC Community links point to https://www.jasconnect.co.in/community
+      const communityHrefs = await page.evaluate(() => {
+        return Array.from(document.querySelectorAll('a:not([href^="#"])'))
+          .filter((a) => (a.textContent ?? "").toLowerCase().includes("community"))
+          .map((a) => a.getAttribute("href"));
+      });
+      for (const href of communityHrefs) {
+        expect
+          .soft(href, `Community link href on ${route.path}`)
+          .toBe("https://www.jasconnect.co.in/community");
+      }
+
+      const navTiming = await page.evaluate(() => {
+        const entry = performance.getEntriesByType("navigation")[0] as
+          PerformanceNavigationTiming | undefined;
+        if (!entry) {
+          return { domContentLoadedMs: -1, loadEventEndMs: -1 };
+        }
+        return {
+          domContentLoadedMs: Math.round(entry.domContentLoadedEventEnd),
+          loadEventEndMs: Math.round(entry.loadEventEnd),
+        };
+      });
+      timings.push({ route: route.path, ...navTiming });
+    }
+
+    await context.addCookies(authState.cookies);
+
+    for (const route of PROTECTED_TOOL_ROUTES) {
+      const diag = attachDiagnostics(page);
+      await page.goto(route.path, { waitUntil: "load" });
+      await page.waitForTimeout(250);
+
+      await expect(page).toHaveURL(new RegExp(`${route.path}$`));
       routeFindings.push({ route: route.path, ...diag });
 
       // Zero /network links in DOM
@@ -155,7 +218,8 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
     browser,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(250);
 
     // Hero headline immediately visible
     const h1 = page.locator("h1");
@@ -222,7 +286,8 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
     });
     const reducedPage = await reducedContext.newPage();
     const reducedDiag = attachDiagnostics(reducedPage);
-    await reducedPage.goto(`${BASE_ORIGIN}/`, { waitUntil: "networkidle" });
+    await reducedPage.goto(`${BASE_ORIGIN}/`, { waitUntil: "load" });
+    await reducedPage.waitForTimeout(200);
     await expect(reducedPage.locator("h1")).toBeVisible();
     await expect(reducedPage.getByRole("link", { name: /Explore tools/i })).toBeVisible();
     expect(reducedDiag.pageErrors).toEqual([]);
@@ -231,11 +296,31 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
 
   test("3. Responsive overflow across 5 viewports, mobile drawer, keyboard Tab, h1 & form labels", async ({
     page,
+    context,
   }) => {
     test.setTimeout(90_000);
 
     // 3a. Horizontal overflow check across all 7 routes x 5 viewports
-    for (const route of PUBLIC_ROUTES) {
+    // Check public routes unauthenticated first, then protected routes authenticated
+    for (const route of UNAUTHENTICATED_PUBLIC_ROUTES) {
+      await page.goto(route.path, { waitUntil: "load" });
+      for (const vp of VIEWPORTS) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.waitForTimeout(60);
+        const overflow = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        expect(
+          overflow.scrollWidth,
+          `Horizontal overflow on ${route.path} at ${vp.name} (${vp.width}x${vp.height}): scrollWidth=${overflow.scrollWidth} > innerWidth=${overflow.innerWidth}`
+        ).toBeLessThanOrEqual(overflow.innerWidth);
+      }
+    }
+
+    await context.addCookies(authState.cookies);
+
+    for (const route of PROTECTED_TOOL_ROUTES) {
       await page.goto(route.path, { waitUntil: "load" });
       for (const vp of VIEWPORTS) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -253,7 +338,8 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
 
     // 3b. Mobile navigation drawer open & close at 390x844
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(250);
     const openBtn = page.getByRole("button", { name: "Open navigation menu" });
     await expect(openBtn).toBeVisible();
     await openBtn.click();
@@ -269,7 +355,7 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
 
     // 3c. Desktop accessibility: h1 presence, keyboard Tab navigation, form label associations
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const route of PUBLIC_ROUTES) {
+    for (const route of ALL_ROUTES) {
       await page.goto(route.path, { waitUntil: "load" });
 
       // h1 presence
@@ -320,11 +406,13 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
 
   test("4. Capture 1440px desktop and 390px mobile screenshots of all 7 routes", async ({
     page,
+    context,
   }) => {
-    for (const route of PUBLIC_ROUTES) {
+    for (const route of UNAUTHENTICATED_PUBLIC_ROUTES) {
       // 1440px desktop
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(route.path, { waitUntil: "networkidle" });
+      await page.goto(route.path, { waitUntil: "load" });
+      await page.waitForTimeout(250);
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `${route.slug}-desktop-1440.png`),
         fullPage: true,
@@ -332,7 +420,30 @@ test.describe("JAS Funnel — Visual Fidelity, Motion, Responsive & Accessibilit
 
       // 390px mobile
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(route.path, { waitUntil: "networkidle" });
+      await page.goto(route.path, { waitUntil: "load" });
+      await page.waitForTimeout(250);
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `${route.slug}-mobile-390.png`),
+        fullPage: true,
+      });
+    }
+
+    await context.addCookies(authState.cookies);
+
+    for (const route of PROTECTED_TOOL_ROUTES) {
+      // 1440px desktop
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(route.path, { waitUntil: "load" });
+      await page.waitForTimeout(250);
+      await page.screenshot({
+        path: path.join(SCREENSHOT_DIR, `${route.slug}-desktop-1440.png`),
+        fullPage: true,
+      });
+
+      // 390px mobile
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(route.path, { waitUntil: "load" });
+      await page.waitForTimeout(250);
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `${route.slug}-mobile-390.png`),
         fullPage: true,

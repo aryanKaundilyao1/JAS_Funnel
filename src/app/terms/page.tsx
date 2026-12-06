@@ -68,10 +68,11 @@ export default function TermsPage() {
             </div>
             <div className="flex flex-col gap-1">
               <h3 className="font-display text-[18px] font-bold leading-[24px] text-[#2C4A2B]">
-                Free business utilities
+                Free verified account
               </h3>
               <p className="font-sans text-[14px] leading-[20px] text-[#444651] text-pretty">
-                Use the core JAS Tools utilities without mandatory account registration.
+                Public pages are open to guests; using JAS Funnel and requirement intake requires a
+                free verified JAS Tools account.
               </p>
             </div>
           </div>
@@ -176,9 +177,35 @@ export default function TermsPage() {
             02. Access to JAS Tools
           </h2>
           <ul className="list-disc pl-6 flex flex-col gap-1.5 font-sans text-[16px] leading-[24px] text-[#444651]">
-            <li>Core calculators are available without mandatory account registration.</li>
-            <li>Calculator results are not gated behind a lead capture form.</li>
-            <li>Supported report-export functions are available to ordinary visitors.</li>
+            <li>
+              Public informational pages (<span className="font-mono text-[14px]">/</span>,{" "}
+              <span className="font-mono text-[14px]">/about</span>,{" "}
+              <span className="font-mono text-[14px]">/privacy</span> and{" "}
+              <span className="font-mono text-[14px]">/terms</span>) are accessible without an
+              account.
+            </li>
+            <li>
+              Accessing interactive utilities (
+              <span className="font-mono text-[14px]">/funnel</span>,{" "}
+              <span className="font-mono text-[14px]">/requirements</span> and{" "}
+              <span className="font-mono text-[14px]">/account</span>) requires a free JAS Tools
+              account with verified email authentication (via WorkOS AuthKit / verification code)
+              and one-time professional profile onboarding (
+              <span className="font-mono text-[14px]">/onboarding</span>: full name, company name,
+              role/designation, and optional unverified phone, country and industry).
+            </li>
+            <li>
+              Once signed in, calculator results and supported report-export functions remain free
+              to use and are not gated behind a commercial purchase or lead-submission obligation.
+            </li>
+            <li>
+              You may manage your profile, export your account data (
+              <span className="font-mono text-[13px]">GET /api/auth/me?export=true</span>), or
+              request account deletion (
+              <span className="font-mono text-[13px]">DELETE /api/auth/me</span>) from{" "}
+              <span className="font-mono text-[14px]">/account</span>. Logging out clears
+              user-namespaced local calculator storage from your browser.
+            </li>
             <li>
               Commercial services offered separately by JAS Connect may be subject to separate
               agreements and commercial terms.
@@ -242,7 +269,14 @@ export default function TermsPage() {
             When using JAS Tools, you are responsible for:
           </p>
           <ul className="list-disc pl-6 flex flex-col gap-1.5 font-sans text-[16px] leading-[24px] text-[#444651]">
-            <li>Providing accurate information and using commercially reasonable assumptions.</li>
+            <li>
+              Providing accurate registration, onboarding and commercial information and using
+              commercially reasonable assumptions.
+            </li>
+            <li>
+              Maintaining the security of your verified email session and logging out on shared
+              devices.
+            </li>
             <li>
               Independently evaluating calculator outputs before making business or financial
               decisions.
@@ -452,9 +486,15 @@ export default function TermsPage() {
           </h2>
           <p className="font-sans text-[16px] leading-[24px] text-[#444651] text-pretty">
             How JAS Tools collects and handles information is explained in the separate Privacy
-            Policy. Using JAS Tools or accepting these Terms does not grant blanket authorization
-            for optional marketing, research or third-party sharing; purpose-specific permissions
-            remain separate.
+            Policy. Accepting these Terms and acknowledging the Privacy Policy for account operation
+            and onboarding does not grant blanket authorization for optional commercial contact,
+            diagnostic attachment, research contribution, marketing or community/ecosystem
+            participation; purpose-specific permissions remain separate. Exact calculator inputs
+            remain browser-side by default, while limited server-confirmed authenticated activity
+            events (<span className="font-mono text-[13px]">TOOL_ACCESSED</span>,{" "}
+            <span className="font-mono text-[13px]">CALCULATOR_COMPLETED</span>,{" "}
+            <span className="font-mono text-[13px]">REPORT_EXPORTED</span>, etc.) are recorded for
+            reliability and product improvement.
           </p>
           <div>
             <Link

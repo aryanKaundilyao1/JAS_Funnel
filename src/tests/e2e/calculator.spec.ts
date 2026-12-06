@@ -1,6 +1,29 @@
 import { expect, test } from "@playwright/test";
+import {
+  buildE2eEmail,
+  cleanupE2eUsers,
+  createAuthenticatedStorageState,
+  type PlaywrightStorageState,
+} from "./helpers/auth";
 
 test.describe("JAS Funnel Calculator E2E", () => {
+  let authState: PlaywrightStorageState;
+
+  test.beforeAll(async ({ browser }) => {
+    const res = await createAuthenticatedStorageState(browser, {
+      email: buildE2eEmail("calc"),
+    });
+    authState = res.storageState;
+  });
+
+  test.beforeEach(async ({ context }) => {
+    await context.addCookies(authState.cookies);
+  });
+
+  test.afterAll(async () => {
+    await cleanupE2eUsers();
+  });
+
   test("1. Reference calculation in Incremental Gap and Total Target modes", async ({ page }) => {
     await page.goto("/funnel");
     await expect(page.getByRole("heading", { name: "JAS Funnel" })).toBeVisible();

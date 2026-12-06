@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   CalendarCheck,
   CheckCircle2,
@@ -9,12 +10,45 @@ import {
   Package,
   UserPlus,
 } from "lucide-react";
+import { AccessRestrictedView } from "@/components/auth/AccessRestrictedView";
+import type { AuthenticatedProfilePrefill } from "@/components/auth/types";
 import { RequirementStepperForm } from "@/components/requirements";
+import { getVerifiedSession } from "@/lib/auth/session";
 import { buildPageMetadata, ROUTE_SEO_DEFAULTS } from "@/lib/seo/metadata";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = buildPageMetadata(ROUTE_SEO_DEFAULTS["/requirements"]);
 
-export default function RequirementsPage() {
+export default async function RequirementsPage() {
+  const session = await getVerifiedSession();
+  if (!session) {
+    redirect("/auth/sign-in?returnTo=%2Frequirements");
+  }
+
+  if (
+    session.user.accountStatus === "RESTRICTED" ||
+    session.user.accountStatus === "DELETED" ||
+    session.user.accountStatus === "DELETION_REQUESTED"
+  ) {
+    return <AccessRestrictedView status={session.user.accountStatus} />;
+  }
+
+  if (!session.user.profileCompleted || session.user.accountStatus === "PROFILE_INCOMPLETE") {
+    redirect("/onboarding?returnTo=%2Frequirements");
+  }
+
+  const userProfile: AuthenticatedProfilePrefill = {
+    userId: session.user.id,
+    email: session.user.email,
+    fullName: session.profile?.fullName ?? "",
+    companyName: session.profile?.companyName ?? "",
+    designation: session.profile?.designation ?? "",
+    phone: session.profile?.phone ?? null,
+    country: session.profile?.country ?? null,
+    industry: session.profile?.industry ?? null,
+  };
+
   return (
     <div>
       {/* Concise Page Introduction */}
@@ -49,7 +83,7 @@ export default function RequirementsPage() {
                 className="w-[18px] h-[18px] text-[#1F3B8F] shrink-0"
                 aria-hidden="true"
               />
-              <span>No account required.</span>
+              <span>Free JAS Tools account.</span>
             </li>
             <li className="inline-flex items-center gap-1.5 font-sans text-[14px] leading-[20px]">
               <CheckCircle2
@@ -72,7 +106,7 @@ export default function RequirementsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: 3-Step Requirement Form */}
             <div className="lg:col-span-8 max-w-[760px] w-full">
-              <RequirementStepperForm />
+              <RequirementStepperForm userProfile={userProfile} />
             </div>
 
             {/* Right Column: Supporting Context */}
@@ -161,7 +195,7 @@ export default function RequirementsPage() {
                   You control what you share.
                 </h3>
                 <ul className="flex flex-col gap-1.5 font-sans text-[14px] leading-[20px] text-[#444651]">
-                  <li>• No account required.</li>
+                  <li>• Profile contact details prefilled from your account.</li>
                   <li>• Your calculator results are not attached automatically.</li>
                   <li>• Optional participation permissions remain separate.</li>
                   <li>

@@ -1,6 +1,29 @@
 import { expect, test } from "@playwright/test";
+import {
+  buildE2eEmail,
+  cleanupE2eUsers,
+  createAuthenticatedStorageState,
+  type PlaywrightStorageState,
+} from "./helpers/auth";
 
 test.describe("Commercial Workflow, DB Persistence & Privacy QA", () => {
+  let authState: PlaywrightStorageState;
+
+  test.beforeAll(async ({ browser }) => {
+    const res = await createAuthenticatedStorageState(browser, {
+      email: buildE2eEmail("reqpriv"),
+    });
+    authState = res.storageState;
+  });
+
+  test.beforeEach(async ({ context }) => {
+    await context.addCookies(authState.cookies);
+  });
+
+  test.afterAll(async () => {
+    await cleanupE2eUsers();
+  });
+
   test("1. End-to-End Browser-to-DB Journey (with Diagnostic Attachment)", async ({
     page,
     context,
@@ -185,7 +208,9 @@ test.describe("Commercial Workflow, DB Persistence & Privacy QA", () => {
     await page.getByRole("button", { name: /continue to business details/i }).click();
     await expect(page.getByText("Step 2 of 3")).toBeVisible();
 
-    // Step 2 validation errors on missing fields & invalid email
+    // Step 2 validation errors on missing fields & invalid email (clear profile prefills first)
+    await page.locator("#biz-name").fill("");
+    await page.locator("#biz-company").fill("");
     await page.locator("#biz-email").fill("invalid-email-format");
     await page.getByRole("button", { name: /review requirement/i }).click();
     await expect(page.getByText("Step 2 of 3")).toBeVisible();

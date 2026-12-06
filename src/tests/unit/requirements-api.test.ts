@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as postRequirements } from "@/app/api/requirements/route";
+import { getVerifiedSession } from "@/lib/auth/session";
 import {
   buildRequirementConsentRecords,
   CONSENT_PURPOSES,
@@ -21,6 +22,46 @@ import {
 import { MAX_JSON_PAYLOAD_BYTES } from "@/lib/security";
 import { clearRateLimitBuckets } from "@/lib/security/rate-limit";
 import type { RequirementSubmissionInput } from "@/lib/validation/requirements";
+import type { AuthenticatedSessionContext } from "@/types/auth";
+
+vi.mock("@/lib/auth/session", () => ({
+  getVerifiedSession: vi.fn(),
+}));
+
+const ACTIVE_TEST_SESSION: AuthenticatedSessionContext = {
+  user: {
+    id: "user-uuid-active-1",
+    authProvider: "local_test_harness",
+    providerUserId: "provider-active-1",
+    email: "jane.doe@acme.com",
+    emailVerified: true,
+    accountStatus: "ACTIVE",
+    profileCompleted: true,
+    staffRole: "NONE",
+    lastAuthenticatedAt: "2026-12-06T00:00:00.000Z",
+    lastActiveAt: "2026-12-06T00:00:00.000Z",
+    deletionRequestedAt: null,
+    createdAt: "2026-12-06T00:00:00.000Z",
+    updatedAt: "2026-12-06T00:00:00.000Z",
+  },
+  profile: {
+    userId: "user-uuid-active-1",
+    fullName: "Jane Doe",
+    companyName: "Acme Corp",
+    designation: "VP Sales",
+    phone: "+1 555 0100",
+    country: "United States",
+    industry: "B2B SaaS",
+    termsAcceptedVersion: "2026-12-v1",
+    termsAcceptedAt: "2026-12-06T00:00:00.000Z",
+    privacyAcknowledgedVersion: "2026-12-v1",
+    privacyAcknowledgedAt: "2026-12-06T00:00:00.000Z",
+    createdAt: "2026-12-06T00:00:00.000Z",
+    updatedAt: "2026-12-06T00:00:00.000Z",
+  },
+  authMode: "local_test_harness",
+  sessionId: "sess-test-1",
+};
 
 function createValidPayload(
   overrides: Partial<RequirementSubmissionInput> = {}
@@ -177,6 +218,7 @@ describe("Phase 3A — Normalization, Consent, Repository & POST /api/requiremen
   beforeEach(() => {
     clearRateLimitBuckets();
     vi.restoreAllMocks();
+    vi.mocked(getVerifiedSession).mockResolvedValue(ACTIVE_TEST_SESSION);
   });
 
   afterEach(() => {
@@ -363,8 +405,36 @@ describe("Phase 3A — Normalization, Consent, Repository & POST /api/requiremen
   });
 
   describe("POST /api/requirements", () => {
+    it("returns 401 when unauthenticated", async () => {
+      vi.mocked(getVerifiedSession).mockResolvedValueOnce(null);
+
+      const res = await postRequirements(makeJsonRequest(createValidPayload()));
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.ok).toBe(false);
+      expect(json.error.code).toBe("UNAUTHENTICATED");
+    });
+
+    it("returns 403 when user profile is incomplete", async () => {
+      vi.mocked(getVerifiedSession).mockResolvedValueOnce({
+        ...ACTIVE_TEST_SESSION,
+        user: {
+          ...ACTIVE_TEST_SESSION.user,
+          accountStatus: "PROFILE_INCOMPLETE",
+          profileCompleted: false,
+        },
+        profile: null,
+      });
+
+      const res = await postRequirements(makeJsonRequest(createValidPayload()));
+      expect(res.status).toBe(403);
+      const json = await res.json();
+      expect(json.ok).toBe(false);
+      expect(json.error.code).toBe("PROFILE_INCOMPLETE");
+    });
+
     it("creates a requirement and returns 201 with referenceCode and PENDING_VERIFICATION", async () => {
-      const { db } = createMockDb({});
+      const { db, insertedRequirementsLog } = createMockDb({});
       vi.spyOn(dbClientModule, "getDb").mockReturnValue(db);
 
       const res = await postRequirements(makeJsonRequest(createValidPayload()));
@@ -374,6 +444,9 @@ describe("Phase 3A — Normalization, Consent, Repository & POST /api/requiremen
       expect(json.data.referenceCode).toMatch(/^REQ-\d{4}-[0-9A-F]{6}$/);
       expect(json.data.status).toBe("PENDING_VERIFICATION");
       expect(typeof json.data.message).toBe("string");
+      expect(insertedRequirementsLog[0]).toMatchObject({
+        userId: ACTIVE_TEST_SESSION.user.id,
+      });
 
       const serialized = JSON.stringify(json);
       expect(serialized).not.toContain("jane.doe@acme.com");

@@ -22,6 +22,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { AuthenticatedProfilePrefill } from "@/components/auth/types";
 import { RevenueDonutChart, VisualizationWorkspace } from "@/components/visualizations";
 import { useCalculator } from "@/hooks/use-calculator";
 import { useScenarios } from "@/hooks/use-scenarios";
@@ -107,11 +108,34 @@ function buildOverviewInsightText(
     : `Modeling your full ${target} target requires approximately ${deals} deals, ${booked} booked meetings and ${prospects} contacted prospects.`;
 }
 
+function recordToolkitActivity(
+  activityType: "TOOL_ACCESSED" | "CALCULATOR_COMPLETED" | "REPORT_EXPORTED",
+  metadata: Record<string, unknown>
+): void {
+  if (typeof window === "undefined") return;
+  void fetch("/api/auth/activity", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      toolId: TOOL_ID,
+      activityType,
+      metadata,
+    }),
+    keepalive: true,
+  }).catch(() => {
+    // Non-blocking activity logging
+  });
+}
+
+export interface CalculatorWorkspaceProps {
+  userProfile?: AuthenticatedProfilePrefill | null;
+}
+
 /**
  * Top-level JAS Funnel workspace matching Stitch `02-calculator`
  * (`desktop_1440px.html` & `mobile_390px.html`).
  */
-export function CalculatorWorkspace() {
+export function CalculatorWorkspace({ userProfile = null }: CalculatorWorkspaceProps) {
   const router = useRouter();
   const {
     input,
@@ -129,7 +153,9 @@ export function CalculatorWorkspace() {
     loadExample,
     resetCalculator,
     getDiagnosticHandoff,
-  } = useCalculator();
+  } = useCalculator({
+    storageNamespace: userProfile?.userId,
+  });
 
   const { baselineResult, scenarioResults, resetScenarios, previewScenario } = useScenarios(input);
 
@@ -145,6 +171,7 @@ export function CalculatorWorkspace() {
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const hasTrackedStartRef = useRef<boolean>(false);
+  const hasTrackedCompletedActivityRef = useRef<boolean>(false);
   const economicsAccordionRef = useRef<HTMLDetailsElement | null>(null);
 
   useEffect(() => {
@@ -158,8 +185,39 @@ export function CalculatorWorkspace() {
         mode: input.mode,
       },
     });
+    if (userProfile) {
+      recordToolkitActivity("TOOL_ACCESSED", {
+        sourceRoute: "/funnel",
+        reportingPeriod: input.planningPeriod,
+        currency: input.currency,
+        mode: input.mode,
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (
+      userProfile &&
+      !hasTrackedCompletedActivityRef.current &&
+      readiness.stage === "complete" &&
+      exampleState !== "illustrative"
+    ) {
+      hasTrackedCompletedActivityRef.current = true;
+      recordToolkitActivity("CALCULATOR_COMPLETED", {
+        reportingPeriod: input.planningPeriod,
+        currency: input.currency,
+        mode: input.mode,
+      });
+    }
+  }, [
+    exampleState,
+    input.currency,
+    input.mode,
+    input.planningPeriod,
+    readiness.stage,
+    userProfile,
+  ]);
 
   const revenueProgressDataset = useMemo(() => buildRevenueProgressData(analysis), [analysis]);
 
@@ -221,6 +279,14 @@ export function CalculatorWorkspace() {
           mode: input.mode,
         },
       });
+      if (userProfile) {
+        recordToolkitActivity("REPORT_EXPORTED", {
+          exportType: "copy",
+          reportingPeriod: input.planningPeriod,
+          currency: input.currency,
+          mode: input.mode,
+        });
+      }
     } catch {
       showToast("Unable to copy automatically — please use Print / Save PDF.");
     }
@@ -241,6 +307,14 @@ export function CalculatorWorkspace() {
         mode: input.mode,
       },
     });
+    if (userProfile) {
+      recordToolkitActivity("REPORT_EXPORTED", {
+        exportType: "print",
+        reportingPeriod: input.planningPeriod,
+        currency: input.currency,
+        mode: input.mode,
+      });
+    }
     window.print();
   }
 
@@ -309,7 +383,7 @@ export function CalculatorWorkspace() {
                   </li>
                   <li className="inline-flex items-center gap-1.5 text-[14px]">
                     <CheckCircle2 className="w-4 h-4 text-[#1F3B8F]" aria-hidden="true" />
-                    <span>No sign-up.</span>
+                    <span>Free JAS account.</span>
                   </li>
                   <li className="inline-flex items-center gap-1.5 text-[14px]">
                     <Lock className="w-4 h-4 text-[#1F3B8F]" aria-hidden="true" />
@@ -711,6 +785,7 @@ export function CalculatorWorkspace() {
                   mode={mode}
                   hasCompleteCalculation={readiness.stage === "complete"}
                   exampleState={exampleState}
+                  userProfile={userProfile}
                 />
               </div>
 

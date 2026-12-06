@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
+import {
+  buildE2eEmail,
+  cleanupE2eUsers,
+  createAuthenticatedStorageState,
+  type PlaywrightStorageState,
+} from "./helpers/auth";
 
 const SCREENSHOT_DIR =
   "/Users/aryankaundilya/.gemini/antigravity/brain/94d1d8f0-cddb-4aba-9288-a966c5b9bd78";
@@ -30,7 +36,21 @@ async function queryRequirementRowByReference(referenceCode: string): Promise<{
 }
 
 test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Responsive & Privacy", () => {
+  let authState: PlaywrightStorageState;
+
+  test.beforeAll(async ({ browser }) => {
+    const res = await createAuthenticatedStorageState(browser, {
+      email: buildE2eEmail("quickenq"),
+    });
+    authState = res.storageState;
+  });
+
+  test.beforeEach(async ({ context }) => {
+    await context.addCookies(authState.cookies);
+  });
+
   test.afterAll(async () => {
+    await cleanupE2eUsers();
     const connectionString = process.env.DATABASE_URL?.trim();
     if (!connectionString) return;
     const client = new Client({ connectionString });

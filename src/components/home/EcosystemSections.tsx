@@ -51,8 +51,9 @@ const REQUIREMENT_CATEGORIES = [
 
 const TRUST_PRINCIPLES = [
   {
-    title: "Free usage, no registration",
-    description: "Use the core tools immediately without creating an account or signing up.",
+    title: "One free JAS Tools account",
+    description:
+      "Create a free JAS Tools account once to unlock the full toolkit, save your workspace in your browser, and prefill requirement submissions.",
   },
   {
     title: "Browser-side calculations",
