@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { analyzeFunnel } from "@/lib/calculator/engine";
 import { generateActionPlan } from "@/lib/calculator/action-plan";
 import { generateDiagnostics } from "@/lib/calculator/diagnostics";
 import { analyzeSalesCycle } from "@/lib/calculator/sales-cycle";
+import { formatSalesPlanText } from "@/lib/client/report-export";
 import { suggestRequirementCategories } from "@/lib/requirements/category-suggestions";
 import { REQUIREMENT_CATEGORIES } from "@/types/requirements";
 import type {
@@ -205,5 +207,167 @@ describe("Sales Cycle, Diagnostics, Action Plan & Category Suggestions", () => {
     });
 
     expect(diagnostics.some((d) => d.category === "TARGET_ALREADY_ACHIEVED")).toBe(true);
+
+    const actionPlan = generateActionPlan(diagnostics, gapResult);
+    const achievedAction = actionPlan.find(
+      (item) => item.relatedDiagnosticId === "diag-target-already-achieved"
+    );
+    expect(achievedAction).toBeDefined();
+    expect(achievedAction?.suggestedNextStep).toMatch(/0 incremental booked meetings/i);
+  });
+
+  it("distinguishes Observed Performance Bottleneck vs Modeled Improvement Opportunity", () => {
+    const modeledDiagnostics = generateDiagnostics({
+      input: {
+        ...BASE_INPUT,
+        businessContext: {
+          ...BASE_INPUT.businessContext,
+          historicalCohortConfirmed: false,
+        },
+      },
+      result: BASE_RESULT,
+      comparison: BASE_COMPARISON,
+      capacity: BASE_CAPACITY,
+      salesCycle: analyzeSalesCycle(BASE_INPUT),
+    });
+
+    const prospectShortfall = modeledDiagnostics.find(
+      (d) => d.category === "INSUFFICIENT_PROSPECT_VOLUME"
+    );
+    const qualGap = modeledDiagnostics.find((d) => d.category === "QUALIFICATION_CONVERSION_GAP");
+    expect(prospectShortfall?.baselineOrComparison).toContain("Observed Performance Bottleneck");
+    expect(qualGap?.baselineOrComparison).toContain("Modeled Improvement Opportunity");
+
+    const observedDiagnostics = generateDiagnostics({
+      input: {
+        ...BASE_INPUT,
+        businessContext: {
+          ...BASE_INPUT.businessContext,
+          historicalCohortConfirmed: true,
+        },
+      },
+      result: BASE_RESULT,
+      comparison: BASE_COMPARISON,
+      capacity: BASE_CAPACITY,
+      salesCycle: analyzeSalesCycle(BASE_INPUT),
+    });
+    const observedQualGap = observedDiagnostics.find(
+      (d) => d.category === "QUALIFICATION_CONVERSION_GAP"
+    );
+    expect(observedQualGap?.baselineOrComparison).toContain("Observed Performance Bottleneck");
+
+    const unconfirmedDiagnostics = generateDiagnostics({
+      input: {
+        ...BASE_INPUT,
+        businessContext: {
+          salesCycleDays: 120,
+          currentComparisonConfirmed: false,
+          targetAssumptions: undefined,
+        },
+      },
+      result: BASE_RESULT,
+      comparison: [],
+      capacity: { ...BASE_CAPACITY, status: "UNAVAILABLE" },
+      salesCycle: analyzeSalesCycle(BASE_INPUT),
+    });
+    const insufficient = unconfirmedDiagnostics.find((d) => d.category === "INSUFFICIENT_DATA");
+    expect(insufficient?.explanation).toMatch(/observed performance bottlenecks cannot/i);
+  });
+
+  it("updates action-plan quantities dynamically when calculator inputs change", () => {
+    const lowTargetAnalysis = analyzeFunnel({
+      ...BASE_INPUT,
+      mode: "gap",
+      targetRevenue: 300_000,
+      currentExpectedRevenue: 100_000,
+      averageDealValue: 20_000,
+    });
+    const highTargetAnalysis = analyzeFunnel({
+      ...BASE_INPUT,
+      mode: "gap",
+      targetRevenue: 600_000,
+      currentExpectedRevenue: 100_000,
+      averageDealValue: 20_000,
+    });
+
+    const lowStep = lowTargetAnalysis.actionPlan.map((a) => a.suggestedNextStep).join(" ");
+    const highStep = highTargetAnalysis.actionPlan.map((a) => a.suggestedNextStep).join(" ");
+
+    expect(lowStep).toContain(
+      `${lowTargetAnalysis.incrementalGap.requiredFunnel.bookedMeetings.toLocaleString("en-US")} booked meetings`
+    );
+    expect(highStep).toContain(
+      `${highTargetAnalysis.incrementalGap.requiredFunnel.bookedMeetings.toLocaleString("en-US")} booked meetings`
+    );
+    expect(lowTargetAnalysis.incrementalGap.requiredFunnel.bookedMeetings).not.toBe(
+      highTargetAnalysis.incrementalGap.requiredFunnel.bookedMeetings
+    );
+  });
+
+  it("formats Case B and Case C reports with live numbers, economics/capacity, and generated-on date", () => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const caseBInput: CalculatorInput = {
+      currency: "GBP",
+      planningPeriod: "monthly",
+      revenueMeasurement: "booked_arr",
+      mode: "gap",
+      targetRevenue: 120_000,
+      currentExpectedRevenue: 40_000,
+      averageDealValue: 10_000,
+      assumptions: {
+        contactToBookingRate: 10,
+        meetingAttendanceRate: 80,
+        qualificationRate: 50,
+        opportunityWinRate: 25,
+      },
+      economics: {
+        acquisitionSpend: 16_000,
+        grossMarginRate: 70,
+      },
+      businessContext: {
+        salesTeamSize: 4,
+        repCapacityPerPeriod: 25,
+        salesCycleDays: 45,
+      },
+    };
+    const caseBAnalysis = analyzeFunnel(caseBInput);
+    const caseBReport = formatSalesPlanText(caseBAnalysis, caseBInput);
+
+    expect(caseBReport).toContain(`Generated On: ${todayIso}`);
+    expect(caseBReport).toContain("Currency: GBP");
+    expect(caseBReport).toContain("Reporting Period: Monthly");
+    expect(caseBReport).toContain("Revenue Measurement: Booked ARR");
+    expect(caseBReport).toContain("Revenue Gap: £80,000");
+    expect(caseBReport).toContain("Booked Meetings: 80");
+    expect(caseBReport).toContain("Prospects / Accounts Contacted: 800");
+    expect(caseBReport).toContain("Customer Acquisition Cost (CAC): £2,000");
+    expect(caseBReport).toContain("Booked Meetings per Rep: 20");
+
+    const caseCInput: CalculatorInput = {
+      currency: "EUR",
+      planningPeriod: "annual",
+      revenueMeasurement: "recognized_revenue",
+      mode: "total",
+      targetRevenue: 1_000_000,
+      currentExpectedRevenue: 200_000,
+      averageDealValue: 50_000,
+      assumptions: {
+        contactToBookingRate: 5,
+        meetingAttendanceRate: 80,
+        qualificationRate: 50,
+        opportunityWinRate: 25,
+      },
+    };
+    const caseCAnalysis = analyzeFunnel(caseCInput);
+    const caseCReport = formatSalesPlanText(caseCAnalysis, caseCInput);
+
+    expect(caseCReport).toContain(`Generated On: ${todayIso}`);
+    expect(caseCReport).toContain("Currency: EUR");
+    expect(caseCReport).toContain("Reporting Period: Annual");
+    expect(caseCReport).toContain("Revenue Measurement: Recognized Revenue");
+    expect(caseCReport).toContain("Won Deals: 20");
+    expect(caseCReport).toContain("Booked Meetings: 200");
+    expect(caseCReport).toContain("Customer Acquisition Cost (CAC): Additional input required");
   });
 });

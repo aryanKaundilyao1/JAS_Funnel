@@ -21,7 +21,8 @@ import {
 import { formatCurrency, formatInteger, formatPercentage } from "@/lib/calculator/formatters";
 import { calculateBothModes, calculateFunnelForMode } from "@/lib/calculator/funnel";
 import { calculateRevenueSummary } from "@/lib/calculator/revenue";
-import type { CalculatorInput } from "@/types/calculator";
+import { calculatorInputSchema, MAX_MONETARY_VALUE } from "@/lib/validation/calculator";
+import type { CalculatorInput, FunnelCounts } from "@/types/calculator";
 
 const SECTION_11_INPUT: CalculatorInput = {
   currency: "USD",
@@ -281,5 +282,188 @@ describe("funnel edge cases & invariants", () => {
     expect(formatPercentage(null)).toBe("—");
     expect(formatInteger(2500)).toBe("2,500");
     expect(formatInteger(undefined)).toBe("—");
+  });
+
+  it("handles IEEE 754 division precision cleanly in ceilActivity", () => {
+    expect(ceilActivity(250 / percentageToDecimal(12))).toBe(2084);
+    expect(ceilActivity(100 / percentageToDecimal(10))).toBe(1000);
+    expect(ceilActivity(6 / percentageToDecimal(20))).toBe(30);
+    expect(ceilActivity(8 / percentageToDecimal(25))).toBe(32);
+    expect(ceilActivity(6 / percentageToDecimal(15))).toBe(40);
+    expect(ceilActivity(120 / percentageToDecimal(12))).toBe(1000);
+    expect(ceilActivity(57 / percentageToDecimal(57))).toBe(100);
+  });
+
+  it("covers Section 12 edge cases: equal/surplus revenue, small/decimal rates, large revenue, and schema rejections", () => {
+    // expected == target
+    const equalRev = calculateFunnelForMode({
+      ...SECTION_11_INPUT,
+      mode: "gap",
+      targetRevenue: 100_000,
+      currentExpectedRevenue: 100_000,
+    });
+    expect(equalRev.status).toBe("VALID");
+    expect(equalRev.revenueGap).toBe(0);
+    expect(equalRev.attainmentPercentage).toBe(100);
+    expect(equalRev.requiredFunnel.wonDeals).toBe(0);
+
+    // expected > target (uncapped attainment)
+    const surplusRev = calculateFunnelForMode({
+      ...SECTION_11_INPUT,
+      mode: "gap",
+      targetRevenue: 80_000,
+      currentExpectedRevenue: 120_000,
+    });
+    expect(surplusRev.status).toBe("VALID");
+    expect(surplusRev.revenueGap).toBe(0);
+    expect(surplusRev.attainmentPercentage).toBe(150);
+    expect(surplusRev.requiredFunnel.prospects).toBe(0);
+
+    // 0.1% small rates and decimal rates
+    const smallRates = calculateFunnelForMode({
+      ...SECTION_11_INPUT,
+      mode: "total",
+      targetRevenue: 10_000,
+      averageDealValue: 10_000,
+      assumptions: {
+        contactToBookingRate: 0.1,
+        meetingAttendanceRate: 50.5,
+        qualificationRate: 25.25,
+        opportunityWinRate: 100,
+      },
+    });
+    expect(smallRates.status).toBe("VALID");
+    expect(smallRates.requiredFunnel.wonDeals).toBe(1);
+    expect(smallRates.requiredFunnel.qualifiedOpportunities).toBe(1);
+    expect(smallRates.requiredFunnel.attendedMeetings).toBe(4); // ceil(1 / 0.2525)
+    expect(smallRates.requiredFunnel.bookedMeetings).toBe(8); // ceil(4 / 0.505)
+    expect(smallRates.requiredFunnel.prospects).toBe(8000); // ceil(8 / 0.001)
+
+    // Large revenue
+    const largeRev = calculateFunnelForMode({
+      ...SECTION_11_INPUT,
+      mode: "total",
+      targetRevenue: 1_000_000_000,
+      averageDealValue: 100_000,
+    });
+    expect(largeRev.status).toBe("VALID");
+    expect(largeRev.requiredFunnel.wonDeals).toBe(10_000);
+    expect(Number.isFinite(largeRev.requiredFunnel.prospects)).toBe(true);
+
+    // Schema rejections: negative, NaN, Infinity, >100% rate, >MAX_MONETARY_VALUE
+    expect(
+      calculatorInputSchema.safeParse({ ...SECTION_11_INPUT, targetRevenue: -1 }).success
+    ).toBe(false);
+    expect(
+      calculatorInputSchema.safeParse({ ...SECTION_11_INPUT, averageDealValue: Number.NaN }).success
+    ).toBe(false);
+    expect(
+      calculatorInputSchema.safeParse({
+        ...SECTION_11_INPUT,
+        currentExpectedRevenue: Number.POSITIVE_INFINITY,
+      }).success
+    ).toBe(false);
+    expect(
+      calculatorInputSchema.safeParse({
+        ...SECTION_11_INPUT,
+        targetRevenue: MAX_MONETARY_VALUE + 1,
+      }).success
+    ).toBe(false);
+    expect(
+      calculatorInputSchema.safeParse({
+        ...SECTION_11_INPUT,
+        assumptions: { ...SECTION_11_INPUT.assumptions, opportunityWinRate: 100.1 },
+      }).success
+    ).toBe(false);
+  });
+});
+
+function createSeededRng(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (1664525 * state + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+function expectFunnelLessOrEqual(a: FunnelCounts, b: FunnelCounts): void {
+  expect(a.wonDeals).toBeLessThanOrEqual(b.wonDeals);
+  expect(a.qualifiedOpportunities).toBeLessThanOrEqual(b.qualifiedOpportunities);
+  expect(a.attendedMeetings).toBeLessThanOrEqual(b.attendedMeetings);
+  expect(a.bookedMeetings).toBeLessThanOrEqual(b.bookedMeetings);
+  expect(a.prospects).toBeLessThanOrEqual(b.prospects);
+}
+
+describe("Section 11 randomized property & invariant tests (60 deterministic seeds)", () => {
+  it("satisfies stage ordering, gap <= total, and monotonicity invariants across 60 seeded inputs", () => {
+    const rng = createSeededRng(20261206);
+
+    for (let i = 0; i < 60; i++) {
+      const targetRevenue = Math.round((10_000 + rng() * 2_000_000) * 100) / 100;
+      const currentExpectedRevenue = Math.round(rng() * targetRevenue * 1.2 * 100) / 100;
+      const averageDealValue = Math.round((1_000 + rng() * 100_000) * 100) / 100;
+      const contactToBookingRate = Math.round((1 + rng() * 99) * 100) / 100;
+      const meetingAttendanceRate = Math.round((5 + rng() * 95) * 100) / 100;
+      const qualificationRate = Math.round((5 + rng() * 95) * 100) / 100;
+      const opportunityWinRate = Math.round((5 + rng() * 95) * 100) / 100;
+
+      const input: CalculatorInput = {
+        currency: "USD",
+        planningPeriod: "quarterly",
+        revenueMeasurement: "closed_won",
+        mode: "gap",
+        targetRevenue,
+        currentExpectedRevenue,
+        averageDealValue,
+        assumptions: {
+          contactToBookingRate,
+          meetingAttendanceRate,
+          qualificationRate,
+          opportunityWinRate,
+        },
+      };
+
+      const { totalTarget, incrementalGap } = calculateBothModes(input);
+      expect(totalTarget.status).toBe("VALID");
+      expect(incrementalGap.status).toBe("VALID");
+
+      // Invariant 1: gap <= total at every stage
+      expectFunnelLessOrEqual(incrementalGap.requiredFunnel, totalTarget.requiredFunnel);
+
+      // Invariant 2: P >= B >= A >= Q >= D in both modes
+      for (const funnel of [totalTarget.requiredFunnel, incrementalGap.requiredFunnel]) {
+        expect(funnel.prospects).toBeGreaterThanOrEqual(funnel.bookedMeetings);
+        expect(funnel.bookedMeetings).toBeGreaterThanOrEqual(funnel.attendedMeetings);
+        expect(funnel.attendedMeetings).toBeGreaterThanOrEqual(funnel.qualifiedOpportunities);
+        expect(funnel.qualifiedOpportunities).toBeGreaterThanOrEqual(funnel.wonDeals);
+      }
+
+      // Invariant 3: Monotonicity in revenue (higher targetRevenue never reduces required funnel)
+      const higherRev = calculateFunnelForMode(
+        { ...input, targetRevenue: targetRevenue + 25_000 },
+        "total"
+      );
+      expectFunnelLessOrEqual(totalTarget.requiredFunnel, higherRev.requiredFunnel);
+
+      // Invariant 4: Inverse monotonicity in deal value
+      const higherDeal = calculateFunnelForMode(
+        { ...input, averageDealValue: averageDealValue * 1.5 },
+        "total"
+      );
+      expectFunnelLessOrEqual(higherDeal.requiredFunnel, totalTarget.requiredFunnel);
+
+      // Invariant 5: Inverse monotonicity in conversion rates
+      const higherRate = calculateFunnelForMode(
+        {
+          ...input,
+          assumptions: {
+            ...input.assumptions,
+            qualificationRate: Math.min(100, qualificationRate + 10),
+          },
+        },
+        "total"
+      );
+      expectFunnelLessOrEqual(higherRate.requiredFunnel, totalTarget.requiredFunnel);
+    }
   });
 });

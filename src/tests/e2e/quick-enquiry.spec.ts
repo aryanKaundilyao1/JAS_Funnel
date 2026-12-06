@@ -30,6 +30,20 @@ async function queryRequirementRowByReference(referenceCode: string): Promise<{
 }
 
 test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Responsive & Privacy", () => {
+  test.afterAll(async () => {
+    const connectionString = process.env.DATABASE_URL?.trim();
+    if (!connectionString) return;
+    const client = new Client({ connectionString });
+    await client.connect();
+    try {
+      await client.query(
+        `DELETE FROM rate_limit_buckets WHERE bucket_key LIKE '%127.0.0.1%' OR bucket_key LIKE 'events:%' OR bucket_key LIKE 'research:%'`
+      );
+    } finally {
+      await client.end();
+    }
+  });
+
   test("1. Case A (default /funnel) & Case B (mutated inputs) in Incremental Gap and Total Target modes", async ({
     page,
   }) => {
@@ -45,7 +59,7 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
       "true"
     );
     await expect(page.getByRole("paragraph").filter({ hasText: /^\$60,000$/ })).toBeVisible();
-    await expect(overviewPanel.getByText("1,500")).toBeVisible();
+    await expect(overviewPanel.getByText("1,500", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("150", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("120", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("30", { exact: true })).toBeVisible();
@@ -55,7 +69,7 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     await modeGroup.getByRole("button", { name: "Total revenue target" }).click();
     await expect(overviewPanel.getByText("$100,000", { exact: true })).toBeVisible();
     await expect(page.getByRole("paragraph").filter({ hasText: /^\$500,000$/ })).toBeVisible();
-    await expect(overviewPanel.getByText("2,500")).toBeVisible();
+    await expect(overviewPanel.getByText("2,500", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("250", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("200", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("50", { exact: true })).toBeVisible();
@@ -234,9 +248,9 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     await expect(quickSection.getByText(body.data.referenceCode!)).toBeVisible();
 
     // Calculator state remains preserved after Quick Enquiry submission
-    await expect(page.locator("#input-target-rev")).toHaveValue("150000");
-    await expect(page.locator("#input-expected-rev")).toHaveValue("30000");
-    await expect(page.locator("#input-deal-value")).toHaveValue("15000");
+    await expect(page.locator("#input-target-rev")).toHaveValue("150,000");
+    await expect(page.locator("#input-expected-rev")).toHaveValue("30,000");
+    await expect(page.locator("#input-deal-value")).toHaveValue("15,000");
 
     // Verify durable submission_entry_point and phone in PostgreSQL when DATABASE_URL is configured
     const dbRow = await queryRequirementRowByReference(body.data.referenceCode!);
@@ -308,7 +322,7 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     await expect(page.locator("#biz-phone")).toHaveValue("+91 98765 43210");
   });
 
-  test("6. Responsive sidebar layout (1440px, 1920px, 390px, 375px), screenshots & analytics privacy", async ({
+  test("6. All 7 responsive viewports (375..1920px), sprint screenshots & analytics privacy", async ({
     page,
   }) => {
     const analyticsPayloads: string[] = [];
@@ -324,64 +338,51 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     const quickRegion = page.getByRole("region", { name: "Need help hitting this target?" });
     const overviewPanel = page.locator("#panel-overview");
 
-    // Desktop 1440px: sidebar positioned to the right of results + screenshot
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/funnel");
-    const overflow1440 = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 1
-    );
-    expect(overflow1440).toBe(true);
-    const overviewBox1440 = await overviewPanel.boundingBox();
-    const quickBox1440 = await quickRegion.boundingBox();
-    expect(overviewBox1440).not.toBeNull();
-    expect(quickBox1440).not.toBeNull();
-    expect(quickBox1440!.x).toBeGreaterThan(overviewBox1440!.x + overviewBox1440!.width - 10);
-    await page.screenshot({
-      path: `${SCREENSHOT_DIR}/funnel-desktop-1440.png`,
-      fullPage: true,
-    });
+    // Section 37: All 7 responsive viewports
+    const viewports: Array<{
+      width: number;
+      height: number;
+      screenshot?: string;
+      layout?: "desktop-right" | "mobile-stacked";
+    }> = [
+      { width: 375, height: 812, layout: "mobile-stacked" },
+      { width: 390, height: 844, screenshot: "funnel-sprint-390.png", layout: "mobile-stacked" },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800, layout: "desktop-right" },
+      { width: 1440, height: 900, screenshot: "funnel-sprint-1440.png", layout: "desktop-right" },
+      { width: 1920, height: 1080, screenshot: "funnel-sprint-1920.png", layout: "desktop-right" },
+    ];
 
-    // Desktop 1920px: sidebar positioned to the right of results + screenshot
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto("/funnel");
-    const overflow1920 = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 1
-    );
-    expect(overflow1920).toBe(true);
-    const overviewBox1920 = await overviewPanel.boundingBox();
-    const quickBox1920 = await quickRegion.boundingBox();
-    expect(overviewBox1920).not.toBeNull();
-    expect(quickBox1920).not.toBeNull();
-    expect(quickBox1920!.x).toBeGreaterThan(overviewBox1920!.x + overviewBox1920!.width - 10);
-    await page.screenshot({
-      path: `${SCREENSHOT_DIR}/funnel-desktop-1920.png`,
-      fullPage: true,
-    });
+    for (const vp of viewports) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/funnel");
+      const noOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1
+      );
+      expect(noOverflow, `Horizontal overflow detected at ${vp.width}px`).toBe(true);
 
-    // Mobile 390px: sidebar stacked below results + screenshot
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/funnel");
-    const overflow390 = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 1
-    );
-    expect(overflow390).toBe(true);
-    const overviewBox390 = await overviewPanel.boundingBox();
-    const quickBox390 = await quickRegion.boundingBox();
-    expect(overviewBox390).not.toBeNull();
-    expect(quickBox390).not.toBeNull();
-    expect(quickBox390!.y).toBeGreaterThanOrEqual(overviewBox390!.y + overviewBox390!.height - 1);
-    await page.screenshot({
-      path: `${SCREENSHOT_DIR}/funnel-mobile-390.png`,
-      fullPage: true,
-    });
+      if (vp.layout === "desktop-right") {
+        const overviewBox = await overviewPanel.boundingBox();
+        const quickBox = await quickRegion.boundingBox();
+        expect(overviewBox).not.toBeNull();
+        expect(quickBox).not.toBeNull();
+        expect(quickBox!.x).toBeGreaterThan(overviewBox!.x + overviewBox!.width - 10);
+      } else if (vp.layout === "mobile-stacked") {
+        const overviewBox = await overviewPanel.boundingBox();
+        const quickBox = await quickRegion.boundingBox();
+        expect(overviewBox).not.toBeNull();
+        expect(quickBox).not.toBeNull();
+        expect(quickBox!.y).toBeGreaterThanOrEqual(overviewBox!.y + overviewBox!.height - 1);
+      }
 
-    // Mobile 375px overflow check
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/funnel");
-    const overflow375 = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 1
-    );
-    expect(overflow375).toBe(true);
+      if (vp.screenshot) {
+        await page.screenshot({
+          path: `${SCREENSHOT_DIR}/${vp.screenshot}`,
+          fullPage: true,
+        });
+      }
+    }
 
     // Mutate calculator inputs + type in Quick Enquiry to trigger analytics events
     await page.locator("#input-target-rev").fill("150000");

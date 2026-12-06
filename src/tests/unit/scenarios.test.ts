@@ -136,4 +136,59 @@ describe("Scenario Simulation Engine", () => {
     expect(results[0]?.deltaFromBaseline?.dealsDelta).toBe(-10);
     expect(results[1]?.totalTargetResult.requiredFunnel.attendedMeetings).toBe(50);
   });
+
+  it("matches Section 23 scenario acceptance tests on screenshot case (12%/80%/25%/20%)", () => {
+    const screenshotInput: CalculatorInput = {
+      currency: "USD",
+      planningPeriod: "quarterly",
+      revenueMeasurement: "closed_won",
+      mode: "gap",
+      targetRevenue: 100_000,
+      currentExpectedRevenue: 40_000,
+      averageDealValue: 10_000,
+      assumptions: {
+        contactToBookingRate: 12,
+        meetingAttendanceRate: 80,
+        qualificationRate: 25,
+        opportunityWinRate: 20,
+      },
+    };
+
+    // Booking 12% -> 15%: Booked 150, Original Prospects 1,250, Scenario Prospects 1,000, Reduction 250 (20%)
+    const bookingScenario = simulateScenario(screenshotInput, {
+      id: "booking-15",
+      type: "IMPROVED_CONVERSION",
+      label: "Booking 12% -> 15%",
+      overrides: {
+        assumptions: { contactToBookingRate: 15 },
+      },
+    });
+    expect(bookingScenario.incrementalGapResult.requiredFunnel.bookedMeetings).toBe(150);
+    expect(bookingScenario.incrementalGapResult.requiredFunnel.prospects).toBe(1000);
+    expect(bookingScenario.deltaFromBaseline?.prospectsDelta).toBe(-250);
+    expect(Math.abs(bookingScenario.deltaFromBaseline?.prospectsDelta ?? 0) / 1250).toBeCloseTo(
+      0.2,
+      6
+    );
+
+    // Qualification 25% -> 40%: Deals 6, Opps 30, Attended 75, Booked 94, Prospects 784,
+    // Reduction in Booked 56, Reduction in Prospects 466
+    const qualScenario = simulateScenario(screenshotInput, {
+      id: "qual-40-screenshot",
+      type: "IMPROVED_CONVERSION",
+      label: "Qualification 25% -> 40%",
+      overrides: {
+        assumptions: { qualificationRate: 40 },
+      },
+    });
+    expect(qualScenario.incrementalGapResult.requiredFunnel).toEqual({
+      wonDeals: 6,
+      qualifiedOpportunities: 30,
+      attendedMeetings: 75,
+      bookedMeetings: 94,
+      prospects: 784,
+    });
+    expect(qualScenario.deltaFromBaseline?.bookedMeetingsDelta).toBe(-56);
+    expect(qualScenario.deltaFromBaseline?.prospectsDelta).toBe(-466);
+  });
 });

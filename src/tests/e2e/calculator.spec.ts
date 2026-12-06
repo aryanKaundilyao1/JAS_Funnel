@@ -8,9 +8,9 @@ test.describe("JAS Funnel Calculator E2E", () => {
     // Click "Load example" to ensure reference inputs ($100k target, $40k expected, $10k deal, 10/80/25/20%)
     await page.getByRole("button", { name: "Load example" }).click();
 
-    await expect(page.locator("#input-target-rev")).toHaveValue("100000");
-    await expect(page.locator("#input-expected-rev")).toHaveValue("40000");
-    await expect(page.locator("#input-deal-value")).toHaveValue("10000");
+    await expect(page.locator("#input-target-rev")).toHaveValue("100,000");
+    await expect(page.locator("#input-expected-rev")).toHaveValue("40,000");
+    await expect(page.locator("#input-deal-value")).toHaveValue("10,000");
     await expect(page.locator("#rate-booking-num")).toHaveValue("10");
     await expect(page.locator("#rate-attendance-num")).toHaveValue("80");
     await expect(page.locator("#rate-qualification-num")).toHaveValue("25");
@@ -28,7 +28,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
     await expect(page.getByRole("paragraph").filter({ hasText: /^\$300,000$/ })).toBeVisible();
 
     const overviewPanel = page.locator("#panel-overview");
-    await expect(overviewPanel.getByText("1,500")).toBeVisible();
+    await expect(overviewPanel.getByText("1,500", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("150", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("120", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("30", { exact: true })).toBeVisible();
@@ -42,7 +42,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
     );
 
     await expect(page.getByRole("paragraph").filter({ hasText: /^\$500,000$/ })).toBeVisible();
-    await expect(overviewPanel.getByText("2,500")).toBeVisible();
+    await expect(overviewPanel.getByText("2,500", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("250", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("200", { exact: true })).toBeVisible();
     await expect(overviewPanel.getByText("50", { exact: true })).toBeVisible();
@@ -105,9 +105,9 @@ test.describe("JAS Funnel Calculator E2E", () => {
     await expect(page.locator("#panel-overview")).toBeVisible();
 
     // Confirm inputs are preserved across all tab/view switches
-    await expect(page.locator("#input-target-rev")).toHaveValue("100000");
-    await expect(page.locator("#input-expected-rev")).toHaveValue("40000");
-    await expect(page.locator("#input-deal-value")).toHaveValue("10000");
+    await expect(page.locator("#input-target-rev")).toHaveValue("100,000");
+    await expect(page.locator("#input-expected-rev")).toHaveValue("40,000");
+    await expect(page.locator("#input-deal-value")).toHaveValue("10,000");
     await expect(page.locator("#rate-booking-num")).toHaveValue("10");
   });
 
@@ -202,7 +202,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
 
     // Restore reference example via Reset button
     await page.getByRole("button", { name: "Reset" }).click();
-    await expect(page.locator("#input-target-rev")).toHaveValue("100000");
+    await expect(page.locator("#input-target-rev")).toHaveValue("100,000");
 
     // Open Settings drawer, toggle local persistence & clear stored data
     await page.getByRole("button", { name: "Settings" }).click();
@@ -257,5 +257,178 @@ test.describe("JAS Funnel Calculator E2E", () => {
     await expect(printableReport).toContainText("$60,000");
     await expect(printableReport).toContainText("1,500");
     await expect(printableReport).toContainText("These figures are planning estimates");
+  });
+
+  test("5. Screenshot Acceptance Case, Case C, Section 23 Scenarios, Formatted Inputs, Dynamic BI & Live Export", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __copiedReportText: string }).__copiedReportText = "";
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            (window as unknown as { __copiedReportText: string }).__copiedReportText = text;
+          },
+        },
+      });
+    });
+
+    await page.goto("/funnel");
+    const modeGroup = page.getByRole("group", { name: "Planning mode" });
+    const overviewPanel = page.locator("#panel-overview");
+    const tablist = page.getByRole("tablist", { name: "Analytical views" });
+
+    // Formatted number input handling: entering "150,000" with commas works cleanly without NaN/Infinity
+    await page.locator("#input-target-rev").fill("150,000");
+    await page.locator("#input-target-rev").blur();
+    await expect(page.locator("#input-target-rev")).toHaveValue("150,000");
+    await expect(page.locator("body")).not.toContainText(/NaN|Infinity/);
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$110,000$/ })).toBeVisible();
+
+    // 1. Screenshot Acceptance Case: 100,000 / 40,000 / 10,000 / 12% / 80% / 25% / 20%
+    await page.locator("#input-target-rev").fill("100,000");
+    await page.locator("#input-expected-rev").fill("40,000");
+    await page.locator("#input-deal-value").fill("10,000");
+    await page.locator("#rate-booking-num").fill("12");
+    await page.locator("#rate-attendance-num").fill("80");
+    await page.locator("#rate-qualification-num").fill("25");
+    await page.locator("#rate-win-num").fill("20");
+    await page.locator("#rate-win-num").blur();
+
+    // Remaining revenue gap mode
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$60,000$/ })).toBeVisible();
+    await expect(page.getByRole("paragraph").filter({ hasText: /^40%$/ })).toBeVisible();
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$300,000$/ })).toBeVisible();
+    await expect(overviewPanel.getByText("1,250", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("150", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("120", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("30", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("6", { exact: true })).toBeVisible();
+    await expect(overviewPanel).toContainText(
+      "closing the remaining $60,000 gap requires approximately 6 deals, 150 booked meetings and 1,250 contacted prospects"
+    );
+
+    // Total revenue target mode on Screenshot Acceptance Case
+    await modeGroup.getByRole("button", { name: "Total revenue target" }).click();
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$500,000$/ })).toBeVisible();
+    await expect(overviewPanel.getByText("2,084", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("250", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("200", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("50", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("10", { exact: true })).toBeVisible();
+
+    // Switch back to Remaining revenue gap for Section 23 Scenarios
+    await modeGroup.getByRole("button", { name: "Remaining revenue gap" }).click();
+
+    // Verify keyboard Tab navigation across /funnel tabs
+    await tablist.getByRole("tab", { name: "Overview" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(tablist.getByRole("tab", { name: "Funnel" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#panel-funnel")).toBeVisible();
+
+    // Funnel stage explanations reflect 12.0% booking rate -> 150 booked meetings
+    await expect(page.locator("#panel-funnel")).toContainText(
+      "Based on your 12.0% booking rate, approximately 150 booked meetings are expected."
+    );
+
+    // Cycle all 5 chart views on Funnel tab
+    const chartSelector = page.getByRole("group", { name: "Chart type selector" });
+    await chartSelector.getByRole("button", { name: "H-Bar" }).click();
+    await expect(page.getByRole("region", { name: "Pipeline stage bar chart" })).toBeVisible();
+    await chartSelector.getByRole("button", { name: "V-Bar" }).click();
+    await expect(page.getByRole("region", { name: "Pipeline stage bar chart" })).toBeVisible();
+    await chartSelector.getByRole("button", { name: "Pictorial" }).click();
+    await expect(
+      page.getByRole("region", { name: "Pictorial pipeline representation" })
+    ).toBeVisible();
+    await chartSelector.getByRole("button", { name: "Table" }).click();
+    await expect(page.locator("#panel-funnel table tbody tr")).toHaveCount(5);
+
+    // Section 23 Scenario Acceptance on Screenshot Case
+    await tablist.getByRole("tab", { name: "Scenarios" }).click();
+    const scenariosPanel = page.locator("#panel-scenarios");
+    await expect(scenariosPanel).toBeVisible();
+    const prospectsRow = scenariosPanel.locator("tbody tr", { hasText: "Required prospects" });
+    const bookedRow = scenariosPanel.locator("tbody tr", { hasText: "Required booked meetings" });
+
+    // Qualification 25% -> 40% (IMPROVED_CONVERSION preset)
+    await scenariosPanel.locator("#scenario-preset").selectOption("IMPROVED_CONVERSION");
+    await expect(bookedRow).toContainText("94");
+    await expect(prospectsRow).toContainText("784");
+
+    // Booking 12% -> 15% (CUSTOM scenario)
+    await scenariosPanel.locator("#scenario-preset").selectOption("CUSTOM");
+    await scenariosPanel.locator("#custom-booking-rate").fill("15");
+    await expect(prospectsRow).toContainText("1,000");
+    await expect(prospectsRow).toContainText("-250 (-20.0%)");
+
+    // Verify 0.48% overall prospect-to-win rate in live Copy report
+    await page.getByRole("button", { name: "Copy report" }).click();
+    const screenshotCopied = await page.evaluate(
+      () => (window as unknown as { __copiedReportText: string }).__copiedReportText
+    );
+    expect(screenshotCopied).toContain("Overall Prospect-to-Win Rate: 0.48%");
+    expect(screenshotCopied).toContain("Prospects / Accounts Contacted: 1,250");
+
+    // 2. Case C: 87,500 / 20,000 / 12,000 / 15% / 70% / 35% / 25%
+    await tablist.getByRole("tab", { name: "Overview" }).click();
+    await page.locator("#input-target-rev").fill("87,500");
+    await page.locator("#input-expected-rev").fill("20,000");
+    await page.locator("#input-deal-value").fill("12,000");
+    await page.locator("#rate-booking-num").fill("15");
+    await page.locator("#rate-attendance-num").fill("70");
+    await page.locator("#rate-qualification-num").fill("35");
+    await page.locator("#rate-win-num").fill("25");
+    await page.locator("#rate-win-num").blur();
+
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$67,500$/ })).toBeVisible();
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$288,000$/ })).toBeVisible();
+    await expect(overviewPanel.getByText("660", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("99", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("69", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("24", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("6", { exact: true })).toBeVisible();
+    await expect(overviewPanel).toContainText(
+      "closing the remaining $67,500 gap requires approximately 6 deals, 99 booked meetings and 660 contacted prospects"
+    );
+
+    // Dynamic Funnel stage explanation after Case C mutation
+    await tablist.getByRole("tab", { name: "Funnel" }).click();
+    await chartSelector.getByRole("button", { name: "Funnel" }).click();
+    await expect(page.locator("#panel-funnel")).toContainText(
+      "Based on your 15.0% booking rate, approximately 99 booked meetings are expected."
+    );
+
+    // Dynamic Diagnostics / Action Plan updates on Action Plan tab
+    await tablist.getByRole("tab", { name: "Action Plan" }).click();
+    const actionPlanPanel = page.locator("#panel-action-plan");
+    await expect(actionPlanPanel).toBeVisible();
+    const initialActionPlanText = await actionPlanPanel.innerText();
+    await page.locator("#rate-booking-num").fill("5");
+    await page.locator("#rate-booking-num").blur();
+    await expect(actionPlanPanel).not.toHaveText(initialActionPlanText);
+    await expect(actionPlanPanel).toContainText("1,980 contacted prospects");
+
+    // Restore Case C booking rate (15%) and verify Copy report & PrintableReportView reflect live Case C values
+    await page.locator("#rate-booking-num").fill("15");
+    await page.locator("#rate-booking-num").blur();
+
+    await page.getByRole("button", { name: "Copy report" }).click();
+    const caseCCopied = await page.evaluate(
+      () => (window as unknown as { __copiedReportText: string }).__copiedReportText
+    );
+    expect(caseCCopied).toContain("Revenue Gap: $67,500");
+    expect(caseCCopied).toContain("Prospects / Accounts Contacted: 660");
+    expect(caseCCopied).toContain("Nominal Qualified Pipeline Required: $288,000");
+
+    await page.emulateMedia({ media: "print" });
+    const printableReport2 = page.getByRole("region", { name: "Printable sales funnel report" });
+    await expect(printableReport2).toBeVisible();
+    await expect(printableReport2).toContainText("$87,500");
+    await expect(printableReport2).toContainText("$67,500");
+    await expect(printableReport2).toContainText("660");
+    await expect(printableReport2).toContainText("$288,000");
   });
 });

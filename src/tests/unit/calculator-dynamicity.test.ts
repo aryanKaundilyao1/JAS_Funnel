@@ -61,6 +61,38 @@ const INDEPENDENT_REFERENCE_INPUT: CalculatorInput = {
   },
 };
 
+const SCREENSHOT_ACCEPTANCE_INPUT: CalculatorInput = {
+  currency: "USD",
+  planningPeriod: "quarterly",
+  revenueMeasurement: "closed_won",
+  mode: "gap",
+  targetRevenue: 100_000,
+  currentExpectedRevenue: 40_000,
+  averageDealValue: 10_000,
+  assumptions: {
+    contactToBookingRate: 12,
+    meetingAttendanceRate: 80,
+    qualificationRate: 25,
+    opportunityWinRate: 20,
+  },
+};
+
+const CASE_C_INPUT: CalculatorInput = {
+  currency: "USD",
+  planningPeriod: "quarterly",
+  revenueMeasurement: "closed_won",
+  mode: "gap",
+  targetRevenue: 87_500,
+  currentExpectedRevenue: 20_000,
+  averageDealValue: 12_000,
+  assumptions: {
+    contactToBookingRate: 15,
+    meetingAttendanceRate: 70,
+    qualificationRate: 35,
+    opportunityWinRate: 25,
+  },
+};
+
 describe("Calculator & Visualization 100% Dynamicity", () => {
   it("verifies Case A (default) in both Gap and Total Target modes", () => {
     const analysis = analyzeFunnel(CASE_A_INPUT);
@@ -154,6 +186,51 @@ describe("Calculator & Visualization 100% Dynamicity", () => {
       analysis.totalTarget.requiredFunnel.qualifiedOpportunities *
         INDEPENDENT_REFERENCE_INPUT.averageDealValue
     ).toBe(600_000);
+  });
+
+  it("verifies Screenshot Acceptance Case (12%/80%/25%/20%) in both Gap and Total Target modes", () => {
+    const analysis = analyzeFunnel(SCREENSHOT_ACCEPTANCE_INPUT);
+
+    expect(analysis.revenueSummary.revenueGap).toBe(60_000);
+    expect(analysis.revenueSummary.revenueSurplus).toBe(0);
+    expect(analysis.revenueSummary.attainmentPercentage).toBe(40);
+
+    expect(analysis.incrementalGap.status).toBe("VALID");
+    expect(analysis.incrementalGap.overallConversionRate).toBe(0.48);
+    expect(analysis.incrementalGap.nominalQualifiedPipelineValue).toBe(300_000);
+    expect(analysis.incrementalGap.requiredFunnel).toEqual({
+      wonDeals: 6,
+      qualifiedOpportunities: 30,
+      attendedMeetings: 120,
+      bookedMeetings: 150,
+      prospects: 1250,
+    });
+
+    expect(analysis.totalTarget.status).toBe("VALID");
+    expect(analysis.totalTarget.overallConversionRate).toBe(0.48);
+    expect(analysis.totalTarget.nominalQualifiedPipelineValue).toBe(500_000);
+    expect(analysis.totalTarget.requiredFunnel).toEqual({
+      wonDeals: 10,
+      qualifiedOpportunities: 50,
+      attendedMeetings: 200,
+      bookedMeetings: 250,
+      prospects: 2084, // ceil(250 / 0.12)
+    });
+  });
+
+  it("verifies Case C (87,500 target, 20,000 expected, 12,000 deal, 15%/70%/35%/25%)", () => {
+    const analysis = analyzeFunnel(CASE_C_INPUT);
+
+    expect(analysis.revenueSummary.revenueGap).toBe(67_500);
+    expect(analysis.incrementalGap.status).toBe("VALID");
+    expect(analysis.incrementalGap.requiredFunnel).toEqual({
+      wonDeals: 6,
+      qualifiedOpportunities: 24,
+      attendedMeetings: 69,
+      bookedMeetings: 99,
+      prospects: 660,
+    });
+    expect(analysis.incrementalGap.nominalQualifiedPipelineValue).toBe(288_000);
   });
 
   it("switches modes dynamically without altering underlying numbers", () => {
