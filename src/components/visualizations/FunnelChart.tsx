@@ -2,7 +2,7 @@
 
 import { AlertBanner } from "@/components/ui";
 import { formatInteger, formatPercentage } from "@/lib/calculator";
-import type { FunnelVisualizationDataset } from "@/types/visualization";
+import type { FunnelChartStageDatum, FunnelVisualizationDataset } from "@/types/visualization";
 
 export interface FunnelChartProps {
   dataset: FunnelVisualizationDataset;
@@ -18,6 +18,33 @@ const STAGE_BG_CLASSES = [
   "bg-[#2C4A2B] text-white",
   "bg-[#1E3A1D] text-white",
 ] as const;
+
+function buildStageExplanation(
+  stage: FunnelChartStageDatum,
+  nextStage: FunnelChartStageDatum | undefined,
+  mode: FunnelVisualizationDataset["mode"]
+): string {
+  if (stage.conversionRateToNextPct !== null && nextStage) {
+    const rate = formatPercentage(stage.conversionRateToNextPct, 1);
+    const nextCount = formatInteger(nextStage.required);
+    switch (stage.stageId) {
+      case "prospects":
+        return `Based on your ${rate} booking rate, approximately ${nextCount} booked meetings are expected.`;
+      case "bookedMeetings":
+        return `Based on your ${rate} attendance assumption, approximately ${nextCount} meetings are expected to take place.`;
+      case "attendedMeetings":
+        return `Based on your ${rate} qualification rate, approximately ${nextCount} qualified opportunities are expected.`;
+      case "qualifiedOpportunities":
+        return `Based on your ${rate} win rate, approximately ${nextCount} closed-won deals are expected.`;
+      default:
+        return stage.explanation;
+    }
+  }
+
+  return `Upward-rounded planning estimate to achieve your ${
+    mode === "gap" ? "remaining revenue gap" : "total revenue target"
+  }.`;
+}
 
 /**
  * Renders the 5-stage horizontal tapered sales funnel visualization using
@@ -46,13 +73,14 @@ export function FunnelChart({
           const widthPct = Math.max(18, stage.illustrativeWidthPct);
           const hasCurrent =
             showComparison && stage.status === "AVAILABLE" && stage.current !== null;
+          const stageNote = buildStageExplanation(stage, dataset.stages[index + 1], dataset.mode);
 
           return (
             <div
               key={stage.stageId}
-              className="grid grid-cols-1 md:grid-cols-12 items-center gap-2 md:gap-4"
+              className="grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-2 md:gap-4"
             >
-              <div className="md:col-span-4 flex flex-col">
+              <div className="md:col-span-4 flex flex-col gap-0.5">
                 <span className="font-sans text-[14px] font-bold text-[#1A1B21]">
                   {stage.label}
                 </span>
@@ -61,6 +89,7 @@ export function FunnelChart({
                     {formatPercentage(stage.conversionRateToNextPct, 1)} to next stage
                   </span>
                 ) : null}
+                <span className="text-[12px] leading-[16px] text-[#6E707D]">{stageNote}</span>
               </div>
 
               <div className="md:col-span-8 flex flex-col gap-1">
@@ -98,9 +127,14 @@ export function FunnelChart({
         })}
       </div>
 
-      <p className="text-[12px] leading-[18px] text-[#6E707D] pt-2 border-t border-[#E5E4EC]">
-        {dataset.widthScalingNote}
-      </p>
+      <div className="text-[12px] leading-[18px] text-[#6E707D] pt-2 border-t border-[#E5E4EC] flex flex-col gap-1">
+        <p>
+          Required activity figures are upward-rounded planning estimates. Stylized funnel widths
+          represent stage progression rather than proportional linear scale (H-Bar and V-Bar charts
+          show exact quantitative scale).
+        </p>
+        <p>{dataset.widthScalingNote}</p>
+      </div>
     </div>
   );
 }

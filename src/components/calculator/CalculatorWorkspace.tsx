@@ -26,11 +26,12 @@ import { RevenueDonutChart, VisualizationWorkspace } from "@/components/visualiz
 import { DEFAULT_CALCULATOR_INPUT, useCalculator } from "@/hooks/use-calculator";
 import { useScenarios } from "@/hooks/use-scenarios";
 import { useVisualization } from "@/hooks/use-visualization";
-import { TOOL_ID, formatCurrency, formatInteger } from "@/lib/calculator";
+import { TOOL_ID, formatCurrency, formatInteger, formatPercentage } from "@/lib/calculator";
 import { saveDiagnosticHandoff } from "@/lib/client/a11y";
 import { trackToolEvent } from "@/lib/client/analytics";
 import { formatSalesPlanText } from "@/lib/client/report-export";
 import { buildRevenueProgressData } from "@/lib/visualization";
+import type { CalculationMode, CalculatorResult, FullCalculatorAnalysis } from "@/types/calculator";
 import { CalculatorInputPanel } from "./CalculatorInputPanel";
 import { DiagnosticsActionPlanPanel } from "./DiagnosticsActionPlanPanel";
 import { EconomicsCapacityPanel } from "./EconomicsCapacityPanel";
@@ -54,6 +55,57 @@ const WORKSPACE_TABS: Array<{
   { id: "economics", label: "Economics", icon: Wallet },
   { id: "action-plan", label: "Action Plan", icon: ListChecks },
 ];
+
+function buildOverviewInsightText(
+  analysis: FullCalculatorAnalysis,
+  activeResult: CalculatorResult,
+  mode: CalculationMode
+): string {
+  if (activeResult.status === "UNAVAILABLE") {
+    return (
+      activeResult.statusReason ??
+      "Enter a positive average deal value to calculate required deals, meetings, and prospects."
+    );
+  }
+
+  if (activeResult.status === "IMPOSSIBLE") {
+    return (
+      activeResult.statusReason ??
+      "Target cannot be achieved under current assumptions because one or more conversion rates are 0%."
+    );
+  }
+
+  const { revenueSummary } = analysis;
+  const attainmentText =
+    revenueSummary.attainmentPercentage !== null
+      ? formatPercentage(revenueSummary.attainmentPercentage, 0)
+      : null;
+  const deals = formatInteger(activeResult.requiredFunnel.wonDeals);
+  const booked = formatInteger(activeResult.requiredFunnel.bookedMeetings);
+  const prospects = formatInteger(activeResult.requiredFunnel.prospects);
+
+  if (mode === "gap" && revenueSummary.revenueGap === 0) {
+    if (revenueSummary.revenueSurplus > 0) {
+      const surplus = formatCurrency(revenueSummary.revenueSurplus, activeResult.currency);
+      return attainmentText
+        ? `Your expected revenue covers ${attainmentText} of your target with a ${surplus} surplus. No additional pipeline is needed in remaining-gap mode — switch to Total revenue target to model the full goal.`
+        : `Your expected revenue exceeds your target by ${surplus}. No additional pipeline is needed in remaining-gap mode.`;
+    }
+    return "Your expected revenue covers 100% of your target. No remaining revenue gap needs to be closed under current assumptions.";
+  }
+
+  if (mode === "gap") {
+    const gap = formatCurrency(revenueSummary.revenueGap, activeResult.currency);
+    return attainmentText
+      ? `Your expected revenue covers ${attainmentText} of your target. Under your current assumptions, closing the remaining ${gap} gap requires approximately ${deals} deals, ${booked} booked meetings and ${prospects} contacted prospects.`
+      : `Under your current assumptions, closing the remaining ${gap} gap requires approximately ${deals} deals, ${booked} booked meetings and ${prospects} contacted prospects.`;
+  }
+
+  const target = formatCurrency(revenueSummary.targetRevenue, activeResult.currency);
+  return attainmentText
+    ? `Your expected revenue covers ${attainmentText} of your target. Modeling your full ${target} target requires approximately ${deals} deals, ${booked} booked meetings and ${prospects} contacted prospects.`
+    : `Modeling your full ${target} target requires approximately ${deals} deals, ${booked} booked meetings and ${prospects} contacted prospects.`;
+}
 
 /**
  * Top-level JAS Funnel workspace matching Stitch `02-calculator`
@@ -211,7 +263,7 @@ export function CalculatorWorkspace() {
       <div className="print:hidden">
         {/* Compact Calculator Page Header */}
         <section className="bg-white border-b border-[#D5D6E0] py-6">
-          <div className="max-w-[1460px] mx-auto px-5 lg:px-8">
+          <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[#6E707D] mb-2">
               <Link href="/" className="text-[14px] hover:text-[#1F3B8F]">
                 JAS Tools
@@ -304,8 +356,8 @@ export function CalculatorWorkspace() {
 
         {/* Main Responsive Workspace (2-col on lg, 3-col with sticky Quick Enquiry sidebar on xl+) */}
         <section className="py-8 border-b border-[#D5D6E0]">
-          <div className="max-w-[1460px] mx-auto px-5 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)_300px] 2xl:grid-cols-[400px_minmax(0,1fr)_320px] items-start gap-6 lg:gap-8 xl:gap-6">
+          <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_296px] 2xl:grid-cols-[360px_minmax(0,1fr)_316px] items-start gap-6">
               <div className="w-full lg:col-start-1 lg:row-start-1 lg:row-span-3 xl:row-span-2">
                 <CalculatorInputPanel
                   input={input}
@@ -327,7 +379,7 @@ export function CalculatorWorkspace() {
                 {/* 5-Tab Results Workspace */}
                 <div className="rounded-[12px] bg-white border border-[#D5D6E0] overflow-hidden">
                   <div
-                    className="px-5 border-b border-[#D5D6E0] flex items-center gap-5 overflow-x-auto"
+                    className="px-4 sm:px-5 border-b border-[#D5D6E0] flex flex-wrap items-center gap-x-4 2xl:gap-x-6 gap-y-1"
                     role="tablist"
                     aria-label="Analytical views"
                   >
@@ -343,7 +395,7 @@ export function CalculatorWorkspace() {
                           aria-controls={`panel-${tab.id}`}
                           id={`tab-${tab.id}`}
                           onClick={() => handleTabChange(tab.id)}
-                          className={`inline-flex items-center gap-1.5 min-h-[48px] border-b-2 font-sans text-[14px] font-bold whitespace-nowrap transition-colors ${
+                          className={`inline-flex items-center gap-1.5 min-h-[46px] px-1 border-b-2 font-sans text-[13px] 2xl:text-[14px] font-bold whitespace-nowrap transition-colors ${
                             selected
                               ? "border-[#1F3B8F] text-[#1F3B8F]"
                               : "border-transparent text-[#444651] hover:text-[#1F3B8F]"
@@ -445,15 +497,7 @@ export function CalculatorWorkspace() {
                               Key insight
                             </p>
                             <p className="text-[14px] leading-[20px] text-[#444651]">
-                              {activeResult.status === "VALID"
-                                ? `Under your current assumptions, generating ${formatCurrency(
-                                    activeResult.relevantRevenue,
-                                    activeResult.currency
-                                  )} requires approximately ${formatInteger(
-                                    activeResult.requiredFunnel.bookedMeetings
-                                  )} booked meetings.`
-                                : (activeResult.statusReason ??
-                                  "Provide a positive deal value and non-zero conversion rates to compute required meetings.")}
+                              {buildOverviewInsightText(analysis, activeResult, mode)}
                             </p>
                           </div>
                         </div>
@@ -566,8 +610,13 @@ export function CalculatorWorkspace() {
               </div>
 
               {/* Quick Business Enquiry (right sidebar on xl+, below 5-tab results on < xl) */}
-              <div className="w-full xl:w-[300px] 2xl:w-[320px] shrink-0 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-6">
-                <QuickEnquirySidebar getDiagnosticHandoff={getDiagnosticHandoff} />
+              <div className="w-full min-w-0 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-6">
+                <QuickEnquirySidebar
+                  getDiagnosticHandoff={getDiagnosticHandoff}
+                  bookedMeetings={activeResult.requiredFunnel.bookedMeetings}
+                  calculationStatus={activeResult.status}
+                  mode={mode}
+                />
               </div>
 
               {/* Commercial CTA, Research & Community Cards */}
@@ -665,7 +714,7 @@ export function CalculatorWorkspace() {
 
         {/* Educational Content & FAQs */}
         <section className="py-12 bg-white">
-          <div className="max-w-[1460px] mx-auto px-5 lg:px-8">
+          <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-8">
               <h2 className="font-display text-[28px] lg:text-[36px] leading-[34px] lg:leading-[42px] font-semibold text-[#1A1B21] mb-3">
                 How the sales funnel calculator works

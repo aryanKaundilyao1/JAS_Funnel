@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { AlertBanner, Button, Checkbox, Input, Select, Textarea } from "@/components/ui";
 import type { DiagnosticHandoff } from "@/hooks/use-calculator";
 import { useSubmission } from "@/hooks/use-submission";
-import { CALCULATION_VERSION, TOOL_ID } from "@/lib/calculator";
+import { CALCULATION_VERSION, TOOL_ID, formatInteger } from "@/lib/calculator";
 import { saveDiagnosticHandoff, saveQuickEnquiryHandoff } from "@/lib/client/a11y";
 import { trackToolEvent } from "@/lib/client/analytics";
 import type { ApiClientError } from "@/lib/client/api";
@@ -15,10 +15,14 @@ import {
   requirementSubmissionSchema,
   type RequirementSubmissionInput,
 } from "@/lib/validation/requirements";
+import type { CalculationMode, CalculationStatus } from "@/types/calculator";
 import { REQUIREMENT_CATEGORIES, type RequirementCategory } from "@/types/requirements";
 
 export interface QuickEnquirySidebarProps {
   getDiagnosticHandoff: () => DiagnosticHandoff;
+  bookedMeetings?: number;
+  calculationStatus?: CalculationStatus;
+  mode?: CalculationMode;
 }
 
 const VALID_CATEGORY_SET = new Set<string>(REQUIREMENT_CATEGORIES);
@@ -86,7 +90,12 @@ function getQuickEnquiryErrorBanner(error: ApiClientError): {
  * submit a low-friction commercial enquiry without leaving the calculator, or
  * hand off partial details to `/requirements`.
  */
-export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySidebarProps) {
+export function QuickEnquirySidebar({
+  getDiagnosticHandoff,
+  bookedMeetings,
+  calculationStatus,
+  mode,
+}: QuickEnquirySidebarProps) {
   const router = useRouter();
 
   const [fullName, setFullName] = useState("");
@@ -257,6 +266,18 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
           <p className="text-[14px] leading-[20px] text-[#444651] mt-1">
             Share a quick note with JAS Connect. No account or lengthy brief required.
           </p>
+          {calculationStatus === "VALID" &&
+          typeof bookedMeetings === "number" &&
+          bookedMeetings > 0 ? (
+            <p className="mt-2.5 px-3 py-2 rounded-[8px] bg-[#F4F3F8] border border-[#E5E4EC] text-[13px] leading-[18px] text-[#444651]">
+              Your plan calls for approximately{" "}
+              <strong className="font-mono text-[#1F3B8F] tabular-nums">
+                {formatInteger(bookedMeetings)}
+              </strong>{" "}
+              booked meetings{mode === "gap" ? " to close your remaining gap" : ""}. Explore how JAS
+              Connect may support your customer acquisition efforts.
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -486,11 +507,11 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row xl:flex-col-reverse sm:items-center xl:items-stretch justify-between gap-3 pt-2 border-t border-[#E5E4EC]">
+          <div className="flex flex-col sm:flex-row xl:flex-col-reverse sm:items-center xl:items-stretch justify-between gap-3 pt-3 border-t border-[#E5E4EC]">
             <button
               type="button"
               onClick={handleDetailedRequirementHandoff}
-              className="inline-flex items-center gap-1.5 font-sans text-[13px] font-bold text-[#1F3B8F] hover:text-[#002374] underline underline-offset-4 text-left"
+              className="inline-flex items-center justify-start xl:justify-center gap-1.5 min-h-[36px] font-sans text-[13px] font-bold text-[#1F3B8F] hover:text-[#002374] underline underline-offset-4 text-left leading-[18px]"
             >
               <span>Have a detailed requirement? Submit here.</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -501,9 +522,9 @@ export function QuickEnquirySidebar({ getDiagnosticHandoff }: QuickEnquirySideba
               variant="primary"
               size="md"
               isLoading={submission.isSubmitting}
-              className="shrink-0 xl:w-full justify-center"
+              className="shrink-0 xl:w-full justify-center whitespace-normal text-center"
             >
-              <Send className="w-4 h-4" aria-hidden="true" />
+              <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{submission.error ? "Retry enquiry" : "Send quick enquiry"}</span>
             </Button>
           </div>

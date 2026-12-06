@@ -82,13 +82,13 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3.5">
         {/* Card 1: Revenue Gap / Surplus */}
-        <div className="p-4 rounded-[12px] bg-[#F2F8F1] border border-[#D8ECD6]">
-          <p className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#2C4A2B] mb-1">
+        <div className="p-4 rounded-[12px] bg-[#F2F8F1] border border-[#D8ECD6] min-w-0">
+          <p className="font-sans text-[11px] leading-[15px] font-bold uppercase tracking-[0.6px] text-[#2C4A2B] mb-1">
             {revenueSummary.revenueSurplus > 0 ? "Revenue surplus" : "Revenue gap"}
           </p>
-          <p className="font-display text-[24px] leading-[30px] font-semibold text-[#2C4A2B] tabular-nums">
+          <p className="font-display text-[22px] xl:text-[24px] leading-[28px] xl:leading-[30px] font-semibold text-[#2C4A2B] tabular-nums">
             {formatCurrency(
               revenueSummary.revenueSurplus > 0
                 ? revenueSummary.revenueSurplus
@@ -96,7 +96,7 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
               activeResult.currency
             )}
           </p>
-          <p className="text-[13px] text-[#2C4A2B] mt-1">
+          <p className="text-[12px] leading-[17px] text-[#2C4A2B] mt-1">
             {revenueSummary.revenueSurplus > 0
               ? "Expected revenue exceeds target"
               : "Remaining target revenue"}
@@ -104,11 +104,11 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
         </div>
 
         {/* Card 2: Target Attainment % */}
-        <div className="p-4 rounded-[12px] bg-white border border-[#D5D6E0]">
-          <p className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#444651] mb-1">
+        <div className="p-4 rounded-[12px] bg-white border border-[#D5D6E0] min-w-0">
+          <p className="font-sans text-[11px] leading-[15px] font-bold uppercase tracking-[0.6px] text-[#444651] mb-1">
             Target attainment
           </p>
-          <p className="font-display text-[24px] leading-[30px] font-semibold text-[#1F3B8F] tabular-nums">
+          <p className="font-display text-[22px] xl:text-[24px] leading-[28px] xl:leading-[30px] font-semibold text-[#1F3B8F] tabular-nums">
             {attainmentPct !== null ? formatPercentage(attainmentPct, 0) : "—"}
           </p>
           <div className="w-full h-2 rounded-full bg-[#EEEDF4] mt-2 overflow-hidden">
@@ -117,35 +117,39 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
               style={{ width: `${attainmentBarWidth}%` }}
             />
           </div>
+          <p className="text-[12px] leading-[17px] text-[#6E707D] mt-1.5">
+            Expected vs. target revenue
+          </p>
         </div>
 
         {/* Card 3: Nominal Qualified Pipeline */}
-        <div className="p-4 rounded-[12px] bg-white border border-[#D5D6E0]">
-          <p className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#444651] mb-1">
+        <div className="p-4 rounded-[12px] bg-white border border-[#D5D6E0] min-w-0">
+          <p className="font-sans text-[11px] leading-[15px] font-bold uppercase tracking-[0.6px] text-[#444651] mb-1">
             Required nominal pipeline
           </p>
-          <p className="font-display text-[24px] leading-[30px] font-semibold text-[#1A1B21] tabular-nums">
+          <p className="font-display text-[22px] xl:text-[24px] leading-[28px] xl:leading-[30px] font-semibold text-[#1A1B21] tabular-nums">
             {activeResult.status === "VALID"
               ? formatCurrency(activeResult.nominalQualifiedPipelineValue, activeResult.currency)
               : "—"}
           </p>
-          <p className="text-[13px] text-[#6E707D] mt-1">
-            {mode === "gap" ? "Incremental-gap mode" : "Total-target mode"}
+          <p className="text-[12px] leading-[17px] text-[#6E707D] mt-1">
+            Planning pipeline ({mode === "gap" ? "Remaining gap" : "Total target"}) — not guaranteed
+            revenue
           </p>
         </div>
 
         {/* Card 4: Required Deals */}
-        <div className="p-4 rounded-[12px] bg-white border border-[#D5D6E0]">
-          <p className="font-sans text-[12px] font-bold uppercase tracking-[0.8px] text-[#444651] mb-1">
+        <div className="p-4 rounded-[12px] bg-white border border-[#D5D6E0] min-w-0">
+          <p className="font-sans text-[11px] leading-[15px] font-bold uppercase tracking-[0.6px] text-[#444651] mb-1">
             Required deals
           </p>
-          <p className="font-display text-[24px] leading-[30px] font-semibold text-[#1A1B21] tabular-nums">
+          <p className="font-display text-[22px] xl:text-[24px] leading-[28px] xl:leading-[30px] font-semibold text-[#1A1B21] tabular-nums">
             {activeResult.status === "VALID"
               ? formatInteger(activeResult.requiredFunnel.wonDeals)
               : "—"}
           </p>
-          <p className="text-[13px] text-[#6E707D] mt-1">
-            {mode === "gap" ? "Additional deals" : "Total deals"}
+          <p className="text-[12px] leading-[17px] text-[#6E707D] mt-1">
+            {mode === "gap" ? "Additional deals (Gap mode)" : "Total deals (Target mode)"}
           </p>
         </div>
       </div>
