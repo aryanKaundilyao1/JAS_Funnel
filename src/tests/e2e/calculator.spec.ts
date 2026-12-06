@@ -5,8 +5,8 @@ test.describe("JAS Funnel Calculator E2E", () => {
     await page.goto("/funnel");
     await expect(page.getByRole("heading", { name: "JAS Funnel" })).toBeVisible();
 
-    // Click "Load example" to ensure reference inputs ($100k target, $40k expected, $10k deal, 10/80/25/20%)
-    await page.getByRole("button", { name: "Load example" }).click();
+    // Click "Try an example" to ensure reference inputs ($100k target, $40k expected, $10k deal, 10/80/25/20%)
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     await expect(page.locator("#input-target-rev")).toHaveValue("100,000");
     await expect(page.locator("#input-expected-rev")).toHaveValue("40,000");
@@ -51,7 +51,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
 
   test("2. All 5 tabs and 5 chart views preserve inputs", async ({ page }) => {
     await page.goto("/funnel");
-    await page.getByRole("button", { name: "Load example" }).click();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     const tablist = page.getByRole("tablist", { name: "Analytical views" });
     await expect(tablist.getByRole("tab", { name: "Overview" })).toHaveAttribute(
@@ -113,7 +113,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
 
   test("3. Scenario verification in Total Target mode and scenario reset", async ({ page }) => {
     await page.goto("/funnel");
-    await page.getByRole("button", { name: "Load example" }).click();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     // Switch to Total Target mode
     await page
@@ -173,7 +173,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
     });
 
     await page.goto("/funnel");
-    await page.getByRole("button", { name: "Load example" }).click();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     // Edge case 1: Zero deal value -> #deal-value-error, no NaN/Infinity
     await page.locator("#input-deal-value").fill("0");
@@ -200,8 +200,10 @@ test.describe("JAS Funnel Calculator E2E", () => {
     await expect(overviewPanel.getByText("0", { exact: true }).first()).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/NaN|Infinity/);
 
-    // Restore reference example via Reset button
+    // Reset restores clean initial state ("0"), then Try an example loads "100,000"
     await page.getByRole("button", { name: "Reset" }).click();
+    await expect(page.locator("#input-target-rev")).toHaveValue("0");
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
     await expect(page.locator("#input-target-rev")).toHaveValue("100,000");
 
     // Open Settings drawer, toggle local persistence & clear stored data
@@ -249,10 +251,14 @@ test.describe("JAS Funnel Calculator E2E", () => {
       expect(body).not.toContain("15000");
     }
 
-    // Verify PrintableReportView contains calculated values and methodology disclaimer
+    // Verify PrintableReportView blocks empty print, then contains calculated values once example is loaded
     await page.emulateMedia({ media: "print" });
     const printableReport = page.getByRole("region", { name: "Printable sales funnel report" });
     await expect(printableReport).toBeVisible();
+    await expect(printableReport).toContainText("Complete your revenue target");
+    await page.emulateMedia({ media: "screen" });
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
+    await page.emulateMedia({ media: "print" });
     await expect(printableReport).toContainText("$100,000");
     await expect(printableReport).toContainText("$60,000");
     await expect(printableReport).toContainText("1,500");
@@ -275,6 +281,7 @@ test.describe("JAS Funnel Calculator E2E", () => {
     });
 
     await page.goto("/funnel");
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
     const modeGroup = page.getByRole("group", { name: "Planning mode" });
     const overviewPanel = page.locator("#panel-overview");
     const tablist = page.getByRole("tablist", { name: "Analytical views" });
@@ -430,5 +437,126 @@ test.describe("JAS Funnel Calculator E2E", () => {
     await expect(printableReport2).toContainText("$67,500");
     await expect(printableReport2).toContainText("660");
     await expect(printableReport2).toContainText("$288,000");
+  });
+
+  test("6. Clean initial state, partial input, complete input, example, reset, genuine zeros & local persistence (Tests A-G)", async ({
+    page,
+  }) => {
+    const screenshotDir =
+      "/Users/aryankaundilya/.gemini/antigravity/brain/94d1d8f0-cddb-4aba-9288-a966c5b9bd78";
+
+    // Test A: First visit in fresh context
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/funnel");
+
+    await expect(page.locator("#input-target-rev")).toHaveValue("0");
+    await expect(page.locator("#input-expected-rev")).toHaveValue("0");
+    await expect(page.locator("#input-deal-value")).toHaveValue("0");
+    await expect(page.locator("#rate-booking-num")).toHaveValue("0");
+    await expect(page.locator("#rate-attendance-num")).toHaveValue("0");
+    await expect(page.locator("#rate-qualification-num")).toHaveValue("0");
+    await expect(page.locator("#rate-win-num")).toHaveValue("0");
+    await expect(page.getByText("Illustrative example")).toHaveCount(0);
+    await expect(page.locator("#deal-value-error")).toHaveCount(0);
+    await expect(page.locator("#impossible-warning")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Build your sales plan" })).toBeVisible();
+    await expect(page.locator("#quick-attach-diagnostic")).toBeDisabled();
+    await expect(page.locator("#quick-attach-diagnostic")).not.toBeChecked();
+
+    await page.screenshot({ path: `${screenshotDir}/funnel-clean-initial.png`, fullPage: false });
+
+    // Empty states on Funnel, Scenarios, Action Plan tabs
+    const tablist = page.getByRole("tablist", { name: "Analytical views" });
+    await tablist.getByRole("tab", { name: "Funnel" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Funnel visualization awaits your sales assumptions" })
+    ).toBeVisible();
+    await tablist.getByRole("tab", { name: "Scenarios" }).click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Complete your baseline sales assumptions to explore improvement scenarios.",
+      })
+    ).toBeVisible();
+    await tablist.getByRole("tab", { name: "Action Plan" }).click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Your personalized action plan will appear once you complete your sales assumptions.",
+      })
+    ).toBeVisible();
+    await tablist.getByRole("tab", { name: "Overview" }).click();
+
+    // Test B: Partial input (100,000 target, 40,000 expected -> $60,000 gap, 40% attainment, downstream unavailable)
+    await page.locator("#input-target-rev").fill("100000");
+    await page.locator("#input-target-rev").blur();
+    await page.locator("#input-expected-rev").fill("40000");
+    await page.locator("#input-expected-rev").blur();
+
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$60,000$/ })).toBeVisible();
+    await expect(page.getByRole("paragraph").filter({ hasText: /^40%$/ })).toBeVisible();
+    await expect(page.getByText("Partial calculation preview")).toBeVisible();
+    await expect(page.locator("#deal-value-error")).toHaveCount(0);
+
+    await page.screenshot({ path: `${screenshotDir}/funnel-clean-partial.png`, fullPage: false });
+
+    // Test C: Complete calculation (10k deal, 10%, 80%, 25%, 20% -> 6 deals, 30 opps, 120 attended, 150 booked, 1,500 prospects)
+    await page.locator("#input-deal-value").fill("10000");
+    await page.locator("#input-deal-value").blur();
+    await page.locator("#rate-booking-num").fill("10");
+    await page.locator("#rate-attendance-num").fill("80");
+    await page.locator("#rate-qualification-num").fill("25");
+    await page.locator("#rate-win-num").fill("20");
+    await page.locator("#rate-win-num").blur();
+
+    const overviewPanel = page.locator("#panel-overview");
+    await expect(page.getByRole("paragraph").filter({ hasText: /^\$300,000$/ })).toBeVisible();
+    await expect(overviewPanel.getByText("1,500", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("150", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("120", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("30", { exact: true })).toBeVisible();
+    await expect(overviewPanel.getByText("6", { exact: true })).toBeVisible();
+    await expect(page.locator("#quick-attach-diagnostic")).toBeEnabled();
+
+    await page.screenshot({ path: `${screenshotDir}/funnel-clean-complete.png`, fullPage: false });
+
+    // Test F: Genuine zero inputs (explicit 0 deal value -> #deal-value-error; explicit 0% booking -> #impossible-warning)
+    await page.locator("#input-deal-value").fill("0");
+    await page.locator("#input-deal-value").blur();
+    await expect(page.locator("#deal-value-error")).toBeVisible();
+    await page.locator("#input-deal-value").fill("10000");
+    await page.locator("#input-deal-value").blur();
+    await page.locator("#rate-booking-num").fill("0");
+    await page.locator("#rate-booking-num").blur();
+    await expect(page.locator("#impossible-warning")).toBeVisible();
+
+    // Test E: Reset preserves independent Quick Enquiry inputs and restores clean initial calculator state
+    await page.locator("#quick-full-name").fill("Preserved Visitor");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(page.locator("#input-target-rev")).toHaveValue("0");
+    await expect(page.locator("#rate-booking-num")).toHaveValue("0");
+    await expect(page.getByRole("heading", { name: "Build your sales plan" })).toBeVisible();
+    await expect(page.locator("#quick-full-name")).toHaveValue("Preserved Visitor");
+
+    // Test D: Explicit example loading
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
+    await expect(page.getByText("Illustrative example").first()).toBeVisible();
+    await expect(page.locator("#input-target-rev")).toHaveValue("100,000");
+
+    // Test G: Opt-in local persistence, restoration, and clearing
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.locator("#input-target-rev").fill("125000");
+    await page.locator("#input-target-rev").blur();
+    await page.getByRole("button", { name: "Settings" }).click();
+    const settingsDrawer = page.getByRole("dialog", { name: "Calculator settings" });
+    await settingsDrawer.getByLabel("Remember inputs on this device").check();
+    await settingsDrawer.getByRole("button", { name: "Done" }).click();
+    await page.reload();
+    await expect(page.locator("#input-target-rev")).toHaveValue("125,000");
+    await expect(page.getByText("Restored saved inputs")).toBeVisible();
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    await settingsDrawer.getByRole("button", { name: "Clear stored device data" }).click();
+    await settingsDrawer.getByRole("button", { name: "Done" }).click();
+    await expect(page.locator("#input-target-rev")).toHaveValue("0");
+    await expect(page.getByRole("heading", { name: "Build your sales plan" })).toBeVisible();
   });
 });

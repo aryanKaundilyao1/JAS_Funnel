@@ -1,9 +1,10 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
-import { useMemo, useState } from "react";
+import { RotateCcw, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui";
 import { SensitivityCurveChart } from "@/components/visualizations";
+import type { CalculatorReadiness } from "@/hooks/use-calculator";
 import {
   formatCurrency,
   formatInteger,
@@ -24,6 +25,8 @@ export interface ScenarioSimulatorPanelProps {
   baselineResult: ScenarioComparisonResult;
   previewScenario: (scenario: ScenarioDefinition) => ScenarioComparisonResult;
   onScenarioChanged?: (scenarioType: ScenarioType) => void;
+  readiness?: CalculatorReadiness;
+  onTryExample?: () => void;
 }
 
 const SENSITIVITY_OPTIONS: Array<{ value: SensitivityVariable; label: string }> = [
@@ -116,10 +119,20 @@ export function ScenarioSimulatorPanel({
   baselineResult,
   previewScenario,
   onScenarioChanged,
+  readiness,
+  onTryExample,
 }: ScenarioSimulatorPanelProps) {
   const [selectedType, setSelectedType] = useState<ScenarioType>("IMPROVED_CONVERSION");
   const [customOverrides, setCustomOverrides] = useState<ScenarioOverrides>({});
   const [sensitivityVar, setSensitivityVar] = useState<SensitivityVariable>("qualificationRate");
+
+  // Clear custom scenario overrides whenever calculator is reset to neutral initial state.
+  useEffect(() => {
+    if (readiness && !readiness.hasAnyCoreInput) {
+      setCustomOverrides({});
+      setSelectedType("IMPROVED_CONVERSION");
+    }
+  }, [readiness]);
 
   const activeScenarioDef = useMemo(
     () => buildPresetDefinition(selectedType, input, customOverrides),
@@ -192,6 +205,56 @@ export function ScenarioSimulatorPanel({
     setSelectedType("BASELINE");
     setCustomOverrides({});
     onScenarioChanged?.("BASELINE");
+  }
+
+  if (readiness && readiness.stage !== "complete") {
+    return (
+      <div className="p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] text-center flex flex-col items-center gap-3">
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Complete your baseline sales assumptions to explore improvement scenarios.
+        </h3>
+        <p className="text-[14px] leading-[20px] text-[#444651] max-w-lg">
+          {readiness.missingFields.length > 0
+            ? `Still needed: ${readiness.missingFields.join(", ")}.`
+            : "Supply valid baseline assumptions to compare hypothetical improvements."}
+        </p>
+        {readiness.stage === "initial" && onTryExample ? (
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+          >
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>Try an example calculation</span>
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (readiness && readiness.stage !== "complete") {
+    return (
+      <div className="p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] text-center flex flex-col items-center gap-3">
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Complete your baseline sales assumptions to explore improvement scenarios.
+        </h3>
+        <p className="text-[14px] leading-[20px] text-[#444651] max-w-lg">
+          {readiness.missingFields.length > 0
+            ? `Still needed: ${readiness.missingFields.join(", ")}.`
+            : "Supply valid baseline assumptions to compare hypothetical improvements."}
+        </p>
+        {readiness.stage === "initial" && onTryExample ? (
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+          >
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>Try an example calculation</span>
+          </button>
+        ) : null}
+      </div>
+    );
   }
 
   return (
@@ -461,6 +524,7 @@ export function ScenarioSimulatorPanel({
               const formatted = canCompare
                 ? formatDelta(delta, row.baseline)
                 : { text: "—", toneClass: "text-[#6E707D]" };
+
               return (
                 <tr key={row.label}>
                   <td className="p-3.5 font-sans font-bold text-[#1A1B21]">{row.label}</td>

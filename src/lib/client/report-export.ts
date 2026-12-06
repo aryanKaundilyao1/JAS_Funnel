@@ -26,9 +26,14 @@ const MEASUREMENT_LABELS: Record<CalculatorInput["revenueMeasurement"], string> 
  * Pure TypeScript, browser-safe, and includes the mandatory planning disclaimer
  * and discreet JAS Funnel attribution.
  */
+export interface ReportExportOptions {
+  isIllustrativeExample?: boolean;
+}
+
 export function formatSalesPlanText(
   analysis: FullCalculatorAnalysis,
-  input: CalculatorInput
+  input: CalculatorInput,
+  options?: ReportExportOptions
 ): string {
   const activeResult = input.mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;
   const modeLabel = input.mode === "gap" ? "Incremental Gap" : "Total Target";
@@ -37,6 +42,9 @@ export function formatSalesPlanText(
   const lines: string[] = [
     "JAS FUNNEL — SALES & PIPELINE PLAN",
     "==================================",
+    ...(options?.isIllustrativeExample
+      ? ["NOTE: ILLUSTRATIVE EXAMPLE — NOT VERIFIED BUSINESS DATA", ""]
+      : []),
     `Generated On: ${generatedOn}`,
     `Planning Mode: ${modeLabel}`,
     `Reporting Period: ${PERIOD_LABELS[input.planningPeriod]}`,

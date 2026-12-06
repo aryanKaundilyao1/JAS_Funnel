@@ -1,7 +1,16 @@
 "use client";
 
-import { AlignLeft, BarChart3, Filter, Grid2x2, Table2, type LucideIcon } from "lucide-react";
+import {
+  AlignLeft,
+  BarChart3,
+  Filter,
+  Grid2x2,
+  Sparkles,
+  Table2,
+  type LucideIcon,
+} from "lucide-react";
 import { useMemo, useState } from "react";
+import type { CalculatorReadiness } from "@/hooks/use-calculator";
 import {
   buildAccessibleChartSummary,
   buildComparisonVisualizationData,
@@ -26,6 +35,8 @@ export interface VisualizationWorkspaceProps {
   onToggleLabels: (value: boolean) => void;
   onToggleConversions: (value: boolean) => void;
   onVisualizationChanged?: (visualizationId: string, chartType: ChartType) => void;
+  readiness?: CalculatorReadiness;
+  onTryExample?: () => void;
 }
 
 interface ChartTabOption {
@@ -88,6 +99,8 @@ export function VisualizationWorkspace({
   onToggleLabels,
   onToggleConversions,
   onVisualizationChanged,
+  readiness,
+  onTryExample,
 }: VisualizationWorkspaceProps) {
   const [activeView, setActiveView] = useState<PipelineChartView>("funnel");
 
@@ -126,6 +139,56 @@ export function VisualizationWorkspace({
     onVisualizationChanged?.(option.visualizationId, option.chartType);
   }
 
+  if (readiness && readiness.stage !== "complete") {
+    return (
+      <div className="p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] text-center flex flex-col items-center gap-3">
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Funnel visualization awaits your sales assumptions
+        </h3>
+        <p className="text-[14px] leading-[20px] text-[#444651] max-w-lg">
+          {readiness.missingFields.length > 0
+            ? `Enter ${readiness.missingFields.join(", ")} to render live stage counts, conversion rates, and interactive charts.`
+            : "Provide valid revenue, deal value, and positive conversion rates to render live funnel visualizations."}
+        </p>
+        {readiness.stage === "initial" && onTryExample ? (
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+          >
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>Try an example calculation</span>
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (readiness && readiness.stage !== "complete") {
+    return (
+      <div className="p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] text-center flex flex-col items-center gap-3">
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Funnel visualization awaits your sales assumptions
+        </h3>
+        <p className="text-[14px] leading-[20px] text-[#444651] max-w-lg">
+          {readiness.missingFields.length > 0
+            ? `Enter ${readiness.missingFields.join(", ")} to render live stage counts, conversion rates, and interactive charts.`
+            : "Provide valid revenue, deal value, and positive conversion rates to render live funnel visualizations."}
+        </p>
+        {readiness.stage === "initial" && onTryExample ? (
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+          >
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>Try an example calculation</span>
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5E4EC]">
@@ -147,6 +210,7 @@ export function VisualizationWorkspace({
             {CHART_VIEWS.map((option) => {
               const Icon = option.icon;
               const isSelected = activeView === option.id;
+
               return (
                 <button
                   key={option.id}

@@ -23,7 +23,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RevenueDonutChart, VisualizationWorkspace } from "@/components/visualizations";
-import { DEFAULT_CALCULATOR_INPUT, useCalculator } from "@/hooks/use-calculator";
+import { useCalculator } from "@/hooks/use-calculator";
 import { useScenarios } from "@/hooks/use-scenarios";
 import { useVisualization } from "@/hooks/use-visualization";
 import { TOOL_ID, formatCurrency, formatInteger, formatPercentage } from "@/lib/calculator";
@@ -115,14 +115,18 @@ export function CalculatorWorkspace() {
   const router = useRouter();
   const {
     input,
-    setInput,
     updateInput,
+    markFieldTouched,
+    exampleState,
+    isRestoredFromStorage,
+    readiness,
     analysis,
     mode,
     setMode,
     saveLocallyEnabled,
     setSaveLocallyEnabled,
     clearStoredData,
+    loadExample,
     resetCalculator,
     getDiagnosticHandoff,
   } = useCalculator();
@@ -140,7 +144,6 @@ export function CalculatorWorkspace() {
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>("overview");
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [isExampleActive, setIsExampleActive] = useState<boolean>(true);
   const hasTrackedStartRef = useRef<boolean>(false);
   const economicsAccordionRef = useRef<HTMLDetailsElement | null>(null);
 
@@ -170,7 +173,7 @@ export function CalculatorWorkspace() {
   }
 
   function handleFieldChanged(fieldName: string) {
-    setIsExampleActive(false);
+    markFieldTouched(fieldName);
     if (!hasTrackedStartRef.current) {
       hasTrackedStartRef.current = true;
       void trackToolEvent({
@@ -187,20 +190,24 @@ export function CalculatorWorkspace() {
   }
 
   function handleLoadExample() {
-    setInput(DEFAULT_CALCULATOR_INPUT);
-    setIsExampleActive(true);
-    showToast("Reference example ($100k target / $40k expected / $10k deal) loaded.");
+    loadExample();
+    showToast("Illustrative example ($100k target / $40k expected / $10k deal) loaded.");
   }
 
   function handleReset() {
     resetCalculator();
     resetScenarios();
-    setIsExampleActive(true);
-    showToast("Calculator reset to default baseline.");
+    showToast("Calculator reset to neutral initial state.");
   }
 
   async function handleCopyReport() {
-    const text = formatSalesPlanText(analysis, input);
+    if (readiness.stage !== "complete") {
+      showToast("Complete your sales assumptions (or try an example) before exporting a plan.");
+      return;
+    }
+    const text = formatSalesPlanText(analysis, input, {
+      isIllustrativeExample: exampleState === "illustrative",
+    });
     try {
       await navigator.clipboard.writeText(text);
       showToast("Sales plan summary copied to clipboard.");
@@ -220,6 +227,10 @@ export function CalculatorWorkspace() {
   }
 
   function handlePrintReport() {
+    if (readiness.stage !== "complete") {
+      showToast("Complete your sales assumptions (or try an example) before printing a plan.");
+      return;
+    }
     void trackToolEvent({
       toolId: TOOL_ID,
       eventName: "report_exported",
@@ -323,7 +334,7 @@ export function CalculatorWorkspace() {
                   className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6]"
                 >
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  <span>Load example</span>
+                  <span>Try an example</span>
                 </button>
                 <button
                   type="button"
@@ -336,7 +347,8 @@ export function CalculatorWorkspace() {
                 <button
                   type="button"
                   onClick={handleCopyReport}
-                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-[#1F3B8F] text-white font-sans text-[13px] font-bold hover:bg-[#002374]"
+                  disabled={readiness.stage !== "complete"}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-[#1F3B8F] text-white font-sans text-[13px] font-bold hover:bg-[#002374] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ClipboardCopy className="w-4 h-4" aria-hidden="true" />
                   <span>Copy report</span>
@@ -344,7 +356,8 @@ export function CalculatorWorkspace() {
                 <button
                   type="button"
                   onClick={handlePrintReport}
-                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-white border border-[#D5D6E0] font-sans text-[13px] font-bold text-[#1F3B8F] hover:bg-[#F4F3F8]"
+                  disabled={readiness.stage !== "complete"}
+                  className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-white border border-[#D5D6E0] font-sans text-[13px] font-bold text-[#1F3B8F] hover:bg-[#F4F3F8] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Printer className="w-4 h-4" aria-hidden="true" />
                   <span>Print / PDF</span>
@@ -361,7 +374,9 @@ export function CalculatorWorkspace() {
               <div className="w-full lg:col-start-1 lg:row-start-1 lg:row-span-3 xl:row-span-2">
                 <CalculatorInputPanel
                   input={input}
-                  isExampleActive={isExampleActive}
+                  isExampleActive={exampleState !== "none"}
+                  exampleState={exampleState}
+                  isRestoredFromStorage={isRestoredFromStorage}
                   onUpdateInput={updateInput}
                   onFieldChanged={handleFieldChanged}
                   economicsAccordionRef={economicsAccordionRef}
@@ -374,6 +389,7 @@ export function CalculatorWorkspace() {
                   analysis={analysis}
                   mode={mode}
                   onModeChange={(nextMode) => setMode(nextMode)}
+                  readiness={readiness}
                 />
 
                 {/* 5-Tab Results Workspace */}
@@ -416,111 +432,182 @@ export function CalculatorWorkspace() {
                       aria-labelledby="tab-overview"
                       className="p-6 flex flex-col gap-6"
                     >
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                        <div className="md:col-span-5">
-                          <RevenueDonutChart dataset={revenueProgressDataset} />
-                        </div>
-
-                        <div className="md:col-span-7 flex flex-col gap-3">
-                          <div className="flex items-center justify-between">
-                            <h3 className="font-display text-[18px] font-bold text-[#1A1B21]">
-                              Required activity summary
+                      {readiness.stage !== "complete" ? (
+                        <div className="p-6 sm:p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] flex flex-col items-start gap-4">
+                          <div>
+                            <h3 className="font-display text-[20px] leading-[26px] font-bold text-[#1A1B21]">
+                              Build your sales plan
                             </h3>
-                            <span className="font-sans text-[12px] font-bold text-[#6E707D]">
-                              Planning estimates
-                            </span>
+                            <p className="text-[14px] leading-[20px] text-[#444651] mt-1 max-w-2xl">
+                              Enter your revenue target, average deal value and conversion
+                              assumptions to calculate the sales activity your business needs.
+                            </p>
                           </div>
 
-                          <div className="divide-y divide-[#E5E4EC] border border-[#D5D6E0] rounded-[10px] overflow-hidden">
-                            <div className="px-4 py-2.5 flex items-center justify-between">
-                              <span className="text-[15px] text-[#444651]">Prospects required</span>
-                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
-                                {activeResult.status === "VALID"
-                                  ? formatInteger(activeResult.requiredFunnel.prospects)
-                                  : "—"}
-                              </span>
+                          {readiness.stage === "partial" ? (
+                            <div className="w-full p-4 rounded-[8px] bg-white border border-[#D5D6E0] flex flex-col gap-2 text-[14px] text-[#444651]">
+                              <p className="font-sans text-[12px] font-bold uppercase tracking-[0.6px] text-[#1F3B8F]">
+                                Partial calculation preview
+                              </p>
+                              <div className="flex flex-wrap gap-x-6 gap-y-1">
+                                <span>
+                                  Revenue gap:{" "}
+                                  <strong className="font-mono text-[#1A1B21]">
+                                    {formatCurrency(
+                                      analysis.revenueSummary.revenueGap,
+                                      input.currency
+                                    )}
+                                  </strong>
+                                </span>
+                                <span>
+                                  Attainment:{" "}
+                                  <strong className="font-mono text-[#1A1B21]">
+                                    {analysis.revenueSummary.attainmentPercentage !== null
+                                      ? formatPercentage(
+                                          analysis.revenueSummary.attainmentPercentage,
+                                          0
+                                        )
+                                      : "—"}
+                                  </strong>
+                                </span>
+                                <span>
+                                  Required deals:{" "}
+                                  <strong className="font-mono text-[#1A1B21]">
+                                    {readiness.partialDeals !== null
+                                      ? formatInteger(readiness.partialDeals)
+                                      : "—"}
+                                  </strong>
+                                </span>
+                              </div>
+                              {readiness.missingFields.length > 0 ? (
+                                <p className="text-[13px] text-[#6E707D]">
+                                  Still needed for full funnel &amp; outreach counts:{" "}
+                                  {readiness.missingFields.join(", ")}.
+                                </p>
+                              ) : null}
                             </div>
-                            <div className="px-4 py-2.5 flex items-center justify-between">
-                              <span className="text-[15px] text-[#444651]">
-                                Booked meetings required
-                              </span>
-                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
-                                {activeResult.status === "VALID"
-                                  ? formatInteger(activeResult.requiredFunnel.bookedMeetings)
-                                  : "—"}
-                              </span>
-                            </div>
-                            <div className="px-4 py-2.5 flex items-center justify-between">
-                              <span className="text-[15px] text-[#444651]">
-                                Attended meetings required
-                              </span>
-                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
-                                {activeResult.status === "VALID"
-                                  ? formatInteger(activeResult.requiredFunnel.attendedMeetings)
-                                  : "—"}
-                              </span>
-                            </div>
-                            <div className="px-4 py-2.5 flex items-center justify-between">
-                              <span className="text-[15px] text-[#444651]">
-                                Qualified opportunities required
-                              </span>
-                              <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
-                                {activeResult.status === "VALID"
-                                  ? formatInteger(
-                                      activeResult.requiredFunnel.qualifiedOpportunities
-                                    )
-                                  : "—"}
-                              </span>
-                            </div>
-                            <div className="px-4 py-2.5 flex items-center justify-between bg-[#F2F8F1]">
-                              <span className="font-sans text-[15px] font-bold text-[#2C4A2B]">
-                                Closed deals required
-                              </span>
-                              <span className="font-mono text-[15px] font-bold text-[#2C4A2B] tabular-nums">
-                                {activeResult.status === "VALID"
-                                  ? formatInteger(activeResult.requiredFunnel.wonDeals)
-                                  : "—"}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+                          ) : null}
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] flex items-start gap-3">
-                          <Lightbulb
-                            className="w-5 h-5 text-[#1F3B8F] shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <p className="font-sans text-[13px] font-bold text-[#1A1B21] mb-1">
-                              Key insight
-                            </p>
-                            <p className="text-[14px] leading-[20px] text-[#444651]">
-                              {buildOverviewInsightText(analysis, activeResult, mode)}
-                            </p>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={handleLoadExample}
+                            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+                          >
+                            <Sparkles className="w-4 h-4" aria-hidden="true" />
+                            <span>Try an example calculation</span>
+                          </button>
                         </div>
+                      ) : (
+                        <>
+                          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div className="md:col-span-5">
+                              <RevenueDonutChart dataset={revenueProgressDataset} />
+                            </div>
 
-                        <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] flex items-start gap-3">
-                          <Clock
-                            className="w-5 h-5 text-[#6E707D] shrink-0 mt-0.5"
-                            aria-hidden="true"
-                          />
-                          <div>
-                            <p className="font-sans text-[13px] font-bold text-[#1A1B21] mb-1">
-                              Sales-cycle timing note
-                            </p>
-                            <p className="text-[14px] leading-[20px] text-[#444651]">
-                              {analysis.salesCycle.status === "AVAILABLE" &&
-                              analysis.salesCycle.salesCycleDays !== null
-                                ? (analysis.salesCycle.warning ??
-                                  `With a ${analysis.salesCycle.salesCycleDays}-day average sales cycle in a ${input.planningPeriod} period (${analysis.salesCycle.planningHorizonDays} days), newly sourced prospects later in the period may close in the next period.`)
-                                : "Supply an optional average sales cycle (days) to evaluate pipeline closing timing against your reporting period."}
-                            </p>
+                            <div className="md:col-span-7 flex flex-col gap-3">
+                              <div className="flex items-center justify-between">
+                                <h3 className="font-display text-[18px] font-bold text-[#1A1B21]">
+                                  Required activity summary
+                                </h3>
+                                <span className="font-sans text-[12px] font-bold text-[#6E707D]">
+                                  Planning estimates
+                                </span>
+                              </div>
+
+                              <div className="divide-y divide-[#E5E4EC] border border-[#D5D6E0] rounded-[10px] overflow-hidden">
+                                <div className="px-4 py-2.5 flex items-center justify-between">
+                                  <span className="text-[15px] text-[#444651]">
+                                    Prospects required
+                                  </span>
+                                  <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                    {activeResult.status === "VALID"
+                                      ? formatInteger(activeResult.requiredFunnel.prospects)
+                                      : "—"}
+                                  </span>
+                                </div>
+                                <div className="px-4 py-2.5 flex items-center justify-between">
+                                  <span className="text-[15px] text-[#444651]">
+                                    Booked meetings required
+                                  </span>
+                                  <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                    {activeResult.status === "VALID"
+                                      ? formatInteger(activeResult.requiredFunnel.bookedMeetings)
+                                      : "—"}
+                                  </span>
+                                </div>
+                                <div className="px-4 py-2.5 flex items-center justify-between">
+                                  <span className="text-[15px] text-[#444651]">
+                                    Attended meetings required
+                                  </span>
+                                  <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                    {activeResult.status === "VALID"
+                                      ? formatInteger(activeResult.requiredFunnel.attendedMeetings)
+                                      : "—"}
+                                  </span>
+                                </div>
+                                <div className="px-4 py-2.5 flex items-center justify-between">
+                                  <span className="text-[15px] text-[#444651]">
+                                    Qualified opportunities required
+                                  </span>
+                                  <span className="font-mono text-[15px] font-bold text-[#1F3B8F] tabular-nums">
+                                    {activeResult.status === "VALID"
+                                      ? formatInteger(
+                                          activeResult.requiredFunnel.qualifiedOpportunities
+                                        )
+                                      : "—"}
+                                  </span>
+                                </div>
+                                <div className="px-4 py-2.5 flex items-center justify-between bg-[#F2F8F1]">
+                                  <span className="font-sans text-[15px] font-bold text-[#2C4A2B]">
+                                    Closed deals required
+                                  </span>
+                                  <span className="font-mono text-[15px] font-bold text-[#2C4A2B] tabular-nums">
+                                    {activeResult.status === "VALID"
+                                      ? formatInteger(activeResult.requiredFunnel.wonDeals)
+                                      : "—"}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] flex items-start gap-3">
+                              <Lightbulb
+                                className="w-5 h-5 text-[#1F3B8F] shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <div>
+                                <p className="font-sans text-[13px] font-bold text-[#1A1B21] mb-1">
+                                  Key insight
+                                </p>
+                                <p className="text-[14px] leading-[20px] text-[#444651]">
+                                  {buildOverviewInsightText(analysis, activeResult, mode)}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="p-4 rounded-[8px] bg-[#F4F3F8] border border-[#D5D6E0] flex items-start gap-3">
+                              <Clock
+                                className="w-5 h-5 text-[#6E707D] shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <div>
+                                <p className="font-sans text-[13px] font-bold text-[#1A1B21] mb-1">
+                                  Sales-cycle timing note
+                                </p>
+                                <p className="text-[14px] leading-[20px] text-[#444651]">
+                                  {analysis.salesCycle.status === "AVAILABLE" &&
+                                  analysis.salesCycle.salesCycleDays !== null
+                                    ? (analysis.salesCycle.warning ??
+                                      `With a ${analysis.salesCycle.salesCycleDays}-day average sales cycle in a ${input.planningPeriod} period (${analysis.salesCycle.planningHorizonDays} days), newly sourced prospects later in the period may close in the next period.`)
+                                    : "Supply an optional average sales cycle (days) to evaluate pipeline closing timing against your reporting period."}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
                   ) : null}
 
@@ -543,6 +630,8 @@ export function CalculatorWorkspace() {
                         onVisualizationChanged={(vizId, chartType) =>
                           emitVisualizationChanged(vizId, chartType, "REQUIRED_FUNNEL")
                         }
+                        readiness={readiness}
+                        onTryExample={handleLoadExample}
                       />
                     </div>
                   ) : null}
@@ -559,6 +648,8 @@ export function CalculatorWorkspace() {
                         input={input}
                         baselineResult={baselineResult}
                         previewScenario={previewScenario}
+                        readiness={readiness}
+                        onTryExample={handleLoadExample}
                         onScenarioChanged={(scenarioType) => {
                           void trackToolEvent({
                             toolId: TOOL_ID,
@@ -603,6 +694,8 @@ export function CalculatorWorkspace() {
                         diagnostics={analysis.diagnostics}
                         actionPlan={analysis.actionPlan}
                         getDiagnosticHandoff={getDiagnosticHandoff}
+                        readiness={readiness}
+                        onTryExample={handleLoadExample}
                       />
                     </div>
                   ) : null}
@@ -616,6 +709,8 @@ export function CalculatorWorkspace() {
                   bookedMeetings={activeResult.requiredFunnel.bookedMeetings}
                   calculationStatus={activeResult.status}
                   mode={mode}
+                  hasCompleteCalculation={readiness.stage === "complete"}
+                  exampleState={exampleState}
                 />
               </div>
 
@@ -790,7 +885,12 @@ export function CalculatorWorkspace() {
         ) : null}
       </div>
 
-      <PrintableReportView input={input} analysis={analysis} />
+      <PrintableReportView
+        input={input}
+        analysis={analysis}
+        isIllustrativeExample={exampleState === "illustrative"}
+        isIncomplete={readiness.stage !== "complete"}
+      />
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertBanner } from "@/components/ui";
+import type { CalculatorReadiness } from "@/hooks/use-calculator";
 import { formatCurrency, formatInteger, formatPercentage } from "@/lib/calculator";
 import type { CalculationMode, FullCalculatorAnalysis } from "@/types/calculator";
 
@@ -8,6 +9,7 @@ export interface KpiSummaryCardsProps {
   analysis: FullCalculatorAnalysis;
   mode: CalculationMode;
   onModeChange: (mode: CalculationMode) => void;
+  readiness?: CalculatorReadiness;
 }
 
 /**
@@ -15,15 +17,34 @@ export interface KpiSummaryCardsProps {
  * and deterministic `#deal-value-error` (`UNAVAILABLE`) / `#impossible-warning`
  * (`IMPOSSIBLE`) banners when inputs cannot produce a valid funnel.
  */
-export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCardsProps) {
+export function KpiSummaryCards({ analysis, mode, onModeChange, readiness }: KpiSummaryCardsProps) {
   const activeResult = mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;
   const { revenueSummary } = analysis;
 
-  const isUnavailable = activeResult.status === "UNAVAILABLE";
-  const isImpossible = activeResult.status === "IMPOSSIBLE";
+  const isInitial = readiness?.stage === "initial";
+  const isPartial = readiness?.stage === "partial";
 
-  const attainmentPct = revenueSummary.attainmentPercentage;
+  const isUnavailable =
+    activeResult.status === "UNAVAILABLE" && (!readiness || readiness.hasExplicitZeroDealValue);
+  const isImpossible =
+    activeResult.status === "IMPOSSIBLE" && (!readiness || readiness.hasExplicitZeroRate);
+
+  const attainmentPct = isInitial ? null : revenueSummary.attainmentPercentage;
   const attainmentBarWidth = attainmentPct !== null ? Math.min(100, Math.max(0, attainmentPct)) : 0;
+
+  const displayDeals = isInitial
+    ? "0"
+    : activeResult.status === "VALID"
+      ? formatInteger(activeResult.requiredFunnel.wonDeals)
+      : readiness?.partialDeals !== null && readiness?.partialDeals !== undefined
+        ? formatInteger(readiness.partialDeals)
+        : "—";
+
+  const displayPipeline = isInitial
+    ? formatCurrency(0, activeResult.currency)
+    : activeResult.status === "VALID"
+      ? formatCurrency(activeResult.nominalQualifiedPipelineValue, activeResult.currency)
+      : "—";
 
   return (
     <div className="flex flex-col gap-4">
@@ -64,6 +85,13 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
         </div>
       </div>
 
+      {isInitial ? (
+        <p className="text-[13px] text-[#444651] bg-[#F4F3F8] border border-[#D5D6E0] rounded-[8px] px-3.5 py-2">
+          Neutral starting view — results will update automatically as you enter your business
+          information.
+        </p>
+      ) : null}
+
       {isUnavailable ? (
         <div id="deal-value-error">
           <AlertBanner variant="error" title="Average deal value required">
@@ -97,9 +125,11 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
             )}
           </p>
           <p className="text-[12px] leading-[17px] text-[#2C4A2B] mt-1">
-            {revenueSummary.revenueSurplus > 0
-              ? "Expected revenue exceeds target"
-              : "Remaining target revenue"}
+            {isInitial
+              ? "Enter target & expected revenue"
+              : revenueSummary.revenueSurplus > 0
+                ? "Expected revenue exceeds target"
+                : "Remaining target revenue"}
           </p>
         </div>
 
@@ -128,13 +158,14 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
             Required nominal pipeline
           </p>
           <p className="font-display text-[22px] xl:text-[24px] leading-[28px] xl:leading-[30px] font-semibold text-[#1A1B21] tabular-nums">
-            {activeResult.status === "VALID"
-              ? formatCurrency(activeResult.nominalQualifiedPipelineValue, activeResult.currency)
-              : "—"}
+            {displayPipeline}
           </p>
           <p className="text-[12px] leading-[17px] text-[#6E707D] mt-1">
-            Planning pipeline ({mode === "gap" ? "Remaining gap" : "Total target"}) — not guaranteed
-            revenue
+            {isInitial
+              ? "Waiting for sales assumptions"
+              : isPartial && activeResult.status !== "VALID"
+                ? "Waiting for deal value & conversion rates"
+                : `Planning pipeline (${mode === "gap" ? "Remaining gap" : "Total target"}) — not guaranteed revenue`}
           </p>
         </div>
 
@@ -144,12 +175,16 @@ export function KpiSummaryCards({ analysis, mode, onModeChange }: KpiSummaryCard
             Required deals
           </p>
           <p className="font-display text-[22px] xl:text-[24px] leading-[28px] xl:leading-[30px] font-semibold text-[#1A1B21] tabular-nums">
-            {activeResult.status === "VALID"
-              ? formatInteger(activeResult.requiredFunnel.wonDeals)
-              : "—"}
+            {displayDeals}
           </p>
           <p className="text-[12px] leading-[17px] text-[#6E707D] mt-1">
-            {mode === "gap" ? "Additional deals (Gap mode)" : "Total deals (Target mode)"}
+            {isInitial
+              ? "Waiting for sales assumptions"
+              : isPartial && readiness?.partialDeals === null
+                ? "Enter average deal value to compute"
+                : mode === "gap"
+                  ? "Additional deals (Gap mode)"
+                  : "Total deals (Target mode)"}
           </p>
         </div>
       </div>

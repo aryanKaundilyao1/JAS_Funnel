@@ -13,6 +13,8 @@ import type { CalculatorInput, FullCalculatorAnalysis } from "@/types/calculator
 export interface PrintableReportViewProps {
   input: CalculatorInput;
   analysis: FullCalculatorAnalysis;
+  isIllustrativeExample?: boolean;
+  isIncomplete?: boolean;
 }
 
 const MEASUREMENT_LABELS: Record<CalculatorInput["revenueMeasurement"], string> = {
@@ -25,16 +27,43 @@ const MEASUREMENT_LABELS: Record<CalculatorInput["revenueMeasurement"], string> 
 /**
  * Clean print-only summary (`hidden print:block`) for browser Print / Save as PDF.
  */
-export function PrintableReportView({ input, analysis }: PrintableReportViewProps) {
+export function PrintableReportView({
+  input,
+  analysis,
+  isIllustrativeExample = false,
+  isIncomplete = false,
+}: PrintableReportViewProps) {
   const activeResult = input.mode === "gap" ? analysis.incrementalGap : analysis.totalTarget;
   const modeLabel = input.mode === "gap" ? "Remaining revenue gap" : "Total revenue target";
   const generatedOn = new Date().toISOString().slice(0, 10);
+
+  if (isIncomplete) {
+    return (
+      <section
+        aria-label="Printable sales funnel report"
+        className="hidden print:block bg-white text-black p-6 text-[13px] leading-[19px]"
+      >
+        <h1 className="font-display text-[22px] font-bold text-[#1F3B8F] mb-2">
+          JAS Funnel — Sales &amp; Pipeline Plan
+        </h1>
+        <p className="text-[13px] text-[#444651]">
+          Complete your revenue target, average deal value, and conversion assumptions on JAS Funnel
+          before printing or exporting your sales plan.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section
       aria-label="Printable sales funnel report"
       className="hidden print:block bg-white text-black p-6 text-[13px] leading-[19px]"
     >
+      {isIllustrativeExample ? (
+        <div className="mb-3 px-3 py-1.5 border border-[#D8ECD6] bg-[#F2F8F1] font-sans text-[11px] font-bold uppercase tracking-[0.6px] text-[#2C4A2B]">
+          Illustrative Example — Not Verified Business Data
+        </div>
+      ) : null}
       <header className="border-b-2 border-[#1F3B8F] pb-3 mb-5 flex items-baseline justify-between">
         <div>
           <h1 className="font-display text-[24px] font-bold text-[#1F3B8F]">

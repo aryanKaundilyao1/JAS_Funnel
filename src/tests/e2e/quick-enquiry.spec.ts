@@ -49,6 +49,7 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
   }) => {
     await page.goto("/funnel");
     await expect(page.getByRole("heading", { name: "JAS Funnel" })).toBeVisible();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     const modeGroup = page.getByRole("group", { name: "Planning mode" });
     const overviewPanel = page.locator("#panel-overview");
@@ -121,6 +122,7 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     });
 
     await page.goto("/funnel");
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
     const tablist = page.getByRole("tablist", { name: "Analytical views" });
 
     // 5 chart views on Funnel tab
@@ -188,10 +190,15 @@ test.describe("JAS Funnel Independent QA: Calculator, Quick Enquiry, Handoff, Re
     const testEmail = `e2e-quick-phone-${Date.now()}@example.com`;
     await page.goto("/funnel");
 
-    // Mutate calculator inputs before submitting Quick Enquiry to verify preservation
+    // Mutate calculator inputs (complete calculation) before submitting Quick Enquiry to verify preservation
     await page.locator("#input-target-rev").fill("150000");
     await page.locator("#input-expected-rev").fill("30000");
     await page.locator("#input-deal-value").fill("15000");
+    await page.locator("#rate-booking-num").fill("20");
+    await page.locator("#rate-attendance-num").fill("80");
+    await page.locator("#rate-qualification-num").fill("50");
+    await page.locator("#rate-win-num").fill("25");
+    await page.locator("#rate-win-num").blur();
 
     const quickSection = page.getByRole("region", { name: "Need help hitting this target?" });
     await expect(quickSection).toBeVisible();

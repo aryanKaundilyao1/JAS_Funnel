@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertBanner, Button, Checkbox, Input, Select, Textarea } from "@/components/ui";
-import type { DiagnosticHandoff } from "@/hooks/use-calculator";
+import type { DiagnosticHandoff, ExampleState } from "@/hooks/use-calculator";
 import { useSubmission } from "@/hooks/use-submission";
 import { CALCULATION_VERSION, TOOL_ID, formatInteger } from "@/lib/calculator";
 import { saveDiagnosticHandoff, saveQuickEnquiryHandoff } from "@/lib/client/a11y";
@@ -23,6 +23,8 @@ export interface QuickEnquirySidebarProps {
   bookedMeetings?: number;
   calculationStatus?: CalculationStatus;
   mode?: CalculationMode;
+  hasCompleteCalculation?: boolean;
+  exampleState?: ExampleState;
 }
 
 const VALID_CATEGORY_SET = new Set<string>(REQUIREMENT_CATEGORIES);
@@ -95,6 +97,8 @@ export function QuickEnquirySidebar({
   bookedMeetings,
   calculationStatus,
   mode,
+  hasCompleteCalculation = false,
+  exampleState = "none",
 }: QuickEnquirySidebarProps) {
   const router = useRouter();
 
@@ -114,9 +118,17 @@ export function QuickEnquirySidebar({
   const hasUserSelectedCategoryRef = useRef(false);
   const hasTrackedStartRef = useRef(false);
 
+  // Ensure diagnostic attachment cannot remain checked when no valid calculation is ready.
+  useEffect(() => {
+    if (!hasCompleteCalculation && attachDiagnostic) {
+      setAttachDiagnostic(false);
+      setDiagnosticPreviewOpen(false);
+    }
+  }, [attachDiagnostic, hasCompleteCalculation]);
+
   // Sync suggested category from calculator diagnostics until the user chooses one manually.
   useEffect(() => {
-    if (hasUserSelectedCategoryRef.current) return;
+    if (!hasCompleteCalculation || hasUserSelectedCategoryRef.current) return;
     const handoff = getDiagnosticHandoff();
     const firstSuggested = handoff.suggestedCategories.find((item) =>
       VALID_CATEGORY_SET.has(item.category)
@@ -124,7 +136,7 @@ export function QuickEnquirySidebar({
     if (firstSuggested) {
       setRequirementCategory(firstSuggested.category);
     }
-  }, [getDiagnosticHandoff]);
+  }, [getDiagnosticHandoff, hasCompleteCalculation]);
 
   const submission = useSubmission<RequirementSubmissionInput, RequirementSubmissionResponse>(
     useCallback((payload, idempotencyKey) => submitRequirement(payload, idempotencyKey), [])
@@ -172,11 +184,13 @@ export function QuickEnquirySidebar({
       submissionEntryPoint: "quick_enquiry" as const,
       sourceToolId: TOOL_ID,
       toolVersion: CALCULATION_VERSION,
-      ...(attachDiagnostic && handoff ? { diagnosticSummary: handoff.safeSummary } : {}),
+      ...(hasCompleteCalculation && attachDiagnostic && handoff
+        ? { diagnosticSummary: handoff.safeSummary }
+        : {}),
       honeypot,
       consents: {
         requirementContact: contactConsent,
-        diagnosticAttachment: attachDiagnostic,
+        diagnosticAttachment: hasCompleteCalculation && attachDiagnostic,
         communityInterest: false,
         contributorInterest: false,
         providerInterest: false,
@@ -266,7 +280,9 @@ export function QuickEnquirySidebar({
           <p className="text-[14px] leading-[20px] text-[#444651] mt-1">
             Share a quick note with JAS Connect. No account or lengthy brief required.
           </p>
-          {calculationStatus === "VALID" &&
+          {hasCompleteCalculation &&
+          exampleState !== "illustrative" &&
+          calculationStatus === "VALID" &&
           typeof bookedMeetings === "number" &&
           bookedMeetings > 0 ? (
             <p className="mt-2.5 px-3 py-2 rounded-[8px] bg-[#F4F3F8] border border-[#E5E4EC] text-[13px] leading-[18px] text-[#444651]">
@@ -422,7 +438,8 @@ export function QuickEnquirySidebar({
               <Checkbox
                 id="quick-attach-diagnostic"
                 label="Include a limited summary of my calculator results."
-                checked={attachDiagnostic}
+                disabled={!hasCompleteCalculation}
+                checked={hasCompleteCalculation && attachDiagnostic}
                 onChange={(e) => {
                   trackStartedOnce();
                   const checked = e.target.checked;
@@ -432,8 +449,9 @@ export function QuickEnquirySidebar({
                 }}
               />
               <p className="text-[12px] leading-[17px] text-[#444651] pl-7">
-                Includes selected metric ranges and diagnostic categories. Exact financial inputs
-                are not included.
+                {hasCompleteCalculation
+                  ? "Includes selected metric ranges and diagnostic categories. Exact financial inputs are not included."
+                  : "Complete your calculator assumptions to enable attaching a limited summary."}
               </p>
               <details
                 open={diagnosticPreviewOpen}

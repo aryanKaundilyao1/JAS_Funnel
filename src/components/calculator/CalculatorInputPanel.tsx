@@ -3,6 +3,7 @@
 import { ChevronDown, Info } from "lucide-react";
 import { useState, type RefObject } from "react";
 import { Checkbox } from "@/components/ui";
+import type { ExampleState } from "@/hooks/use-calculator";
 import {
   CURRENCIES,
   PLANNING_PERIODS,
@@ -18,6 +19,8 @@ import {
 export interface CalculatorInputPanelProps {
   input: CalculatorInput;
   isExampleActive?: boolean;
+  exampleState?: ExampleState;
+  isRestoredFromStorage?: boolean;
   onUpdateInput: (
     updater: Partial<CalculatorInput> | ((prev: CalculatorInput) => CalculatorInput)
   ) => void;
@@ -271,10 +274,15 @@ function FormattedNumberInput({
 export function CalculatorInputPanel({
   input,
   isExampleActive = false,
+  exampleState,
+  isRestoredFromStorage = false,
   onUpdateInput,
   onFieldChanged,
   economicsAccordionRef,
 }: CalculatorInputPanelProps) {
+  const effectiveExampleState: ExampleState =
+    exampleState ?? (isExampleActive ? "illustrative" : "none");
+  const showIllustrativeBadge = effectiveExampleState !== "none";
   const currencySymbol = CURRENCY_SYMBOLS[input.currency];
 
   function updateAssumption(key: keyof ConversionAssumptions, value: number) {
@@ -393,16 +401,26 @@ export function CalculatorInputPanel({
           <h2 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
             Revenue targets
           </h2>
-          {isExampleActive ? (
+          {effectiveExampleState === "illustrative" ? (
             <span className="px-2 py-0.5 rounded-[4px] bg-[#D8ECD6] text-[#2C4A2B] font-sans text-[11px] font-bold uppercase tracking-[0.4px]">
               Illustrative example
+            </span>
+          ) : effectiveExampleState === "edited_example" ? (
+            <span className="px-2 py-0.5 rounded-[4px] bg-[#EEF2FB] text-[#1F3B8F] font-sans text-[11px] font-bold uppercase tracking-[0.4px]">
+              Example (edited)
+            </span>
+          ) : isRestoredFromStorage ? (
+            <span className="px-2 py-0.5 rounded-[4px] bg-[#EEF2FB] text-[#1F3B8F] font-sans text-[11px] font-bold uppercase tracking-[0.4px]">
+              Restored saved inputs
             </span>
           ) : null}
         </div>
 
-        {isExampleActive ? (
+        {showIllustrativeBadge ? (
           <p className="text-[12px] leading-[17px] text-[#2C4A2B] bg-[#F2F8F1] border border-[#D8ECD6] rounded-[6px] px-3 py-2">
-            Starting with illustrative example assumptions. Replace any value with your own numbers.
+            {effectiveExampleState === "illustrative"
+              ? "Viewing illustrative example assumptions. Edit any value or click Reset to enter your own numbers."
+              : "Started from the illustrative example and edited with your own adjustments."}
           </p>
         ) : null}
 
@@ -527,7 +545,7 @@ export function CalculatorInputPanel({
           <h2 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
             Conversion assumptions
           </h2>
-          {isExampleActive ? (
+          {effectiveExampleState === "illustrative" ? (
             <span className="font-sans text-[11px] font-bold uppercase tracking-[0.4px] text-[#6E707D]">
               Illustrative defaults
             </span>
@@ -566,6 +584,7 @@ export function CalculatorInputPanel({
                       const parsed = Number(e.target.value);
                       updateAssumption(field.key, Number.isFinite(parsed) ? parsed : 0);
                     }}
+                    onBlur={() => onFieldChanged?.(field.key)}
                     className="w-16 min-h-[32px] px-2 text-right rounded-[6px] border border-[#D5D6E0] font-mono text-[14px] tabular-nums focus:border-[#1F3B8F] focus:ring-1 focus:ring-[#1F3B8F] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                   <span className="font-mono text-[14px] text-[#6E707D]">%</span>

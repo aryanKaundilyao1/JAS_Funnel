@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest";
+import {
+  EMPTY_CALCULATOR_INPUT,
+  EMPTY_TOUCHED_FIELDS,
+  EXAMPLE_CALCULATOR_INPUT,
+  EXAMPLE_TOUCHED_FIELDS,
+  computeCalculatorReadiness,
+} from "@/hooks/use-calculator";
 import { analyzeFunnel, simulateScenario } from "@/lib/calculator";
 import { formatSalesPlanText } from "@/lib/client/report-export";
 import {
@@ -386,5 +393,86 @@ describe("Calculator & Visualization 100% Dynamicity", () => {
     expect(sensitivityB.points).toHaveLength(5);
     expect(sensitivityB.points[0]?.status).toBe("UNAVAILABLE");
     expect(sensitivityB.points[4]?.status).toBe("AVAILABLE");
+  });
+
+  it("initializes cleanly with EMPTY_CALCULATOR_INPUT and computes progressive readiness", () => {
+    expect(EMPTY_CALCULATOR_INPUT.targetRevenue).toBe(0);
+    expect(EMPTY_CALCULATOR_INPUT.currentExpectedRevenue).toBe(0);
+    expect(EMPTY_CALCULATOR_INPUT.averageDealValue).toBe(0);
+    expect(EMPTY_CALCULATOR_INPUT.assumptions).toEqual({
+      contactToBookingRate: 0,
+      meetingAttendanceRate: 0,
+      qualificationRate: 0,
+      opportunityWinRate: 0,
+    });
+
+    const emptyAnalysis = analyzeFunnel(EMPTY_CALCULATOR_INPUT);
+    const initialReadiness = computeCalculatorReadiness(
+      EMPTY_CALCULATOR_INPUT,
+      EMPTY_TOUCHED_FIELDS,
+      emptyAnalysis
+    );
+    expect(initialReadiness.stage).toBe("initial");
+    expect(initialReadiness.hasAnyCoreInput).toBe(false);
+    expect(initialReadiness.hasExplicitZeroDealValue).toBe(false);
+    expect(initialReadiness.hasExplicitZeroRate).toBe(false);
+    expect(initialReadiness.partialDeals).toBeNull();
+
+    // Partial: revenue + expected entered, deal value & rates untouched
+    const partialRevenueOnly = {
+      ...EMPTY_CALCULATOR_INPUT,
+      targetRevenue: 100_000,
+      currentExpectedRevenue: 40_000,
+    };
+    const partialRevReadiness = computeCalculatorReadiness(
+      partialRevenueOnly,
+      { ...EMPTY_TOUCHED_FIELDS, targetRevenue: true, currentExpectedRevenue: true },
+      analyzeFunnel(partialRevenueOnly)
+    );
+    expect(partialRevReadiness.stage).toBe("partial");
+    expect(partialRevReadiness.partialDeals).toBeNull();
+
+    // Partial: deal value also entered, rates untouched -> computes partialDeals = 6
+    const partialWithDeal = { ...partialRevenueOnly, averageDealValue: 10_000 };
+    const partialDealReadiness = computeCalculatorReadiness(
+      partialWithDeal,
+      {
+        ...EMPTY_TOUCHED_FIELDS,
+        targetRevenue: true,
+        currentExpectedRevenue: true,
+        averageDealValue: true,
+      },
+      analyzeFunnel(partialWithDeal)
+    );
+    expect(partialDealReadiness.stage).toBe("partial");
+    expect(partialDealReadiness.partialDeals).toBe(6);
+    expect(partialDealReadiness.hasExplicitZeroRate).toBe(false);
+
+    // Explicit zero rate is distinguished from untouched zero
+    const explicitZeroRateReadiness = computeCalculatorReadiness(
+      partialWithDeal,
+      {
+        ...EMPTY_TOUCHED_FIELDS,
+        targetRevenue: true,
+        currentExpectedRevenue: true,
+        averageDealValue: true,
+        contactToBookingRate: true,
+      },
+      analyzeFunnel(partialWithDeal)
+    );
+    expect(explicitZeroRateReadiness.hasExplicitZeroRate).toBe(true);
+
+    // Example configuration is complete and report labels it illustrative when requested
+    const exampleAnalysis = analyzeFunnel(EXAMPLE_CALCULATOR_INPUT);
+    const exampleReadiness = computeCalculatorReadiness(
+      EXAMPLE_CALCULATOR_INPUT,
+      EXAMPLE_TOUCHED_FIELDS,
+      exampleAnalysis
+    );
+    expect(exampleReadiness.stage).toBe("complete");
+    const illustrativeText = formatSalesPlanText(exampleAnalysis, EXAMPLE_CALCULATOR_INPUT, {
+      isIllustrativeExample: true,
+    });
+    expect(illustrativeText).toContain("ILLUSTRATIVE EXAMPLE — NOT VERIFIED BUSINESS DATA");
   });
 });

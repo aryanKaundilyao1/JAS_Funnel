@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AlertBanner, Badge, Button } from "@/components/ui";
-import type { DiagnosticHandoff } from "@/hooks/use-calculator";
+import type { CalculatorReadiness, DiagnosticHandoff } from "@/hooks/use-calculator";
 import { saveDiagnosticHandoff } from "@/lib/client/a11y";
 import type { ActionPlanItem, DiagnosticSeverity, SalesDiagnostic } from "@/types/calculator";
 
@@ -11,6 +11,8 @@ export interface DiagnosticsActionPlanPanelProps {
   diagnostics: SalesDiagnostic[];
   actionPlan: ActionPlanItem[];
   getDiagnosticHandoff: () => DiagnosticHandoff;
+  readiness?: CalculatorReadiness;
+  onTryExample?: () => void;
 }
 
 const SEVERITY_BADGE: Record<DiagnosticSeverity, "primary" | "warning" | "error"> = {
@@ -62,6 +64,8 @@ export function DiagnosticsActionPlanPanel({
   diagnostics,
   actionPlan,
   getDiagnosticHandoff,
+  readiness,
+  onTryExample,
 }: DiagnosticsActionPlanPanelProps) {
   const router = useRouter();
 
@@ -73,6 +77,56 @@ export function DiagnosticsActionPlanPanel({
       createdAt: new Date().toISOString(),
     });
     router.push("/requirements");
+  }
+
+  if (readiness && readiness.stage !== "complete") {
+    return (
+      <div className="p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] text-center flex flex-col items-center gap-3">
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Your personalized action plan will appear once you complete your sales assumptions.
+        </h3>
+        <p className="text-[14px] leading-[20px] text-[#444651] max-w-lg">
+          {readiness.missingFields.length > 0
+            ? `Remaining inputs: ${readiness.missingFields.join(", ")}.`
+            : "Provide valid revenue, deal value, and positive conversion rates to generate tailored recommendations."}
+        </p>
+        {readiness.stage === "initial" && onTryExample ? (
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+          >
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>Try an example calculation</span>
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (readiness && readiness.stage !== "complete") {
+    return (
+      <div className="p-8 rounded-[10px] bg-[#FAF9FC] border border-dashed border-[#D5D6E0] text-center flex flex-col items-center gap-3">
+        <h3 className="font-display text-[18px] leading-[24px] font-bold text-[#1A1B21]">
+          Your personalized action plan will appear once you complete your sales assumptions.
+        </h3>
+        <p className="text-[14px] leading-[20px] text-[#444651] max-w-lg">
+          {readiness.missingFields.length > 0
+            ? `Remaining inputs: ${readiness.missingFields.join(", ")}.`
+            : "Provide valid revenue, deal value, and positive conversion rates to generate tailored recommendations."}
+        </p>
+        {readiness.stage === "initial" && onTryExample ? (
+          <button
+            type="button"
+            onClick={onTryExample}
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 rounded-[8px] bg-[#F2F8F1] border border-[#D8ECD6] font-sans text-[13px] font-bold text-[#2C4A2B] hover:bg-[#D8ECD6] transition-colors"
+          >
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <span>Try an example calculation</span>
+          </button>
+        ) : null}
+      </div>
+    );
   }
 
   return (

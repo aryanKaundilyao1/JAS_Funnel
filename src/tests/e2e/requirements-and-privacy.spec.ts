@@ -16,7 +16,7 @@ test.describe("Commercial Workflow, DB Persistence & Privacy QA", () => {
     await expect(page).toHaveURL(/\/funnel$/);
 
     // Load reference values
-    await page.getByRole("button", { name: /load example/i }).click();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     // Switch to Funnel tab and switch chart representation
     await page.getByRole("tab", { name: /^funnel$/i }).click();
@@ -269,7 +269,7 @@ test.describe("Commercial Workflow, DB Persistence & Privacy QA", () => {
     await page.goto("/funnel");
 
     // Load reference values so metrics are populated
-    await page.getByRole("button", { name: /load example/i }).click();
+    await page.getByRole("button", { name: "Try an example", exact: true }).click();
 
     const researchCard = page.locator('section[aria-label="Voluntary research contribution"]');
     await researchCard.scrollIntoViewIfNeeded();
