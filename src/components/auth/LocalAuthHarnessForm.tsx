@@ -212,20 +212,17 @@ export function LocalAuthHarnessForm({ mode, returnTo }: LocalAuthHarnessFormPro
           variant="primary"
           size="lg"
           isLoading={isSubmitting}
+          leftIcon={
+            isSignUp ? (
+              <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <KeyRound className="w-4 h-4 shrink-0" aria-hidden="true" />
+            )
+          }
+          rightIcon={<ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />}
           className="w-full mt-1"
         >
-          {isSignUp ? (
-            <>
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              <span>Verify &amp; create free account</span>
-            </>
-          ) : (
-            <>
-              <KeyRound className="w-4 h-4" aria-hidden="true" />
-              <span>Verify &amp; sign in</span>
-            </>
-          )}
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          {isSignUp ? "Verify & create free account" : "Verify & sign in"}
         </Button>
       </form>
 
