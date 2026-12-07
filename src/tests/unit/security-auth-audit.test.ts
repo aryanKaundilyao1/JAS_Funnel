@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { publicEnv, getServerEnv, resetServerEnvCache } from "@/lib/env";
+import { publicEnv, getServerEnv, isLocalAuthHarnessEnabled, resetServerEnvCache } from "@/lib/env";
 import { sanitizeCsvCell, serializeRowsToCsv } from "@/lib/internal/exports";
 import { logApiError, logApiEvent } from "@/lib/monitoring/logger";
 import { SENSITIVE_LOG_KEYS, redactSensitiveData } from "@/lib/security";
@@ -202,6 +202,27 @@ describe("Security & Auth Audit Regression Tests", () => {
         headers: { "sec-fetch-site": "cross-site" },
       });
       expect(isAllowedOrigin(crossSiteFetch)).toBe(false);
+    });
+  });
+
+  describe("Hosted Runtime Fail-Closed Auth Harness Guard", () => {
+    it("disables local auth harness on hosted environments (RENDER or non-localhost APP_URL) even if JAS_LOCAL_E2E_AUTH_HARNESS=true", () => {
+      const mutableEnv = process.env as Record<string, string | undefined>;
+      mutableEnv.NODE_ENV = "production";
+      mutableEnv.JAS_LOCAL_E2E_AUTH_HARNESS = "true";
+      mutableEnv.RENDER = "true";
+      resetServerEnvCache();
+      expect(isLocalAuthHarnessEnabled()).toBe(false);
+
+      delete mutableEnv.RENDER;
+      mutableEnv.RENDER_SERVICE_ID = "srv-test-123";
+      resetServerEnvCache();
+      expect(isLocalAuthHarnessEnabled()).toBe(false);
+
+      delete mutableEnv.RENDER_SERVICE_ID;
+      mutableEnv.NEXT_PUBLIC_APP_URL = "https://jas-tools.onrender.com";
+      resetServerEnvCache();
+      expect(isLocalAuthHarnessEnabled()).toBe(false);
     });
   });
 });

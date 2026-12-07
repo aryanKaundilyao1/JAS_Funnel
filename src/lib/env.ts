@@ -109,12 +109,40 @@ export function isWorkOsConfigured(): boolean {
   );
 }
 
+function isHostedRuntimeEnvironment(): boolean {
+  if (
+    process.env.RENDER === "true" ||
+    Boolean(process.env.RENDER_SERVICE_ID) ||
+    Boolean(process.env.RENDER_EXTERNAL_URL) ||
+    Boolean(process.env.VERCEL) ||
+    Boolean(process.env.FLY_APP_NAME) ||
+    Boolean(process.env.K_SERVICE)
+  ) {
+    return true;
+  }
+
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configuredAppUrl) {
+    try {
+      const host = new URL(configuredAppUrl).hostname.toLowerCase();
+      if (host !== "localhost" && host !== "127.0.0.1" && host !== "::1") {
+        return true;
+      }
+    } catch {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /**
- * Local test-harness auth is permitted ONLY when WorkOS is unconfigured AND
- * either NODE_ENV !== "production" or JAS_LOCAL_E2E_AUTH_HARNESS === "true".
+ * Local test-harness auth is permitted ONLY on non-hosted environments when
+ * WorkOS is unconfigured AND either NODE_ENV !== "production" or
+ * JAS_LOCAL_E2E_AUTH_HARNESS === "true". Hosted environments always fail closed.
  */
 export function isLocalAuthHarnessEnabled(): boolean {
-  if (isWorkOsConfigured()) {
+  if (isWorkOsConfigured() || isHostedRuntimeEnvironment()) {
     return false;
   }
   const env = getServerEnv();
