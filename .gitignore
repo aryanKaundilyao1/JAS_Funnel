@@ -27,3 +27,5 @@ playwright-report/
 design/stitch/raw/
 design/stitch/extracted/
 design/stitch/shared/references/
+
+.env.neon.*
