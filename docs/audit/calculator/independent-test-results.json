@@ -1,0 +1,1443 @@
+{
+  "meta": {
+    "auditor": "Agent 04 — Independent Verification & Adversarial QA",
+    "timestamp": "2026-12-11T01:13:32.805Z",
+    "repoRoot": "/Users/aryankaundilya/Downloads/JAS_Funnel-main",
+    "prng": {
+      "algorithm": "32-bit LCG (1664525 * state + 1013904223) >>> 0",
+      "seed": 20261211
+    },
+    "referenceImplementation": "Exact BigInt rational arithmetic num/den with exact ceilRational"
+  },
+  "summary": {
+    "acceptanceCasesTotal": 8,
+    "acceptanceCasesPassed": 8,
+    "acceptanceCasesFailed": 0,
+    "edgeCasesTotal": 29,
+    "edgeCasesPassed": 28,
+    "edgeCasesFailed": 1,
+    "randomizedCasesAttempted": 10000,
+    "randomizedValidComparisons": 10000,
+    "randomizedMatchingResults": 10000,
+    "randomizedMismatches": 0,
+    "randomizedInvariantViolations": 0,
+    "maxAbsoluteStageDiscrepancy": 0,
+    "maxRelativeStageDiscrepancy": 0,
+    "maxAttainmentAbsDiscrepancy": 0,
+    "maxPipelineAbsDiscrepancy": 0
+  },
+  "suite1AcceptanceCases": [
+    {
+      "id": "Case A",
+      "name": "Section 11 / Section 25 Default Reference Case",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 1500,
+        "bookedMeetings": 150,
+        "attendedMeetings": 120,
+        "qualifiedOpportunities": 30,
+        "wonDeals": 6
+      },
+      "actualGap": {
+        "prospects": 1500,
+        "bookedMeetings": 150,
+        "attendedMeetings": 120,
+        "qualifiedOpportunities": 30,
+        "wonDeals": 6
+      },
+      "expectedTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "actualTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case B",
+      "name": "Owner Verification Case",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 400,
+        "bookedMeetings": 100,
+        "attendedMeetings": 80,
+        "qualifiedOpportunities": 40,
+        "wonDeals": 8
+      },
+      "actualGap": {
+        "prospects": 400,
+        "bookedMeetings": 100,
+        "attendedMeetings": 80,
+        "qualifiedOpportunities": 40,
+        "wonDeals": 8
+      },
+      "expectedTotal": {
+        "prospects": 500,
+        "bookedMeetings": 125,
+        "attendedMeetings": 100,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "actualTotal": {
+        "prospects": 500,
+        "bookedMeetings": 125,
+        "attendedMeetings": 100,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case C",
+      "name": "Rounding-Intensive Fractional Case (87.5k / 20k / 12k / 15-70-35-25%)",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 660,
+        "bookedMeetings": 99,
+        "attendedMeetings": 69,
+        "qualifiedOpportunities": 24,
+        "wonDeals": 6
+      },
+      "actualGap": {
+        "prospects": 660,
+        "bookedMeetings": 99,
+        "attendedMeetings": 69,
+        "qualifiedOpportunities": 24,
+        "wonDeals": 6
+      },
+      "expectedTotal": {
+        "prospects": 880,
+        "bookedMeetings": 132,
+        "attendedMeetings": 92,
+        "qualifiedOpportunities": 32,
+        "wonDeals": 8
+      },
+      "actualTotal": {
+        "prospects": 880,
+        "bookedMeetings": 132,
+        "attendedMeetings": 92,
+        "qualifiedOpportunities": 32,
+        "wonDeals": 8
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case D",
+      "name": "Screenshot Acceptance Case (12%/80%/25%/20% + Section 23 Scenarios)",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 1250,
+        "bookedMeetings": 150,
+        "attendedMeetings": 120,
+        "qualifiedOpportunities": 30,
+        "wonDeals": 6
+      },
+      "actualGap": {
+        "prospects": 1250,
+        "bookedMeetings": 150,
+        "attendedMeetings": 120,
+        "qualifiedOpportunities": 30,
+        "wonDeals": 6
+      },
+      "expectedTotal": {
+        "prospects": 2084,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "actualTotal": {
+        "prospects": 2084,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [
+        {
+          "id": "case-d-booking-15",
+          "passed": true,
+          "gapDiffs": [],
+          "totalDiffs": [],
+          "deltaDiffs": [],
+          "fwdDiffs": [],
+          "actual": {
+            "gap": {
+              "prospects": 1000,
+              "bookedMeetings": 150,
+              "attendedMeetings": 120,
+              "qualifiedOpportunities": 30,
+              "wonDeals": 6
+            },
+            "total": {
+              "prospects": 1667,
+              "bookedMeetings": 250,
+              "attendedMeetings": 200,
+              "qualifiedOpportunities": 50,
+              "wonDeals": 10
+            },
+            "deltaFromBaseline": {
+              "dealsDelta": 0,
+              "qualifiedOpportunitiesDelta": 0,
+              "attendedMeetingsDelta": 0,
+              "bookedMeetingsDelta": 0,
+              "prospectsDelta": -250,
+              "bookedMeetingsReductionPct": 0,
+              "pipelineValueDelta": 0,
+              "revenueGapDelta": 0
+            }
+          }
+        },
+        {
+          "id": "case-d-qual-40",
+          "passed": true,
+          "gapDiffs": [],
+          "totalDiffs": [],
+          "deltaDiffs": [],
+          "fwdDiffs": [],
+          "actual": {
+            "gap": {
+              "prospects": 784,
+              "bookedMeetings": 94,
+              "attendedMeetings": 75,
+              "qualifiedOpportunities": 30,
+              "wonDeals": 6
+            },
+            "total": {
+              "prospects": 1309,
+              "bookedMeetings": 157,
+              "attendedMeetings": 125,
+              "qualifiedOpportunities": 50,
+              "wonDeals": 10
+            },
+            "deltaFromBaseline": {
+              "dealsDelta": 0,
+              "qualifiedOpportunitiesDelta": 0,
+              "attendedMeetingsDelta": -45,
+              "bookedMeetingsDelta": -56,
+              "prospectsDelta": -466,
+              "bookedMeetingsReductionPct": 37.33,
+              "pipelineValueDelta": 0,
+              "revenueGapDelta": 0
+            }
+          }
+        }
+      ],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case E",
+      "name": "Independent Reference Case (20%/80%/50%/25%)",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 400,
+        "bookedMeetings": 80,
+        "attendedMeetings": 64,
+        "qualifiedOpportunities": 32,
+        "wonDeals": 8
+      },
+      "actualGap": {
+        "prospects": 400,
+        "bookedMeetings": 80,
+        "attendedMeetings": 64,
+        "qualifiedOpportunities": 32,
+        "wonDeals": 8
+      },
+      "expectedTotal": {
+        "prospects": 500,
+        "bookedMeetings": 100,
+        "attendedMeetings": 80,
+        "qualifiedOpportunities": 40,
+        "wonDeals": 10
+      },
+      "actualTotal": {
+        "prospects": 500,
+        "bookedMeetings": 100,
+        "attendedMeetings": 80,
+        "qualifiedOpportunities": 40,
+        "wonDeals": 10
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case F",
+      "name": "Section 15 Scenario Reference Case ($500k / $150k / $25k / 10-80-25-40%)",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 1750,
+        "bookedMeetings": 175,
+        "attendedMeetings": 140,
+        "qualifiedOpportunities": 35,
+        "wonDeals": 14
+      },
+      "actualGap": {
+        "prospects": 1750,
+        "bookedMeetings": 175,
+        "attendedMeetings": 140,
+        "qualifiedOpportunities": 35,
+        "wonDeals": 14
+      },
+      "expectedTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 20
+      },
+      "actualTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 20
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [
+        {
+          "id": "case-f-qual-40",
+          "passed": true,
+          "gapDiffs": [],
+          "totalDiffs": [],
+          "deltaDiffs": [],
+          "fwdDiffs": [],
+          "actual": {
+            "gap": {
+              "prospects": 1100,
+              "bookedMeetings": 110,
+              "attendedMeetings": 88,
+              "qualifiedOpportunities": 35,
+              "wonDeals": 14
+            },
+            "total": {
+              "prospects": 1570,
+              "bookedMeetings": 157,
+              "attendedMeetings": 125,
+              "qualifiedOpportunities": 50,
+              "wonDeals": 20
+            },
+            "deltaFromBaseline": {
+              "dealsDelta": 0,
+              "qualifiedOpportunitiesDelta": 0,
+              "attendedMeetingsDelta": -75,
+              "bookedMeetingsDelta": -93,
+              "prospectsDelta": -930,
+              "bookedMeetingsReductionPct": 37.2,
+              "pipelineValueDelta": 0,
+              "revenueGapDelta": 0
+            }
+          }
+        },
+        {
+          "id": "case-f-outreach-3000",
+          "passed": true,
+          "gapDiffs": [],
+          "totalDiffs": [],
+          "deltaDiffs": [],
+          "fwdDiffs": [],
+          "actual": {
+            "gap": {
+              "prospects": 1750,
+              "bookedMeetings": 175,
+              "attendedMeetings": 140,
+              "qualifiedOpportunities": 35,
+              "wonDeals": 14
+            },
+            "total": {
+              "prospects": 2500,
+              "bookedMeetings": 250,
+              "attendedMeetings": 200,
+              "qualifiedOpportunities": 50,
+              "wonDeals": 20
+            },
+            "deltaFromBaseline": {
+              "dealsDelta": 0,
+              "qualifiedOpportunitiesDelta": 0,
+              "attendedMeetingsDelta": 0,
+              "bookedMeetingsDelta": 0,
+              "prospectsDelta": 0,
+              "bookedMeetingsReductionPct": 0,
+              "pipelineValueDelta": 0,
+              "revenueGapDelta": 0
+            },
+            "forwardModeledOutcomes": {
+              "expectedBookedMeetings": 300,
+              "expectedAttendedMeetings": 240,
+              "expectedQualifiedOpportunities": 60,
+              "expectedDeals": 24,
+              "expectedRevenue": 600000,
+              "disclaimer": "Forward-modeled outcomes are mathematical estimates derived by applying your conversion assumptions to the modeled outreach or meeting volume; they are not guaranteed pipeline or revenue results."
+            }
+          }
+        }
+      ],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case G",
+      "name": "Target Already Covered / Surplus Revenue Case ($100k target / $125k expected)",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 0,
+        "bookedMeetings": 0,
+        "attendedMeetings": 0,
+        "qualifiedOpportunities": 0,
+        "wonDeals": 0
+      },
+      "actualGap": {
+        "prospects": 0,
+        "bookedMeetings": 0,
+        "attendedMeetings": 0,
+        "qualifiedOpportunities": 0,
+        "wonDeals": 0
+      },
+      "expectedTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "actualTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [],
+      "secondaryChecks": null
+    },
+    {
+      "id": "Case H",
+      "name": "Full Rich Analysis (Economics + Capacity + Sales Cycle + Historical + Comparison)",
+      "passed": true,
+      "reportExportMatches": true,
+      "expectedGap": {
+        "prospects": 1500,
+        "bookedMeetings": 150,
+        "attendedMeetings": 120,
+        "qualifiedOpportunities": 30,
+        "wonDeals": 6
+      },
+      "actualGap": {
+        "prospects": 1500,
+        "bookedMeetings": 150,
+        "attendedMeetings": 120,
+        "qualifiedOpportunities": 30,
+        "wonDeals": 6
+      },
+      "expectedTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "actualTotal": {
+        "prospects": 2500,
+        "bookedMeetings": 250,
+        "attendedMeetings": 200,
+        "qualifiedOpportunities": 50,
+        "wonDeals": 10
+      },
+      "gapDiffs": [],
+      "totalDiffs": [],
+      "literalDiffs": [],
+      "revenueSummaryDiffs": [],
+      "scenarioChecks": [],
+      "secondaryChecks": {
+        "economicsPassed": true,
+        "econDiffs": [],
+        "capacityPassed": true,
+        "capDiffs": [],
+        "salesCycleExceedsHorizon": true,
+        "historicalMetricsCount": 9,
+        "diagnosticsCount": 5,
+        "actionPlanCount": 5
+      }
+    }
+  ],
+  "suite2EdgeCases": [
+    {
+      "id": "EDGE-01",
+      "type": "engine_edge",
+      "description": "Zero deal value (V = 0, T = 100k, E = 40k) -> UNAVAILABLE",
+      "passed": true,
+      "expectedGap": {
+        "status": "UNAVAILABLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualGap": {
+        "status": "UNAVAILABLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        },
+        "reason": "Average deal value must be greater than 0 when required revenue is greater than 0."
+      },
+      "expectedTotal": {
+        "status": "UNAVAILABLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualTotal": {
+        "status": "UNAVAILABLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        },
+        "reason": "Average deal value must be greater than 0 when required revenue is greater than 0."
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-02",
+      "type": "validation_rejection",
+      "description": "Missing averageDealValue (undefined) -> schema rejected",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "INVALID_INPUT"
+    },
+    {
+      "id": "EDGE-03",
+      "type": "engine_edge",
+      "description": "Zero target & zero expected (T=0, E=0, V=0, all rates=0) -> VALID zero funnel, attainment N/A",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-04",
+      "type": "engine_edge",
+      "description": "Zero target with positive expected (T=0, E=50k) -> VALID zero funnel, attainment null",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-05",
+      "type": "engine_edge",
+      "description": "Zero conversion rate (0% booking) -> IMPOSSIBLE",
+      "passed": true,
+      "expectedGap": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualGap": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        },
+        "reason": "Cannot reverse-calculate funnel because conversion rate(s) are 0%: contactToBookingRate."
+      },
+      "expectedTotal": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualTotal": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        },
+        "reason": "Cannot reverse-calculate funnel because conversion rate(s) are 0%: contactToBookingRate."
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-06",
+      "type": "engine_edge",
+      "description": "Zero conversion rate (0% attendance, 0% win) -> IMPOSSIBLE",
+      "passed": true,
+      "expectedGap": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualGap": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        },
+        "reason": "Cannot reverse-calculate funnel because conversion rate(s) are 0%: meetingAttendanceRate, opportunityWinRate."
+      },
+      "expectedTotal": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualTotal": {
+        "status": "IMPOSSIBLE",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        },
+        "reason": "Cannot reverse-calculate funnel because conversion rate(s) are 0%: meetingAttendanceRate, opportunityWinRate."
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-07",
+      "type": "engine_edge",
+      "description": "Tiny conversion rate (0.01% booking, 100%/100%/100%)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000,
+          "bookedMeetings": 1,
+          "attendedMeetings": 1,
+          "qualifiedOpportunities": 1,
+          "wonDeals": 1
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000,
+          "bookedMeetings": 1,
+          "attendedMeetings": 1,
+          "qualifiedOpportunities": 1,
+          "wonDeals": 1
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000,
+          "bookedMeetings": 1,
+          "attendedMeetings": 1,
+          "qualifiedOpportunities": 1,
+          "wonDeals": 1
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000,
+          "bookedMeetings": 1,
+          "attendedMeetings": 1,
+          "qualifiedOpportunities": 1,
+          "wonDeals": 1
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-08",
+      "type": "engine_edge",
+      "description": "All 0.01% tiny conversion rates (T=10k, V=10k)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000000000000000,
+          "bookedMeetings": 1000000000000,
+          "attendedMeetings": 100000000,
+          "qualifiedOpportunities": 10000,
+          "wonDeals": 1
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000000000000000,
+          "bookedMeetings": 1000000000000,
+          "attendedMeetings": 100000000,
+          "qualifiedOpportunities": 10000,
+          "wonDeals": 1
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000000000000000,
+          "bookedMeetings": 1000000000000,
+          "attendedMeetings": 100000000,
+          "qualifiedOpportunities": 10000,
+          "wonDeals": 1
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 10000000000000000,
+          "bookedMeetings": 1000000000000,
+          "attendedMeetings": 100000000,
+          "qualifiedOpportunities": 10000,
+          "wonDeals": 1
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-09",
+      "type": "engine_edge",
+      "description": "100% conversion rates across all 4 stages (T=55k, V=10k -> 6 across all)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 6,
+          "bookedMeetings": 6,
+          "attendedMeetings": 6,
+          "qualifiedOpportunities": 6,
+          "wonDeals": 6
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 6,
+          "bookedMeetings": 6,
+          "attendedMeetings": 6,
+          "qualifiedOpportunities": 6,
+          "wonDeals": 6
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 6,
+          "bookedMeetings": 6,
+          "attendedMeetings": 6,
+          "qualifiedOpportunities": 6,
+          "wonDeals": 6
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 6,
+          "bookedMeetings": 6,
+          "attendedMeetings": 6,
+          "qualifiedOpportunities": 6,
+          "wonDeals": 6
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-10",
+      "type": "engine_edge",
+      "description": "Decimal percentages (12.34% / 56.78% / 23.45% / 19.87%)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1905,
+          "bookedMeetings": 235,
+          "attendedMeetings": 133,
+          "qualifiedOpportunities": 31,
+          "wonDeals": 6
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1905,
+          "bookedMeetings": 235,
+          "attendedMeetings": 133,
+          "qualifiedOpportunities": 31,
+          "wonDeals": 6
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 3112,
+          "bookedMeetings": 384,
+          "attendedMeetings": 218,
+          "qualifiedOpportunities": 51,
+          "wonDeals": 10
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 3112,
+          "bookedMeetings": 384,
+          "attendedMeetings": 218,
+          "qualifiedOpportunities": 51,
+          "wonDeals": 10
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-11",
+      "type": "engine_edge",
+      "description": "Fractional money (T=1234.56, E=234.56, V=123.45)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1808,
+          "bookedMeetings": 223,
+          "attendedMeetings": 179,
+          "qualifiedOpportunities": 45,
+          "wonDeals": 9
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1808,
+          "bookedMeetings": 223,
+          "attendedMeetings": 179,
+          "qualifiedOpportunities": 45,
+          "wonDeals": 9
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2197,
+          "bookedMeetings": 271,
+          "attendedMeetings": 218,
+          "qualifiedOpportunities": 55,
+          "wonDeals": 11
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2197,
+          "bookedMeetings": 271,
+          "attendedMeetings": 218,
+          "qualifiedOpportunities": 55,
+          "wonDeals": 11
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-12",
+      "type": "engine_edge",
+      "description": "Very large money (T=1,000,000,000, E=0, V=100,000)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2500000,
+          "bookedMeetings": 250000,
+          "attendedMeetings": 200000,
+          "qualifiedOpportunities": 50000,
+          "wonDeals": 10000
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2500000,
+          "bookedMeetings": 250000,
+          "attendedMeetings": 200000,
+          "qualifiedOpportunities": 50000,
+          "wonDeals": 10000
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2500000,
+          "bookedMeetings": 250000,
+          "attendedMeetings": 200000,
+          "qualifiedOpportunities": 50000,
+          "wonDeals": 10000
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2500000,
+          "bookedMeetings": 250000,
+          "attendedMeetings": 200000,
+          "qualifiedOpportunities": 50000,
+          "wonDeals": 10000
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-13",
+      "type": "engine_edge",
+      "description": "Adversarial epsilon probe 1 (T=1,000,000,001, E=0, V=1,000,000,000 -> exact ceil is 2)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2,
+          "bookedMeetings": 2,
+          "attendedMeetings": 2,
+          "qualifiedOpportunities": 2,
+          "wonDeals": 2
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2,
+          "bookedMeetings": 2,
+          "attendedMeetings": 2,
+          "qualifiedOpportunities": 2,
+          "wonDeals": 2
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2,
+          "bookedMeetings": 2,
+          "attendedMeetings": 2,
+          "qualifiedOpportunities": 2,
+          "wonDeals": 2
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2,
+          "bookedMeetings": 2,
+          "attendedMeetings": 2,
+          "qualifiedOpportunities": 2,
+          "wonDeals": 2
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-14",
+      "type": "engine_edge",
+      "description": "Adversarial epsilon probe 2 (T=1e12, E=0, V=999,999,999,999 -> exact ceil is 2)",
+      "passed": false,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2,
+          "bookedMeetings": 2,
+          "attendedMeetings": 2,
+          "qualifiedOpportunities": 2,
+          "wonDeals": 2
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1,
+          "bookedMeetings": 1,
+          "attendedMeetings": 1,
+          "qualifiedOpportunities": 1,
+          "wonDeals": 1
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2,
+          "bookedMeetings": 2,
+          "attendedMeetings": 2,
+          "qualifiedOpportunities": 2,
+          "wonDeals": 2
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1,
+          "bookedMeetings": 1,
+          "attendedMeetings": 1,
+          "qualifiedOpportunities": 1,
+          "wonDeals": 1
+        }
+      },
+      "gapDiffs": [
+        {
+          "field": "requiredFunnel.prospects",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.bookedMeetings",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.attendedMeetings",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.qualifiedOpportunities",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.wonDeals",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "nominalQualifiedPipelineValue",
+          "expected": 1999999999998,
+          "actual": 999999999999,
+          "absDiff": 999999999999,
+          "relDiff": 0.5
+        }
+      ],
+      "totalDiffs": [
+        {
+          "field": "requiredFunnel.prospects",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.bookedMeetings",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.attendedMeetings",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.qualifiedOpportunities",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "requiredFunnel.wonDeals",
+          "expected": 2,
+          "actual": 1,
+          "absDiff": 1,
+          "relDiff": 0.5
+        },
+        {
+          "field": "nominalQualifiedPipelineValue",
+          "expected": 1999999999998,
+          "actual": 999999999999,
+          "absDiff": 999999999999,
+          "relDiff": 0.5
+        }
+      ]
+    },
+    {
+      "id": "EDGE-15",
+      "type": "engine_edge",
+      "description": "Adversarial scale probe (T=1e12, V=1, all rates 0.01%)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1e+28,
+          "bookedMeetings": 1e+24,
+          "attendedMeetings": 100000000000000000000,
+          "qualifiedOpportunities": 10000000000000000,
+          "wonDeals": 1000000000000
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1e+28,
+          "bookedMeetings": 1e+24,
+          "attendedMeetings": 100000000000000000000,
+          "qualifiedOpportunities": 10000000000000000,
+          "wonDeals": 1000000000000
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1e+28,
+          "bookedMeetings": 1e+24,
+          "attendedMeetings": 100000000000000000000,
+          "qualifiedOpportunities": 10000000000000000,
+          "wonDeals": 1000000000000
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 1e+28,
+          "bookedMeetings": 1e+24,
+          "attendedMeetings": 100000000000000000000,
+          "qualifiedOpportunities": 10000000000000000,
+          "wonDeals": 1000000000000
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-16",
+      "type": "engine_edge",
+      "description": "Exact revenue equality (T = E = 100,000)",
+      "passed": true,
+      "expectedGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "actualGap": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 0,
+          "bookedMeetings": 0,
+          "attendedMeetings": 0,
+          "qualifiedOpportunities": 0,
+          "wonDeals": 0
+        }
+      },
+      "expectedTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2500,
+          "bookedMeetings": 250,
+          "attendedMeetings": 200,
+          "qualifiedOpportunities": 50,
+          "wonDeals": 10
+        }
+      },
+      "actualTotal": {
+        "status": "VALID",
+        "funnel": {
+          "prospects": 2500,
+          "bookedMeetings": 250,
+          "attendedMeetings": 200,
+          "qualifiedOpportunities": 50,
+          "wonDeals": 10
+        }
+      },
+      "gapDiffs": [],
+      "totalDiffs": []
+    },
+    {
+      "id": "EDGE-17",
+      "type": "validation_rejection",
+      "description": "Negative targetRevenue (-1)",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "NEGATIVE_VALUE"
+    },
+    {
+      "id": "EDGE-18",
+      "type": "validation_rejection",
+      "description": "Negative currentExpectedRevenue (-0.01)",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "NEGATIVE_VALUE"
+    },
+    {
+      "id": "EDGE-19",
+      "type": "validation_rejection",
+      "description": "Negative averageDealValue (-100)",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "NEGATIVE_VALUE"
+    },
+    {
+      "id": "EDGE-20",
+      "type": "validation_rejection",
+      "description": "Negative conversion rate (-5%)",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "NEGATIVE_VALUE"
+    },
+    {
+      "id": "EDGE-21",
+      "type": "validation_rejection",
+      "description": "Rate > 100% (100.01%)",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "UNSAFE_NUMBER"
+    },
+    {
+      "id": "EDGE-22",
+      "type": "validation_rejection",
+      "description": "NaN number input",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "INVALID_INPUT"
+    },
+    {
+      "id": "EDGE-23",
+      "type": "validation_rejection",
+      "description": "Infinity number input",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "UNSAFE_NUMBER"
+    },
+    {
+      "id": "EDGE-24",
+      "type": "validation_rejection",
+      "description": "NaN string input ('NaN')",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "INVALID_INPUT"
+    },
+    {
+      "id": "EDGE-25",
+      "type": "validation_rejection",
+      "description": "Infinity string input ('Infinity')",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "INVALID_INPUT"
+    },
+    {
+      "id": "EDGE-26",
+      "type": "validation_rejection",
+      "description": "Numeric string input ('100000')",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "INVALID_INPUT"
+    },
+    {
+      "id": "EDGE-27",
+      "type": "validation_rejection",
+      "description": "Exceeds MAX_MONETARY_VALUE (1e12 + 1)",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "UNSAFE_NUMBER"
+    },
+    {
+      "id": "EDGE-28",
+      "type": "validation_rejection",
+      "description": "Unknown extra property rejected by .strict()",
+      "passed": true,
+      "schemaAccepted": false,
+      "validationErrorCode": "INVALID_INPUT"
+    },
+    {
+      "id": "EDGE-29",
+      "type": "invariance",
+      "description": "Currency (USD/INR/GBP/EUR) & Period (monthly/quarterly/annual) count invariance",
+      "passed": true,
+      "diffs": []
+    }
+  ],
+  "suite3RandomizedSummary": {
+    "seed": 20261211,
+    "casesAttempted": 10000,
+    "validComparisons": 10000,
+    "matchingResults": 10000,
+    "mismatches": 0,
+    "invariantViolations": 0,
+    "maxAbsoluteStageDiscrepancy": 0,
+    "maxRelativeStageDiscrepancy": 0,
+    "failingCases": [],
+    "invariantFailureSamples": []
+  }
+}
